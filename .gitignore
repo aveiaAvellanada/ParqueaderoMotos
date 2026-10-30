@@ -1,0 +1,29 @@
+# --- Unreal Engine (archivos generados) ---
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+.vs/
+*.sln
+*.VC.db
+*.opensdf
+*.sdf
+*.suo
+
+# --- Datos (no se versionan; solo se conserva la carpeta) ---
+/dataset/*
+!/dataset/.gitkeep
+/fotos_reales/*
+!/fotos_reales/.gitkeep
+
+# --- Python ---
+/pipeline/.venv/
+__pycache__/
+*.pyc
+# Salidas de entrenamiento de ultralytics
+runs/
+
+# --- Claude Code (ajustes personales) ---
+.claude/settings.local.json
