@@ -27,11 +27,12 @@ Nada de datos ni del pipeline va dentro de `Content/`.
 
 - Motor: `C:\Program Files\Epic Games\UE_5.8` (5.8.4, instalado desde el launcher).
 - Plugins del proyecto: `ModelContextProtocol` (Unreal MCP, experimental) y `AllToolsets` (agrupa todos los toolsets que expone el MCP), más `ModelingToolsEditorMode` de la plantilla.
+- Mapa principal: `/Game/Mapas/Parqueadero` (`Content/Mapas/Parqueadero.umap`), creado desde la plantilla básica `Template_Default`, sin World Partition. Es el `EditorStartupMap` y el `GameDefaultMap` en `Config/DefaultEngine.ini`.
 - Proyecto solo Blueprint: no necesita Visual Studio. Si en algún momento se añade C++, hará falta VS 2022 con el workload de C++.
 
 ## Conexión MCP
 
-- Abre siempre el editor con `AbrirUnreal.bat`, que pasa el flag `-ModelContextProtocolStartServer`. Si lo abres desde el launcher, el servidor **no** arranca; en ese caso escribe en la consola del editor `ModelContextProtocol.StartServer`.
+- "Auto Start Server" está activado (Preferencias del editor → Model Context Protocol), así que el servidor arranca también si abres el editor desde el Launcher. Se guarda en `Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini` (`[/Script/ModelContextProtocolEngine.ModelContextProtocolSettings]` → `bAutoStartServer=True`), que es por usuario y no va en git: en un clon nuevo hay que volver a activarlo, o usar `AbrirUnreal.bat` (pasa `-ModelContextProtocolStartServer`), o escribir `ModelContextProtocol.StartServer` en la consola del editor.
 - Servidor: `http://127.0.0.1:8000/mcp`. Para usar otro puerto, añade `-ModelContextProtocolPort=N` y actualiza `.mcp.json`.
 - Comprobación: en `Saved/Logs/ParqueaderoMotos.log` debe aparecer `LogModelContextProtocol: Starting MCP server on port 8000`.
 - El editor debe estar abierto **antes** de iniciar Claude Code en esta carpeta; si no, `unreal-mcp` aparece desconectado en `/mcp` (reconecta desde ahí).
