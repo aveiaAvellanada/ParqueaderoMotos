@@ -16,6 +16,8 @@ Con 8 GB de VRAM y 16 GB de RAM, evita tener el editor de Unreal y un entrenamie
 | `AbrirUnreal.bat` | Abre el editor con el servidor MCP activo (no bloquea la consola) | sí |
 | `.mcp.json` | Conexión de Claude Code al MCP de Unreal (`unreal-mcp`) | sí |
 | `.claude/settings.json` | Activa el plugin `unreal-engine-skills-for-claude-code@claude-plugins-official` | sí |
+| `Scripts/` | Construcción y verificación del nivel a través del MCP (`generar_*.py`, `verificar_*.py`, `captura_cenital.py`); `layout_parqueadero.py` es el apéndice A de la especificación | sí |
+| `docs/` | `ESPECIFICACION_PARQUEADERO_UNREAL.md` (fuente de verdad del proyecto) y `capturas/` de cada fase | sí |
 | `pipeline/` | Scripts de Python (captura, conversión a formato YOLO, entrenamiento) | sí |
 | `pipeline/.venv/` | Entorno virtual de Python 3.11 | no |
 | `dataset/` | Dataset sintético generado | no (solo `.gitkeep`) |
@@ -38,6 +40,13 @@ Nada de datos ni del pipeline va dentro de `Content/`.
 - El editor debe estar abierto **antes** de iniciar Claude Code en esta carpeta; si no, `unreal-mcp` aparece desconectado en `/mcp` (reconecta desde ahí).
 - Aviso del propio plugin: lo que se envía al LLM por este canal es "Licensed Technology" según la EULA de UE (sección 6(e)).
 - No ejecutes `ModelContextProtocol.GenerateClientConfig`: reescribe `.mcp.json`.
+
+## Construcción del nivel (Scripts/)
+
+- Se ejecutan desde el venv con el editor abierto: `pipeline\.venv\Scripts\python.exe Scripts\generar_parqueadero.py`, luego `Scripts\verificar_parqueadero.py`. Son idempotentes (borran y recrean su carpeta del Outliner).
+- Hablan con el editor por el mismo servidor MCP (`Scripts/unreal_mcp.py`); los lotes se agrupan con `ProgrammaticToolset.execute_tool_script`. No usan el Python del editor: activar su ejecución remota fue bloqueado por el modo automático de Claude Code (2026-10-30).
+- Los `InstancedStaticMeshComponent` se cargan escribiendo `PerInstanceSMData` dos veces y solo se redibujan tras guardar y recargar el nivel (`guardar_y_recargar`).
+- Las capturas del visor salen con la autoexposición del editor (se ven lavadas); la exposición se ajusta en la fase 4.
 
 ## Python (pipeline/.venv)
 
