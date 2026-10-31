@@ -194,6 +194,25 @@ Hay 3 postes. Cada uno lleva una cámara de seguridad a 6 m de altura (Z = 600).
 - Falta definir si hay que simular la noche y si las cámaras reales tienen iluminación infrarroja.
 - Idealmente, el equipo validará el modelo con fotos reales del parqueadero. Si eso se concreta, las vistas de las cámaras deben parecerse a las fotos reales; Camilo puede pasarte fotos de referencia.
 
+### 10.1 Anotado durante la construcción (fases 0–2, 2026-10-30)
+
+Pendiente de decidir con Camilo:
+
+- **Copas que envuelven las cámaras.** Con la fórmula de 5.4 (centro de la copa a 450 + 0,6·r), cada cámara a 6 m queda dentro de varias copas: A dentro de Arbol_120, 151 y 248; B de 145 y 181; C de 134 y 205. Otras quedan a menos de 1,5 m del lente (por ejemplo Arbol_283 tapa media imagen de B). Las esferas son de una cara, así que desde dentro no se dibujan. Se construyeron tal cual; falta decidir si se suben, se reducen o se dejan.
+- **Python del editor.** El modo automático de Claude Code bloqueó activar la ejecución remota de Python del editor. Todo se construye con las herramientas del MCP (`Scripts/unreal_mcp.py`). Las fases 3 y 5 (stencil, proyección de vértices, exportar imágenes) probablemente lo necesiten.
+
+Decisiones tomadas (cambiables en las constantes de `Scripts/`):
+
+- **Caseta:** sus coordenadas dan 722 × **1041** cm (5.2 dice 1042). Se usaron las coordenadas.
+- **Copas sobre el lote:** se solapan 23. Se llega a 24 contando Arbol_035, cuya copa queda a 6,5 cm del borde oeste sin entrar.
+- **Escala ±5 % de los árboles:** escalar todo el árbol dejaba copas con la base a 2,91 m (< 3 m). Se aplica al radio de la copa y al Ø del tronco; la altura es `max(450 + 0,6·r, 300 + r)` con el radio ya escalado (16 copas grandes quedan un poco más altas) y el centro de la copa queda en el punto medido.
+- **Árboles medidos:** 321 actores `Arbol_###` (tronco + copa como componentes), no ISM, para cumplir los nombres. El relleno exterior sí va instanciado: 743 árboles (ISM, semilla fija) hasta ~100 m del lote.
+- **Terreno:** 4 km de lado (en vez de 200 m) para que el borde no se vea desde ninguna vista.
+- **Cámaras:** el lente queda 25 cm delante del eje del poste, hacia donde mira; filmback 23,76 × 13,365 mm y focal 11,88 mm (FOV horizontal 90°, 16:9), sin desenfoque. Poses ajustadas por `Scripts/cobertura_camaras.py` (detalle en `docs/cobertura_camaras.md`): A yaw 48,5° / pitch −23° (192 puestos), B 3° / −17° (73), C 162,9° / −36° (146); entre las tres, 302 de 340.
+- **Puestos:** el tag `modulo:` y la carpeta usan el nombre del apéndice A (`Doble_1_N`, `Doble_1_S`, …). Plano marcador azul (#3D7FD9), oculto en juego, sin colisión ni sombra.
+- **Colores no especificados:** tierra/afirmado #8A7B66, caseta #D2D2CC, poste #7F7F7B, cuerpo de cámara #E8E8E4, tronco #5A4433.
+- **Capturas de revisión:** salen del visor del editor (autoexposición del editor, sprites visibles). Si el visor es más ancho que 16:9, las vistas de cámara llevan franjas negras arriba y abajo para conservar el FOV horizontal de 90°. El `SM_SkySphere` de la plantilla sigue en el nivel; se revisa en la fase 4.
+
 ## Apéndice A: código de referencia del layout (Python, verificado)
 
 Genera 340 puestos, 218 líneas y 196 topes; ningún puesto sale del lote ni se solapa; ninguna línea ni tope cruza un puesto. Unidades en cm, origen y ejes según la sección 3. Cada rectángulo es `[x0, y0, x1, y1]`.

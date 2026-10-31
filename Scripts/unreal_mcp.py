@@ -123,8 +123,13 @@ class Unreal:
         if actual != NIVEL:
             raise ErrorUnreal(f"Nivel abierto inesperado: {actual}")
 
-    def capturar(self, ruta, ubicacion=None, rotacion=None, ancho=1280):
-        """Captura el visor (desde una pose opcional) y la guarda como PNG redimensionada a `ancho`."""
+    def capturar(self, ruta, ubicacion=None, rotacion=None, ancho=1280, aspecto=None):
+        """Captura el visor (desde una pose opcional) y la guarda como PNG redimensionada a `ancho`.
+
+        `aspecto` lleva la imagen a esa relación ancho/alto sin tocar el FOV horizontal del visor (90°): si
+        la imagen es más alta, recorta arriba y abajo (queda exactamente la vista de una cámara 16:9 con FOV
+        horizontal de 90°); si es más ancha, agrega franjas negras arriba y abajo donde el visor no llega.
+        """
         import cv2
         import numpy as np
 
@@ -138,6 +143,17 @@ class Unreal:
             }
         rv = self.herramienta(EDITOR, "CaptureViewport", **args)
         img = cv2.imdecode(np.frombuffer(base64.b64decode(rv["image"]["data"]), np.uint8), cv2.IMREAD_COLOR)
+        h, w = img.shape[:2]
+        if aspecto and abs(w / h - aspecto) > 1e-3:
+            if w / h < aspecto:
+                nh = round(w / aspecto)
+                img = img[(h - nh) // 2:(h - nh) // 2 + nh]
+            else:
+                nh = round(w / aspecto)
+                arriba = (nh - h) // 2
+                img = cv2.copyMakeBorder(img, arriba, nh - h - arriba, 0, 0, cv2.BORDER_CONSTANT, value=(0, 0, 0))
+                print(f"Aviso: el visor ({w}x{h}) es más ancho que {aspecto:.3f}: franjas negras de {arriba} px "
+                      "arriba y abajo (falta esa parte del FOV vertical)")
         if ancho and img.shape[1] != ancho:
             img = cv2.resize(img, (ancho, round(img.shape[0] * ancho / img.shape[1])), interpolation=cv2.INTER_AREA)
         cv2.imwrite(str(ruta), img)

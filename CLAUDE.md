@@ -43,7 +43,8 @@ Nada de datos ni del pipeline va dentro de `Content/`.
 
 ## Construcción del nivel (Scripts/)
 
-- Se ejecutan desde el venv con el editor abierto: `pipeline\.venv\Scripts\python.exe Scripts\generar_parqueadero.py`, luego `Scripts\verificar_parqueadero.py`. Son idempotentes (borran y recrean su carpeta del Outliner).
+- Se ejecutan desde el venv con el editor abierto (`pipeline\.venv\Scripts\python.exe -I Scripts\<script>.py`). Orden: `generar_parqueadero.py` → `verificar_parqueadero.py` → `cobertura_camaras.py` (ajusta las cámaras, escribe `Scripts/datos/camaras_ajustadas.json`) → `generar_entorno.py` → `verificar_entorno.py` → `captura_cenital.py` / `capturar_vistas.py`. Los `generar_*` son idempotentes (borran y recrean su carpeta del Outliner: `Parqueadero` o `Entorno`).
+- Supuestos y decisiones de construcción: sección 10.1 de `docs/ESPECIFICACION_PARQUEADERO_UNREAL.md`.
 - Hablan con el editor por el mismo servidor MCP (`Scripts/unreal_mcp.py`); los lotes se agrupan con `ProgrammaticToolset.execute_tool_script`. No usan el Python del editor: activar su ejecución remota fue bloqueado por el modo automático de Claude Code (2026-10-30).
 - Los `InstancedStaticMeshComponent` se cargan escribiendo `PerInstanceSMData` dos veces y solo se redibujan tras guardar y recargar el nivel (`guardar_y_recargar`).
 - Las capturas del visor salen con la autoexposición del editor (se ven lavadas); la exposición se ajusta en la fase 4.
