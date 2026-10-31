@@ -48,6 +48,7 @@ TAMANO_DESGASTE = 150
 DESGASTE_UMBRAL = 0.40         # luminancia de T_Desgaste_Pintura sobre la que se ve concreto (~15 % de la línea)
 TOPE_TILING_COSTADOS = 0.25    # los costados del tope (≤ 60 cm) usan un cuarto de Concrete046 (2,4 m)
 TOPE_FOTO_GIRADA = False       # True si la foto queda a lo ancho del tope en vez de a lo largo
+ALBEDO_CONCRETO = 0.8          # la foto de celular aclara los medios tonos: el concreto real refleja ~35 %
 HUMEDAD_OSCURECE = 0.6         # color x 0,6 con Humedad = 1
 HUMEDAD_RUGOSIDAD = 0.25       # rugosidad x 0,25 con Humedad = 1
 
@@ -272,7 +273,7 @@ def materiales_lote(u, construir=True, reimportar=False):
             if u.herramienta(ASSET, "exists", path=f"{CARPETA_MATERIALES}/{nombre}"):
                 Grafo(u, nombre).terminar()
     importar_texturas(u, forzar=reimportar)
-    m_conc = material_concreto(u, tintes["concreto"]["factor_lineal"])
+    m_conc = material_concreto(u, [f * ALBEDO_CONCRETO for f in tintes["concreto"]["factor_lineal"]])
     color_pintura = [round(float(v), 4) for v in lineal(tintes["pintura"]["color_foto_srgb"])]
     img = cv2.resize(cv2.imread(str(TEXTURAS["T_Pintura_Color"][0])), (512, 512)).astype(float)
     lum = (lineal(img[..., ::-1]) @ np.array([0.3, 0.59, 0.11])).mean()   # pesos de Desaturation

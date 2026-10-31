@@ -1,0 +1,154 @@
+"""Hora y clima por escena (sección 7 de la especificación): plan determinista y su aplicación al nivel.
+
+Florencia, Caquetá: clima tropical húmedo del piedemonte amazónico, muy lluvioso. Categorías y pesos de la
+especificación (ajustables): despejado 25 %, parcialmente nublado 30 %, nublado 25 %, lluvia ligera 12 %,
+lluvia fuerte 8 %; niebla matutina opcional. El sol sale de sol.py (NOAA) para la fecha y hora de la escena.
+
+Uso como script (aplica y muestra el plan):
+    pipeline\\.venv\\Scripts\\python.exe -I -X utf8 Scripts\\clima.py --semilla 42 [--hora 12:00] [--clima nublado] [--fecha 2026-03-20]
+"""
+import argparse
+import datetime as dt
+import json
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sol import posicion, rotacion_luz  # noqa: E402
+from unreal_mcp import ACTOR, MAT_INST, OBJECT, PREFIJO_NIVEL, Unreal  # noqa: E402
+
+HORA_MIN, HORA_MAX = 6.25, 17.75   # 6:15–17:45: a las 6:00 y 18:00 el sol está en el horizonte (imagen casi negra)
+ANIO = 2026
+SOL_LUX = 100000                   # iluminancia del sol en lux (la atmósfera y las nubes la atenúan)
+
+# Nubes (MI_Nubes): escala del patrón, cobertura, densidad y tormenta. El material simple de nubes no cierra
+# el cielo por sí solo, así que los días cubiertos además vuelven blanquecina la atmósfera (Mie alto, Rayleigh
+# bajo) y atenúan el sol directo (sol = factor de SOL_LUX). sesgo: compensación de exposición (EV).
+# niebla: densidad de ExponentialHeightFog; lluvia: (mín, máx) de intensidad 0..1; humedad: piso mojado 0..1;
+# contraste/saturación: postproceso.
+CLIMAS = {
+    "despejado": dict(peso=0.25, escala_nubes=256, cobertura=-0.30, densidad=0.008, tormenta=0.0, rayleigh=0.0331,
+                      mie=0.004, sol=1.0, sesgo=-0.5, niebla=0.006, lluvia=(0, 0), humedad=0.0, contraste=1.0,
+                      saturacion=1.0),
+    "parcialmente_nublado": dict(peso=0.30, escala_nubes=96, cobertura=0.30, densidad=0.03, tormenta=0.0,
+                                 rayleigh=0.0331, mie=0.006, sol=1.0, sesgo=-0.5, niebla=0.010, lluvia=(0, 0),
+                                 humedad=0.0, contraste=1.0, saturacion=1.0),
+    "nublado": dict(peso=0.25, escala_nubes=32, cobertura=2.0, densidad=0.2, tormenta=0.4, rayleigh=0.015, mie=0.04,
+                    sol=0.15, sesgo=-0.8, niebla=0.020, lluvia=(0, 0), humedad=0.0, contraste=0.92, saturacion=0.9),
+    "lluvia_ligera": dict(peso=0.12, escala_nubes=32, cobertura=4.0, densidad=0.3, tormenta=0.8, rayleigh=0.010,
+                          mie=0.08, sol=0.06, sesgo=-0.8, niebla=0.035, lluvia=(0.2, 0.45), humedad=0.7,
+                          contraste=0.88, saturacion=0.85),
+    "lluvia_fuerte": dict(peso=0.08, escala_nubes=32, cobertura=6.0, densidad=0.4, tormenta=1.0, rayleigh=0.006,
+                          mie=0.14, sol=0.03, sesgo=-0.8, niebla=0.060, lluvia=(0.7, 1.0), humedad=1.0,
+                          contraste=0.82, saturacion=0.78),
+}
+TASA_LLUVIA_MAX = 100000           # gotas por segundo con intensidad 1 (User.TasaLluvia de NS_Lluvia)
+NIEBLA_MATUTINA = dict(probabilidad=0.3, hasta_hora=8.5, extra=0.05)
+PISO_MOJADO_SIN_LLUVIA = dict(probabilidad=0.25, rango=(0.25, 0.6))   # llovió hace poco (nublado/parcial)
+MATERIALES_HUMEDOS = ("MI_Concreto", "MI_LineaAmarilla", "MI_Tope")
+
+SOL = PREFIJO_NIVEL + "DirectionalLight_0"
+NIEBLA = PREFIJO_NIVEL + "ExponentialHeightFog_0.HeightFogComponent0"
+ATMOSFERA = PREFIJO_NIVEL + "SkyAtmosphere_0.SkyAtmosphereComponent"
+COMP_NUBES = PREFIJO_NIVEL + "VolumetricCloud_0.VolumetricCloudComponent"
+NUBES = {"refPath": "/Game/Clima/MI_Nubes.MI_Nubes"}
+NUBES_BASE = {"refPath": "/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud_Inst.m_SimpleVolumetricCloud_Inst"}
+
+
+def plan_clima(semilla, hora=None, clima=None, fecha=None):
+    """Plan determinista de hora y clima. Los argumentos opcionales fijan hora ("HH:MM"), clima y fecha."""
+    rng = random.Random(f"clima-{semilla}")
+    if fecha is None:
+        fecha = dt.date(ANIO, 1, 1) + dt.timedelta(days=rng.randrange(365))
+    elif isinstance(fecha, str):
+        fecha = dt.date.fromisoformat(fecha)
+    if hora is None:
+        h = rng.uniform(HORA_MIN, HORA_MAX)
+        hora = f"{int(h):02d}:{int(round((h % 1) * 60)) % 60:02d}"
+    nombres = list(CLIMAS)
+    clima = clima or rng.choices(nombres, weights=[CLIMAS[c]["peso"] for c in nombres])[0]
+    c = CLIMAS[clima]
+    hh, mm = map(int, hora.split(":"))
+    h_dec = hh + mm / 60
+    cobertura = c["cobertura"] + rng.uniform(-0.08, 0.08)
+    niebla = c["niebla"] * rng.uniform(0.8, 1.25)
+    niebla_matutina = h_dec <= NIEBLA_MATUTINA["hasta_hora"] and rng.random() < NIEBLA_MATUTINA["probabilidad"]
+    if niebla_matutina:
+        niebla += NIEBLA_MATUTINA["extra"] * (1 - (h_dec - HORA_MIN) / (NIEBLA_MATUTINA["hasta_hora"] - HORA_MIN))
+    lluvia = rng.uniform(*c["lluvia"]) if c["lluvia"][1] > 0 else 0.0
+    humedad = c["humedad"] * (0.85 + 0.15 * lluvia) if lluvia else 0.0
+    if not lluvia and clima != "despejado" and rng.random() < PISO_MOJADO_SIN_LLUVIA["probabilidad"]:
+        humedad = rng.uniform(*PISO_MOJADO_SIN_LLUVIA["rango"])
+    elev, az = posicion(dt.datetime.combine(fecha, dt.time(hh, mm)))
+    return dict(semilla=semilla, fecha=fecha.isoformat(), hora=hora, clima=clima,
+                nubosidad=round(cobertura, 3), densidad_nubes=c["densidad"], escala_nubes=c["escala_nubes"],
+                tormenta=c["tormenta"], rayleigh=c["rayleigh"], mie=c["mie"], sol_factor=c["sol"],
+                sesgo_exposicion=c["sesgo"], niebla=round(niebla, 4), niebla_matutina=niebla_matutina,
+                intensidad_lluvia=round(lluvia, 3), humedad_piso=round(humedad, 3), contraste=c["contraste"],
+                saturacion=c["saturacion"], sol_elevacion=round(elev, 2), sol_azimut=round(az, 2))
+
+
+def postproceso(u):
+    for r in u.actores_en_carpeta("Clima"):
+        if u.herramienta(ACTOR, "get_label", actor=r) == "Postproceso_Global":
+            return r
+    raise RuntimeError("Falta Postproceso_Global: ejecuta generar_clima.py")
+
+
+def lluvia(u):
+    """Componente de Niagara del actor "Lluvia" (generar_lluvia.py)."""
+    for r in u.actores_en_carpeta("Clima"):
+        if u.herramienta(ACTOR, "get_label", actor=r) == "Lluvia":
+            return {"refPath": r["refPath"] + ".NiagaraComponent0"}
+    raise RuntimeError("Falta el actor Lluvia: ejecuta generar_lluvia.py")
+
+
+def aplicar_clima(u, plan, pp=None, comp_lluvia=None):
+    """Aplica el plan al nivel: sol, nubes, atmósfera, niebla, postproceso, piso mojado y lluvia."""
+    pp = pp or postproceso(u)
+    comp_lluvia = comp_lluvia or lluvia(u)
+    u.herramienta("NiagaraToolsets.NiagaraToolset_Component", "SetVariable", component=comp_lluvia, variable={
+        "name": "TasaLluvia", "type": {"classStructOrEnum": {"refPath": "/Script/Niagara.NiagaraFloat"}},
+        "value": {"struct": {"refPath": "/Script/Niagara.NiagaraFloat"},
+                  "value": {"value": float(plan["intensidad_lluvia"] * TASA_LLUVIA_MAX)}}})
+    pitch, yaw, roll = rotacion_luz(plan["sol_elevacion"], plan["sol_azimut"])
+    v4 = lambda x: {"x": x, "y": x, "z": x, "w": 1.0}   # noqa: E731
+    llamadas = [
+        (f"{OBJECT}.set_properties", {"instance": {"refPath": SOL + ".LightComponent0"}, "values": json.dumps(
+            {"RelativeRotation": {"pitch": pitch, "yaw": yaw, "roll": roll}, "Intensity": SOL_LUX * plan["sol_factor"]})}),
+        (f"{OBJECT}.set_properties", {"instance": {"refPath": NIEBLA}, "values": json.dumps({"FogDensity": plan["niebla"]})}),
+        (f"{OBJECT}.set_properties", {"instance": {"refPath": ATMOSFERA}, "values": json.dumps(
+            {"RayleighScatteringScale": plan["rayleigh"], "MieScatteringScale": plan["mie"]})}),
+        (f"{OBJECT}.set_properties", {"instance": pp, "values": json.dumps({"Settings": {
+            "bOverride_ColorContrast": True, "colorContrast": v4(plan["contraste"]),
+            "bOverride_ColorSaturation": True, "colorSaturation": v4(plan["saturacion"]),
+            "bOverride_AutoExposureBias": True, "autoExposureBias": plan["sesgo_exposicion"]}})}),
+        (f"{MAT_INST}.set_scalar_parameter", {"instance": NUBES, "name": "Cloud_GlobalCoverage", "value": plan["nubosidad"]}),
+        (f"{MAT_INST}.set_scalar_parameter", {"instance": NUBES, "name": "Cloud_GlobalDensity", "value": plan["densidad_nubes"]}),
+        (f"{MAT_INST}.set_scalar_parameter", {"instance": NUBES, "name": "Layout_CloudGlobalScale", "value": plan["escala_nubes"]}),
+        (f"{MAT_INST}.set_scalar_parameter", {"instance": NUBES, "name": "StormClouds", "value": plan["tormenta"]}),
+        # Cambiar parámetros de MI_Nubes no refresca las nubes: se reasigna el material para forzarlo.
+        (f"{OBJECT}.set_properties", {"instance": {"refPath": COMP_NUBES}, "values": json.dumps({"Material": NUBES_BASE})}),
+        (f"{OBJECT}.set_properties", {"instance": {"refPath": COMP_NUBES}, "values": json.dumps({"Material": NUBES})}),
+    ]
+    for m in MATERIALES_HUMEDOS:
+        llamadas.append((f"{MAT_INST}.set_scalar_parameter", {"instance": {"refPath": f"/Game/Materiales/{m}.{m}"},
+                                                              "name": "Humedad", "value": plan["humedad_piso"]}))
+    u.lote(llamadas)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--semilla", type=int, required=True)
+    ap.add_argument("--hora")
+    ap.add_argument("--clima", choices=list(CLIMAS))
+    ap.add_argument("--fecha")
+    args = ap.parse_args()
+    plan = plan_clima(args.semilla, args.hora, args.clima, args.fecha)
+    aplicar_clima(Unreal(), plan)
+    print(json.dumps(plan, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
