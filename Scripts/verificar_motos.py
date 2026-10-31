@@ -2,12 +2,13 @@
 
 Uso: pipeline\\.venv\\Scripts\\python.exe -I Scripts\\verificar_motos.py --semilla 42 [--ocupacion 0.4]
 
-Comprueba: visibles = plan, posición/giro/color = plan, tag "moto" y "puesto:###", Custom Depth con stencil 1,
-huella de cada moto dentro de su puesto (como mucho media línea de invasión) y sin solaparse con otra.
-Imprime una huella SHA-256 del estado leído: misma semilla y ocupación => misma huella.
-Sale con código 1 si algo falla.
+Comprueba: visibles = plan; modelo (mesh), posición, giro y color = plan; tag "moto" y "puesto:###"; Custom
+Depth con stencil 1; huella en el suelo de cada moto dentro de su puesto (como mucho media línea de invasión);
+cajas completas sin solaparse entre motos. Imprime una huella SHA-256 del estado leído: misma semilla y
+ocupación => misma huella. Sale con código 1 si algo falla.
 """
 import argparse
+import collections
 import hashlib
 import json
 import math
@@ -16,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from layout_parqueadero import L, W, build_layout  # noqa: E402
-from motos import HOLGURA_LINEA, huella, info_malla, plan_escena  # noqa: E402
+from motos import HOLGURA_LINEA, cajas_locales, huella, modelos, plan_escena  # noqa: E402
 from poblar_motos import colocacion, refs_motos  # noqa: E402
 from unreal_mcp import ACTOR, OBJECT, Unreal  # noqa: E402
 
@@ -34,7 +35,8 @@ def run():
         out.append({{'xform': t('{actor}.get_actor_transform', {{'actor': a}}),
                      'tags': t('{actor}.get_tags', {{'actor': a}}),
                      'props': json.loads(t('{obj}.get_properties', {{'instance': {{'refPath': r + '.StaticMeshComponent0'}},
-                         'properties': ['bVisible', 'bRenderCustomDepth', 'CustomDepthStencilValue', 'OverrideMaterials']}}))}})
+                         'properties': ['bVisible', 'bRenderCustomDepth', 'CustomDepthStencilValue', 'OverrideMaterials',
+                                        'StaticMesh']}}))}})
     return {{'motos': out}}
 """
 
@@ -78,10 +80,9 @@ def main():
     ap.add_argument("--semilla", type=int, required=True)
     ap.add_argument("--ocupacion", type=float)
     args = ap.parse_args()
-    plan = plan_escena(args.semilla, args.ocupacion)
-    info = info_malla()
-    caja = ((info["min"][0], info["min"][1]), (info["max"][0], info["max"][1]))
-    centro_local = ((info["min"][0] + info["max"][0]) / 2, (info["min"][1] + info["max"][1]) / 2)
+    catalogo = modelos()
+    plan = plan_escena(args.semilla, args.ocupacion, catalogo=catalogo)
+    por_malla = {info["malla"]: k for k, info in catalogo.items()}
     puestos = {p["id"]: p for p in build_layout()["puestos"]}
     por_id = {m["id"]: m for m in plan["motos"]}
 
@@ -102,38 +103,47 @@ def main():
     check(all(e["props"]["bRenderCustomDepth"] and e["props"]["CustomDepthStencilValue"] == 1 for e in estado.values()),
           "Custom Depth activado con stencil 1 en todas")
 
-    malas, huellas, max_lat, max_lon = [], {}, 0.0, 0.0
+    malas, bajas, completas, max_lat, max_lon = [], {}, {}, 0.0, 0.0
     for k in sorted(visibles & set(por_id)):
         m, e = por_id[k], estado[k]
-        loc, rot = colocacion(m, info)
+        malla = e["props"]["StaticMesh"]["refPath"].split(".")[0]
+        modelo_real = por_malla.get(malla)
+        info = catalogo.get(modelo_real or m["modelo"])
+        loc, rot = colocacion(m, catalogo[m["modelo"]])
         real_loc, real_rot = e["xform"]["location"], e["xform"]["rotation"]
-        color = e["props"]["OverrideMaterials"][info["slot_color"]]["refPath"]
-        if (math.dist((real_loc["x"], real_loc["y"], real_loc["z"]), (loc["x"], loc["y"], loc["z"])) > 0.01
-                or abs((real_rot["yaw"] - rot["yaw"] + 180) % 360 - 180) > 0.01 or f"MI_Moto_{m['color']}." not in color):
+        color_ok = True
+        if info["recolorable"]:
+            color_ok = f"MI_Moto_{m['color']}." in e["props"]["OverrideMaterials"][info["slot_color"]]["refPath"]
+        if (modelo_real != m["modelo"] or not color_ok
+                or math.dist((real_loc["x"], real_loc["y"], real_loc["z"]), (loc["x"], loc["y"], loc["z"])) > 0.01
+                or abs((real_rot["yaw"] - rot["yaw"] + 180) % 360 - 180) > 0.01):
             malas.append(k)
-        # Huella reconstruida desde lo que hay en el editor (no desde el plan).
-        yaw = real_rot["yaw"] - info["yaw_malla"]
-        c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-        cx = real_loc["x"] + centro_local[0] * c - centro_local[1] * s
-        cy = real_loc["y"] + centro_local[0] * s + centro_local[1] * c
-        huellas[k] = huella(((caja[0][0] - centro_local[0], caja[0][1] - centro_local[1]),
-                             (caja[1][0] - centro_local[0], caja[1][1] - centro_local[1])), cx, cy, yaw)
-        lat, lon = invasion(huellas[k], puestos[k])
+        # Huella y caja reconstruidas desde lo que hay en el editor (no desde el plan).
+        giro = real_rot["yaw"]
+        c, s = math.cos(math.radians(giro)), math.sin(math.radians(giro))
+        cxl = (info["min"][0] + info["max"][0]) / 2
+        cyl = (info["min"][1] + info["max"][1]) / 2
+        cx, cy = real_loc["x"] + cxl * c - cyl * s, real_loc["y"] + cxl * s + cyl * c
+        caja, baja = cajas_locales(info)
+        bajas[k] = huella(baja, cx, cy, giro)
+        completas[k] = huella(caja, cx, cy, giro)
+        lat, lon = invasion(bajas[k], puestos[k])
         max_lat, max_lon = max(max_lat, lat), max(max_lon, lon)
-    check(not malas, f"posicion, giro y color de cada moto = plan ({len(malas)} distintas: {malas[:5]})")
+    check(not malas, f"modelo, posicion, giro y color de cada moto = plan ({len(malas)} distintas: {malas[:5]})")
     check(max_lat <= HOLGURA_LINEA + 0.01 and max_lon <= HOLGURA_LINEA + 0.01,
-          f"ninguna moto cruza las lineas: invade como mucho {max_lat:.1f} cm a lo ancho y {max_lon:.1f} cm a lo largo "
-          f"(limite {HOLGURA_LINEA:.0f} cm = media linea)")
-    ids = sorted(huellas)
+          f"ninguna moto cruza las lineas: su huella en el suelo invade como mucho {max_lat:.1f} cm a lo ancho y "
+          f"{max_lon:.1f} cm a lo largo (limite {HOLGURA_LINEA:.0f} cm = media linea)")
+    ids = sorted(completas)
     pares = [(a, b) for i, a in enumerate(ids) for b in ids[i + 1:]
-             if math.dist(huellas[a][0], huellas[b][0]) < 300 and not separados(huellas[a], huellas[b])]
-    check(not pares, f"ningun par de motos se solapa ({len(pares)} pares)")
+             if math.dist(completas[a][0], completas[b][0]) < 400 and not separados(completas[a], completas[b])]
+    check(not pares, f"ningun par de motos se solapa, contando espejos y manubrio ({len(pares)} pares: {pares[:3]})")
     invertidas = [k for k in ids if por_id[k]["invertida"]]
     print(f"  Invertidas: {len(invertidas)} ({len(invertidas) / max(len(ids), 1):.1%}); "
-          f"colores: {dict(sorted(__import__('collections').Counter(m['color'] for m in plan['motos']).items()))}")
+          f"modelos: {dict(sorted(collections.Counter(m['modelo'] for m in plan['motos']).items()))}")
 
     canon = json.dumps({k: [round(e["xform"]["location"][a], 2) for a in "xyz"] + [round(e["xform"]["rotation"]["yaw"], 2),
-                            e["props"]["bVisible"], e["props"]["OverrideMaterials"][info["slot_color"]]["refPath"]]
+                            e["props"]["bVisible"], e["props"]["StaticMesh"]["refPath"],
+                            [o["refPath"] if isinstance(o, dict) else o for o in e["props"]["OverrideMaterials"]]]
                         for k, e in sorted(estado.items())}, sort_keys=True)
     print(f"  Huella del estado: {hashlib.sha256(canon.encode()).hexdigest()[:16]}")
     print(f"\n{'TODO OK' if not errores else str(len(errores)) + ' FALLAS'}")

@@ -1,0 +1,354 @@
+{
+ "pulsar_135_ls": {
+  "nombre": "Bajaj Pulsar 135 LS",
+  "largo": 199,
+  "peso": 3.0,
+  "tipo": "calle",
+  "malla": "/Game/Motos/pulsar_135_ls/SM_pulsar_135_ls",
+  "triangulos": 24382,
+  "materiales": 7,
+  "vidrios": 1,
+  "min": [
+   -99.5,
+   -47.5177001953125,
+   0
+  ],
+  "max": [
+   99.5,
+   47.5177001953125,
+   128.0460968017578
+  ],
+  "titulo": "pulsar 135 ls",
+  "fuente": "https://sketchfab.com/3d-models/pulsar-135-ls-36d04d99171e4d59b540c25d8650dbd5",
+  "autor": "e-restrepo1114 (https://sketchfab.com/EmanuelRestrepoVelez)",
+  "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "huella_min": [
+   -99.5,
+   -23.0
+  ],
+  "huella_max": [
+   99.5,
+   23.0
+  ]
+ },
+ "akt_tt_ds_200_repainted": {
+  "nombre": "AKT TT DS 200",
+  "largo": 210,
+  "peso": 3.0,
+  "tipo": "doble propósito",
+  "malla": "/Game/Motos/akt_tt_ds_200_repainted/SM_akt_tt_ds_200_repainted",
+  "triangulos": 27830,
+  "materiales": 6,
+  "vidrios": 1,
+  "min": [
+   -105,
+   -46.37969970703125,
+   0
+  ],
+  "max": [
+   105,
+   46.37969970703125,
+   136.88980102539062
+  ],
+  "titulo": "Akt Tt Ds 200 repainted",
+  "fuente": "https://sketchfab.com/3d-models/akt-tt-ds-200-repainted-c32f7b87090d4ce4b10c76e844dc86cd",
+  "autor": "e-restrepo1114 (https://sketchfab.com/EmanuelRestrepoVelez)",
+  "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "huella_min": [
+   -87.36,
+   -28.9
+  ],
+  "huella_max": [
+   105.0,
+   28.9
+  ]
+ },
+ "125cc_naked_motorcycle": {
+  "nombre": "Naked 125cc",
+  "largo": 200,
+  "peso": 3.0,
+  "tipo": "calle",
+  "malla": "/Game/Motos/125cc_naked_motorcycle/SM_125cc_naked_motorcycle",
+  "triangulos": 189434,
+  "materiales": 2,
+  "vidrios": 1,
+  "min": [
+   -100,
+   -35.176300048828125,
+   0
+  ],
+  "max": [
+   100,
+   35.176300048828125,
+   124.31739807128906
+  ],
+  "huella_min": [
+   -83.62,
+   -16.7
+  ],
+  "huella_max": [
+   100.0,
+   23.08
+  ],
+  "titulo": "125cc Naked Motorcycle",
+  "fuente": "https://sketchfab.com/3d-models/125cc-naked-motorcycle-c8c2a4c00c464c99969b1fc7503b14d2",
+  "autor": "drydoctoregg (https://sketchfab.com/drydoctoregg)",
+  "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+ },
+ "yamaha_dt_125_repainted": {
+  "nombre": "Yamaha DT 125",
+  "largo": 210,
+  "peso": 2.0,
+  "tipo": "trail",
+  "malla": "/Game/Motos/yamaha_dt_125_repainted/SM_yamaha_dt_125_repainted",
+  "triangulos": 26410,
+  "materiales": 8,
+  "vidrios": 0,
+  "min": [
+   -105,
+   -41.0078010559082,
+   0
+  ],
+  "max": [
+   105,
+   41.0078010559082,
+   140.10910034179688
+  ],
+  "titulo": "yamaha dt 125 repainted",
+  "fuente": "https://sketchfab.com/3d-models/yamaha-dt-125-repainted-b58452d1b65e4db4b7fb3efad59862c3",
+  "autor": "e-restrepo1114 (https://sketchfab.com/EmanuelRestrepoVelez)",
+  "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "huella_min": [
+   -105.0,
+   -20.0
+  ],
+  "huella_max": [
+   92.06,
+   20.0
+  ]
+ },
+ "honda_nxr_bros_2003": {
+  "nombre": "Honda NXR Bros",
+  "largo": 210,
+  "peso": 2.0,
+  "tipo": "trail",
+  "malla": "/Game/Motos/honda_nxr_bros_2003/SM_honda_nxr_bros_2003",
+  "triangulos": 43769,
+  "materiales": 17,
+  "vidrios": 2,
+  "min": [
+   -105,
+   -43.401798248291016,
+   0
+  ],
+  "max": [
+   105,
+   43.401798248291016,
+   134.5092010498047
+  ],
+  "titulo": "Honda NXR Bros 2003",
+  "fuente": "https://sketchfab.com/3d-models/honda-nxr-bros-2003-2e88ff65e98e4d0c802242bdeccaf28d",
+  "autor": "Anderson Fogaça (https://sketchfab.com/andersonfogaca)",
+  "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "huella_min": [
+   -105.0,
+   -17.45
+  ],
+  "huella_max": [
+   99.06,
+   17.34
+  ]
+ },
+ "moped_derbi_ds-50_scooter": {
+  "nombre": "Derbi DS-50",
+  "largo": 170,
+  "peso": 1.0,
+  "tipo": "scooter",
+  "malla": "/Game/Motos/moped_derbi_ds_50_scooter/SM_moped_derbi_ds_50_scooter",
+  "triangulos": 10996,
+  "materiales": 1,
+  "vidrios": 0,
+  "min": [
+   -85,
+   -32.91270065307617,
+   0
+  ],
+  "max": [
+   85,
+   32.91270065307617,
+   126.00019836425781
+  ],
+  "titulo": "MOPED Derbi DS-50 Scooter",
+  "fuente": "https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b",
+  "autor": "Scanamatics (https://sketchfab.com/jake.martinez)",
+  "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "huella_min": [
+   -85.0,
+   -23.13
+  ],
+  "huella_max": [
+   82.87,
+   21.47
+  ]
+ },
+ "stickersd_scooter": {
+  "nombre": "Scooter con stickers",
+  "largo": 180,
+  "peso": 1.5,
+  "tipo": "scooter",
+  "malla": "/Game/Motos/stickersd_scooter/SM_stickersd_scooter",
+  "triangulos": 162999,
+  "materiales": 1,
+  "vidrios": 0,
+  "min": [
+   -90,
+   -35.697898864746094,
+   0
+  ],
+  "max": [
+   90,
+   35.697898864746094,
+   128.83740234375
+  ],
+  "titulo": "Stickers'd scooter",
+  "fuente": "https://sketchfab.com/3d-models/stickersd-scooter-d607e800ed5c4ec295fcb159007db6ba",
+  "autor": "alban (https://sketchfab.com/alban)",
+  "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "huella_min": [
+   -81.61,
+   -25.48
+  ],
+  "huella_max": [
+   90.0,
+   25.7
+  ]
+ },
+ "yamaha_yzf-r3_2017": {
+  "nombre": "Yamaha YZF-R3",
+  "largo": 209,
+  "peso": 1.0,
+  "tipo": "deportiva",
+  "malla": "/Game/Motos/yamaha_yzf_r3_2017/SM_yamaha_yzf_r3_2017",
+  "triangulos": 27900,
+  "materiales": 9,
+  "vidrios": 1,
+  "min": [
+   -104.5,
+   -36.156700134277344,
+   0
+  ],
+  "max": [
+   104.5,
+   36.156700134277344,
+   115.15640258789062
+  ],
+  "titulo": "yamaha yzf-r3 2017",
+  "fuente": "https://sketchfab.com/3d-models/yamaha-yzf-r3-2017-e346487f74504cc780a4aa6b92c5ee24",
+  "autor": "e-restrepo1114 (https://sketchfab.com/EmanuelRestrepoVelez)",
+  "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "huella_min": [
+   -104.5,
+   -26.86
+  ],
+  "huella_max": [
+   94.27,
+   26.86
+  ]
+ },
+ "motorbike_with_decals_and_windshield": {
+  "nombre": "Motorbike with decals and windshield",
+  "largo": 205,
+  "peso": 1.0,
+  "tipo": "calle",
+  "malla": "/Game/Motos/motorbike_with_decals_and_windshield/SM_motorbike_with_decals_and_windshield",
+  "triangulos": 40000,
+  "materiales": 1,
+  "vidrios": 0,
+  "min": [
+   -102.5,
+   -41.63750076293945,
+   0
+  ],
+  "max": [
+   102.5,
+   41.63750076293945,
+   150.5897979736328
+  ],
+  "titulo": "Motorbike with decals and windshield",
+  "fuente": "https://sketchfab.com/3d-models/motorbike-with-decals-and-windshield-43dbf0d6087041ab9b8d1f30c0436d5c",
+  "autor": "Abdo (https://sketchfab.com/zahiriabdlwhd20)",
+  "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)",
+  "huella_min": [
+   -95.51,
+   -26.02
+  ],
+  "huella_max": [
+   102.5,
+   25.98
+  ]
+ },
+ "moto": {
+  "nombre": "MOTO",
+  "largo": 200,
+  "peso": 1.0,
+  "tipo": "calle",
+  "malla": "/Game/Motos/moto/SM_moto",
+  "triangulos": 245153,
+  "materiales": 50,
+  "vidrios": 0,
+  "min": [
+   -100,
+   -38.88479995727539,
+   0
+  ],
+  "max": [
+   100,
+   38.88479995727539,
+   117.37740325927734
+  ],
+  "titulo": "MOTO",
+  "fuente": "https://sketchfab.com/3d-models/moto-230929231f8e44db920c9be0bc55456c",
+  "autor": "Gianmarco.Caruso1 (https://sketchfab.com/Gianmarco.Caruso1)",
+  "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "huella_min": [
+   -100.0,
+   -23.28
+  ],
+  "huella_max": [
+   100.0,
+   23.43
+  ]
+ },
+ "delivery_electric_scooter": {
+  "nombre": "Scooter eléctrico de domicilios",
+  "largo": 185,
+  "peso": 1.5,
+  "tipo": "scooter",
+  "malla": "/Game/Motos/delivery_electric_scooter/SM_delivery_electric_scooter",
+  "triangulos": 2549044,
+  "materiales": 13,
+  "vidrios": 5,
+  "min": [
+   -92.5,
+   -45.67219924926758,
+   0
+  ],
+  "max": [
+   92.5,
+   45.67219924926758,
+   132.9636993408203
+  ],
+  "titulo": "Delivery Electric Scooter",
+  "fuente": "https://sketchfab.com/3d-models/delivery-electric-scooter-65e88714036047dfbab7ef981e670b63",
+  "autor": "Neakster (https://sketchfab.com/Neakster)",
+  "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+  "huella_min": [
+   -92.5,
+   -31.28
+  ],
+  "huella_max": [
+   81.93,
+   31.28
+  ]
+ }
+}

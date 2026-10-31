@@ -14,6 +14,11 @@ Plugins/*/Intermediate/
 
 # --- Recursos descargados (texturas y modelos fuente; se regeneran con Scripts/descargar_recursos.py) ---
 /Recursos/
+# Zips de motos descargados de Sketchfab por Camilo (se descomprimen en Recursos/motos/)
+/motos_glTF/
+# Modelos de moto importados (~275 MB; se regeneran con descomprimir_motos.py + importar_motos.py).
+# El placeholder (Content/Motos/SM_Moto_Placeholder.uasset) sí se versiona.
+/Content/Motos/*/
 
 # --- Datos (no se versionan; solo se conserva la carpeta) ---
 /dataset/*
