@@ -1,10 +1,13 @@
 """Capturas de revisión: vista de cada CamaraVigilancia_* (16:9, 1280x720), cenital general y vista oblicua.
 
-Uso: pipeline\\.venv\\Scripts\\python.exe Scripts\\capturar_vistas.py docs/capturas/fase2
+Uso: pipeline\\.venv\\Scripts\\python.exe Scripts\\capturar_vistas.py docs/capturas/fase2 [--sin-marcadores]
 
 Las poses de las cámaras se leen del editor (no del script), así que la captura muestra lo que hay en el nivel.
 Las capturas usan el visor del editor (autoexposición del editor, sprites de editor visibles).
+--sin-marcadores oculta los planos azules de los puestos durante las capturas y luego los vuelve a mostrar.
 """
+import argparse
+import json
 import math
 import sys
 from pathlib import Path
@@ -13,15 +16,35 @@ import cv2
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from entorno_parqueadero import CAMARA_ASPECTO, POSTES  # noqa: E402
-from unreal_mcp import ACTOR, SCENE, Unreal, rotacion_hacia  # noqa: E402
+from unreal_mcp import ACTOR, OBJECT, Unreal, rotacion_hacia  # noqa: E402
 
 AREA_CENITAL = (-3300, -3500, 6300, 7100)   # x0, y0, x1, y1: árboles medidos + un poco de relleno
 
 
+def marcadores_visibles(u, visibles):
+    refs = u.actores_en_carpeta("Parqueadero/Puestos")
+    u.lote([(f"{OBJECT}.set_properties", {"instance": {"refPath": r["refPath"] + ".StaticMeshComponent0"},
+                                           "values": json.dumps({"bVisible": visibles})}) for r in refs])
+
+
 def main():
-    prefijo = Path(sys.argv[1] if len(sys.argv) > 1 else "docs/capturas/fase2")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("prefijo", nargs="?", default="docs/capturas/fase2")
+    ap.add_argument("--sin-marcadores", action="store_true")
+    args = ap.parse_args()
+    prefijo = Path(args.prefijo)
     prefijo.parent.mkdir(parents=True, exist_ok=True)
     u = Unreal()
+    if args.sin_marcadores:
+        marcadores_visibles(u, False)
+    try:
+        capturar(u, prefijo)
+    finally:
+        if args.sin_marcadores:
+            marcadores_visibles(u, True)
+
+
+def capturar(u, prefijo):
     camaras = {u.herramienta(ACTOR, "get_label", actor=r): r for r in u.actores_en_carpeta("Entorno/Vigilancia")}
     for p in POSTES:
         xf = u.herramienta(ACTOR, "get_actor_transform", actor=camaras[p["camara"]])

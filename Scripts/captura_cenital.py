@@ -33,7 +33,12 @@ def mascara_amarilla(img):
 
 
 def main():
-    prefijo = Path(sys.argv[1] if len(sys.argv) > 1 else "docs/capturas/fase1")
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("prefijo", nargs="?", default="docs/capturas/fase1")
+    ap.add_argument("--sin-marcadores", action="store_true", help="oculta los planos de los puestos durante la captura")
+    args = ap.parse_args()
+    prefijo = Path(args.prefijo)
     prefijo.parent.mkdir(parents=True, exist_ok=True)
     d = build_layout()
     lx, ly = d["lote"]
@@ -45,7 +50,14 @@ def main():
     tmp = prefijo.with_name(prefijo.name + "_cruda.png")
     aspecto = 1.885  # ancho/alto aproximado del visor; se corrige con la imagen real abajo
     h = max((ly + 2 * HOLGURA_CM) / 2, (lx + 2 * HOLGURA_CM) * aspecto / 2) / math.tan(math.radians(45))
-    meta = u.capturar(tmp, ubicacion=(xc, yc, h), rotacion=(-90, 0, 0), ancho=None)
+    if args.sin_marcadores:
+        from capturar_vistas import marcadores_visibles
+        marcadores_visibles(u, False)
+    try:
+        meta = u.capturar(tmp, ubicacion=(xc, yc, h), rotacion=(-90, 0, 0), ancho=None)
+    finally:
+        if args.sin_marcadores:
+            marcadores_visibles(u, True)
     cruda = cv2.imread(str(tmp))
     tmp.unlink()
     alto_img, ancho_img = cruda.shape[:2]

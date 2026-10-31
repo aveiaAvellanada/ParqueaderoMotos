@@ -1,0 +1,23 @@
+{
+ "malla": "/Game/Motos/SM_Moto_Placeholder",
+ "yaw_malla": 0.0,
+ "slot_color": 1,
+ "materiales": [
+  {
+   "refPath": "/Game/Materiales/MI_MotoPiezas.MI_MotoPiezas"
+  },
+  {
+   "refPath": "/Game/Materiales/MI_Moto_rojo.MI_Moto_rojo"
+  }
+ ],
+ "min": [
+  -30,
+  -37.5,
+  -30
+ ],
+ "max": [
+  170,
+  37.5,
+  80
+ ]
+}
