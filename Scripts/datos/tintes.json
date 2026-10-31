@@ -1,0 +1,56 @@
+{
+ "concreto": {
+  "textura": "concreto_lote",
+  "factor_lineal": [
+   1.0389,
+   1.0343,
+   1.0328
+  ],
+  "color_foto_srgb": [
+   177,
+   167,
+   149
+  ],
+  "color_textura_srgb": [
+   174,
+   164,
+   147
+  ]
+ },
+ "pintura": {
+  "textura": "Paint006",
+  "factor_lineal": [
+   1.5689,
+   1.1632,
+   9.4791
+  ],
+  "color_foto_srgb": [
+   228,
+   203,
+   73
+  ],
+  "color_textura_srgb": [
+   186,
+   190,
+   26
+  ]
+ },
+ "tope": {
+  "textura": "Concrete046",
+  "factor_lineal": [
+   0.8805,
+   0.9161,
+   1.1469
+  ],
+  "color_foto_srgb": [
+   192,
+   197,
+   196
+  ],
+  "color_textura_srgb": [
+   204,
+   205,
+   184
+  ]
+ }
+}

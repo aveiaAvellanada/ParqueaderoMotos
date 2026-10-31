@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generar_materiales import materiales_lote  # noqa: E402
 from layout_parqueadero import L, W, build_layout  # noqa: E402
 from unreal_mcp import (MALLA_CUBO, MALLA_PLANO, SCENE, SIN_COLISION, Unreal, asegurar_materiales,  # noqa: E402
                         crear_ism, matriz, transform)
@@ -24,12 +25,11 @@ ALTO_TOPE = 12           # asumido (sección 10)
 Z_PUESTO = 0.5           # plano marcador del puesto, apenas sobre el piso (no se cruza con líneas ni topes)
 
 CARPETA = "Parqueadero"
-MATERIALES = {           # nombre: (color sRGB, rugosidad)
-    "MI_Concreto": ("#8E8E8A", 0.9),
-    "MI_LineaAmarilla": ("#F0C419", 0.6),
-    "MI_Tope": ("#BDBDB8", 0.85),
+MATERIALES = {           # nombre: (color sRGB, rugosidad) de las instancias planas de M_Base
     "MI_Puesto": ("#3D7FD9", 1.0),   # marcador de editor, oculto en juego
 }
+# MI_Concreto, MI_LineaAmarilla y MI_Tope son los materiales realistas de generar_materiales.py
+# (texturas de la foto real y CC0); ese script debe ejecutarse antes que este.
 PUESTOS_POR_LOTE = 40
 
 
@@ -80,6 +80,7 @@ def main():
         sys.exit(f"Abre /Game/Mapas/Parqueadero en el editor (nivel actual: {nivel})")
 
     mats = asegurar_materiales(u, MATERIALES)
+    mats.update(materiales_lote(u, construir=False))
     print("Materiales:", ", ".join(mats))
 
     borrados = u.borrar_carpeta(CARPETA)

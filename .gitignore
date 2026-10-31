@@ -12,6 +12,9 @@ Plugins/*/Intermediate/
 *.sdf
 *.suo
 
+# --- Recursos descargados (texturas y modelos fuente; se regeneran con Scripts/descargar_recursos.py) ---
+/Recursos/
+
 # --- Datos (no se versionan; solo se conserva la carpeta) ---
 /dataset/*
 !/dataset/.gitkeep
