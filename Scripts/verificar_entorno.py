@@ -115,6 +115,13 @@ def main():
     bajos = [a["zc"] - a["r"] for a in arbs]
     check(min(bajos) >= 300 - 1e-6, f"base de copa mas baja a {min(bajos) / 100:.2f} m (>= 3 m); "
                                     f"arbol mas alto {max(a['zc'] + a['r'] for a in arbs) / 100:.2f} m")
+    subidas = [a for a in arbs if a["subida_por"]]
+    check(all(a["zc"] - a["r"] >= 650 - 1e-6 for a in subidas),
+          f"{len(subidas)} copas cercanas a camaras con la base a >= 6,5 m")
+    for p in camaras():
+        lente = (p["cx"], p["cy"], p["cz"])
+        holgura = min(math.dist(lente, (a["cx"], a["cy"], a["zc"])) - a["r"] for a in arbs)
+        check(holgura > 0, f"{p['camara']}: ninguna copa la envuelve (la mas cercana a {holgura:.0f} cm del lente)")
     lote = build_layout()["lote"]
     reales_troncos = [dict(nombre=a["label"], tx=a["xform"]["location"]["x"], ty=a["xform"]["location"]["y"]) for a in reales]
     check(not problemas_troncos(lote, reales_troncos), "ningun tronco en el lote, la caseta ni a < 150 cm de un poste")

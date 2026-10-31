@@ -4,7 +4,7 @@ Uso: pipeline\\.venv\\Scripts\\python.exe Scripts\\cobertura_camaras.py
 
 Modelo: cámara 16:9 con FOV horizontal de 90°, en su poste a Z = 600. Un puesto está cubierto si al
 menos 3 de 5 puntos de una moto (centro y extremos, a 55 cm de altura) caen dentro del cuadro (con 2 %
-de margen) y la línea de visión no la cortan las copas de los árboles ni la caseta.
+de margen) y la línea de visión no la cortan las copas, los troncos ni la caseta.
 Para cada cámara se prueban yaw inicial ±60° y pitch de -70° a -5° (paso 1°); gana la pose con más
 puestos y, a igualdad, la más cercana a la inicial.
 
@@ -42,11 +42,24 @@ def copas_que_contienen(cam, esferas):
     return np.linalg.norm(esferas[:, :3] - cam, axis=1) < esferas[:, 3]
 
 
-def ocultos(cam, P, esferas, caja):
-    """Máscara de puntos cuya línea de visión desde `cam` corta alguna esfera o la caja (caseta).
+def tapados_por_troncos(cam, P, troncos):
+    """Máscara de puntos cuya línea de visión corta algún tronco (cilindro vertical [x, y, radio, alto])."""
+    D = P - cam                                       # (N, 3)
+    d2 = D[:, :2]
+    L2 = np.maximum((d2 ** 2).sum(1), 1e-9)
+    C = troncos[:, :2] - cam[:2]                      # (M, 2)
+    t = np.clip((d2 @ C.T) / L2[:, None], 0, 1)       # punto del rayo (en planta) más cercano al eje
+    cerca = d2[:, None, :] * t[..., None] - C[None]
+    z = cam[2] + D[:, 2:3] * t                        # altura del rayo en ese punto
+    return (((cerca ** 2).sum(-1) < troncos[None, :, 2] ** 2) & (z >= 0) & (z <= troncos[None, :, 3])).any(1)
+
+
+def ocultos(cam, P, esferas, caja, troncos=None):
+    """Máscara de puntos cuya línea de visión desde `cam` corta alguna copa, tronco o la caja (caseta).
 
     Las copas que contienen a la cámara no cuentan: el material es de una cara y desde dentro no se dibujan.
     """
+    tapa_troncos = tapados_por_troncos(cam, P, troncos) if troncos is not None else np.zeros(len(P), bool)
     esferas = esferas[~copas_que_contienen(cam, esferas)]
     D = P - cam                                       # (N, 3)
     L2 = (D ** 2).sum(1)
@@ -60,7 +73,7 @@ def ocultos(cam, P, esferas, caja):
         t1 = (caja[1] - cam) / D
     tmin = np.nanmax(np.minimum(t0, t1), 1)
     tmax = np.nanmin(np.maximum(t0, t1), 1)
-    return tapa | ((tmax >= np.maximum(tmin, 0)) & (tmin <= 1))
+    return tapa | tapa_troncos | ((tmax >= np.maximum(tmin, 0)) & (tmin <= 1))
 
 
 def en_cuadro(cam, yaw, pitch, P):
@@ -96,13 +109,15 @@ def main():
     d = build_layout()
     puestos = d["puestos"]
     P = np.array([pt for s in puestos for pt in puntos_moto(s)], float)       # (5N, 3)
-    esferas = np.array([[a["cx"], a["cy"], a["zc"], a["r"]] for a in arboles()], float)
+    arbs = arboles()
+    esferas = np.array([[a["cx"], a["cy"], a["zc"], a["r"]] for a in arbs], float)
+    troncos = np.array([[a["tx"], a["ty"], a["tronco_d"] / 2, a["zc"]] for a in arbs], float)
     caja = (np.array([CASETA["x0"], CASETA["y0"], 0.0]), np.array([CASETA["x1"], CASETA["y1"], CASETA["alto"]]))
 
     resultados = {}
     for p in POSTES:
         # La oclusión casi no cambia con los 25 cm de desplazamiento del lente: se calcula una vez.
-        oc = ocultos(pos_camara(p, p["yaw0"]), P, esferas, caja)
+        oc = ocultos(pos_camara(p, p["yaw0"]), P, esferas, caja, troncos)
 
         def cubiertos(yaw, pitch):
             ok = en_cuadro(pos_camara(p, yaw), yaw, pitch, P) & ~oc
@@ -119,15 +134,21 @@ def main():
         _, _, yaw, pitch = mejor
         fin = cubiertos(yaw, pitch)
         ids = [s["id"] for s, c in zip(puestos, fin) if c]
-        dentro = [a["nombre"] for a, c in zip(arboles(), copas_que_contienen(pos_camara(p, p["yaw0"]), esferas)) if c]
+        dentro = [a["nombre"] for a, c in zip(arbs, copas_que_contienen(pos_camara(p, p["yaw0"]), esferas)) if c]
+        lente = pos_camara(p, yaw)
+        troncos_cerca = sorted((round(math.hypot(a["tx"] - lente[0], a["ty"] - lente[1])), a["nombre"]) for a in arbs
+                               if math.hypot(a["tx"] - lente[0], a["ty"] - lente[1]) < 500
+                               and en_cuadro(lente, yaw, pitch, np.array([[a["tx"], a["ty"], 300.0]]))[0])
         resultados[p["camara"]] = dict(
             poste=p["poste"], dentro_de_copas=dentro,
+            troncos_en_cuadro_a_menos_de_5m=[f"{n} ({dist} cm)" for dist, n in troncos_cerca],
             yaw0=p["yaw0"], pitch0=p["pitch0"], yaw=round(((yaw + 180) % 360) - 180, 1),
             pitch=round(pitch, 1), cubiertos_inicial=int(ini.sum()), cubiertos=len(ids),
             ocultos_por_obstaculos=int((oc.reshape(len(puestos), 5).sum(1) > 5 - MIN_PUNTOS).sum()),
             puestos=ids)
         print(f"{p['camara']}: inicial yaw {p['yaw0']} pitch {p['pitch0']} -> {int(ini.sum())} puestos; "
-              f"ajustada yaw {resultados[p['camara']]['yaw']} pitch {pitch} -> {len(ids)} puestos")
+              f"ajustada yaw {resultados[p['camara']]['yaw']} pitch {pitch} -> {len(ids)} puestos; "
+              f"troncos en cuadro a < 5 m: {resultados[p['camara']]['troncos_en_cuadro_a_menos_de_5m']}")
 
     RUTA_CAMARAS_AJUSTADAS.write_text(json.dumps(resultados, indent=1), encoding="utf-8")
     union = set().union(*(set(r["puestos"]) for r in resultados.values()))
@@ -138,22 +159,27 @@ def main():
 
 def escribir_reporte(d, res, union):
     puestos = d["puestos"]
+    subidas = {}
+    for a in arboles():
+        if a["subida_por"]:
+            subidas.setdefault(a["subida_por"], []).append(a["nombre"])
     modulos = list(dict.fromkeys(s["modulo"] for s in puestos))
     lineas = [
         "# Cobertura de las cámaras de vigilancia",
         "",
         "Generado por `Scripts/cobertura_camaras.py`. Modelo: 16:9, FOV horizontal 90°, cámara a 6 m; un puesto",
         "cuenta como cubierto si ≥ 3 de 5 puntos de una moto a 55 cm de altura están en el cuadro y no los tapan",
-        "copas ni caseta. Las posiciones salen de la foto satelital (±30 cm) y las alturas de los árboles son",
-        "estimadas, así que es una aproximación.",
+        "copas, troncos ni caseta. Las posiciones salen de la foto satelital (±30 cm) y las alturas de los árboles",
+        "son estimadas, así que es una aproximación.",
         "",
-        "**Aviso:** con el modelo de copas de la especificación (esfera de radio r con centro a 450 + 0,6·r) cada",
-        "cámara queda dentro de varias copas. Esas copas no se dibujan desde dentro (material de una cara), así que",
-        "aquí no se cuentan como obstáculo; está pendiente decidir con Camilo cómo tratarlas.",
-        "",
-        "| Cámara | Dentro de las copas de |",
-        "|---|---|",
-        *[f"| {cam} | {', '.join(r['dentro_de_copas']) or '—'} |" for cam, r in res.items()],
+        "Las copas que envolvían una cámara o quedaban a menos de 1 m se subieron hasta que su base quedara a",
+        "6,5 m (sección 10.1 de la especificación): " + ", ".join(
+            f"{cam[-1]}: {', '.join(n[-3:] for n in nombres)}" for cam, nombres in subidas.items()) + ".",
+        *([] if not any(r["dentro_de_copas"] for r in res.values()) else [
+            "",
+            "**Aviso:** todavía hay cámaras dentro de copas (no se dibujan desde dentro, así que no cuentan como",
+            "obstáculo): " + "; ".join(f"{cam}: {', '.join(r['dentro_de_copas'])}"
+                                     for cam, r in res.items() if r["dentro_de_copas"]) + "."]),
         "",
         "| Cámara | Yaw / pitch inicial | Puestos (inicial) | Yaw / pitch ajustado | Puestos (ajustado) |",
         "|---|---|---|---|---|",
@@ -161,6 +187,9 @@ def escribir_reporte(d, res, union):
     for cam, r in res.items():
         lineas.append(f"| {cam} | {r['yaw0']}° / {r['pitch0']}° | {r['cubiertos_inicial']} | "
                       f"{r['yaw']}° / {r['pitch']}° | {r['cubiertos']} |")
+    lineas += ["", "Troncos dentro del cuadro a menos de 5 m del lente (cruzan la imagen como franjas verticales):", ""]
+    for cam, r in res.items():
+        lineas.append(f"- {cam}: {', '.join(r['troncos_en_cuadro_a_menos_de_5m']) or 'ninguno'}")
     lineas += ["", f"**Unión:** {len(union)} de {len(puestos)} puestos los ve al menos una cámara; "
                f"{len(puestos) - len(union)} no los ve ninguna.", "", "## Puestos por cámara y módulo", "",
                "| Módulo | " + " | ".join(res) + " | Ninguna |", "|---|" + "---|" * (len(res) + 1)]

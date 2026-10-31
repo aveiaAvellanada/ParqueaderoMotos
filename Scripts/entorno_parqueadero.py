@@ -42,11 +42,25 @@ SEMILLA = 2026
 
 
 COPA_BASE_MIN = 300           # la parte baja de las copas queda a ≥ 3 m del piso
+COPA_HOLGURA_CAMARA = 100     # una copa que envuelve una cámara o queda a menos de 1 m de ella...
+COPA_BASE_SOBRE_CAMARA = 650  # ...se sube hasta que su base quede a 6,5 m (decisión de Camilo, 2026-10-30)
 
 
 def z_copa(r):
     """Altura del centro de la copa (450 + 0,6·r), subida si hace falta para que la base quede a ≥ 3 m."""
     return max(450 + 0.6 * r, COPA_BASE_MIN + r)
+
+
+def camara_cercana(cx, cy, zc, r):
+    """Cámara que la copa envuelve o tiene a menos de COPA_HOLGURA_CAMARA (None si ninguna).
+
+    Se mide desde el eje del poste a la altura de la cámara, con el desplazamiento del lente como margen,
+    para que no dependa del yaw ajustado.
+    """
+    for p in POSTES:
+        if math.dist((cx, cy, zc), (p["x"], p["y"], CAMARA_Z)) < r + CAMARA_ADELANTE + COPA_HOLGURA_CAMARA:
+            return p["camara"]
+    return None
 
 
 def camaras():
@@ -67,8 +81,10 @@ def arboles():
 
     La escala (±5 %) se aplica al radio de la copa y al grosor del tronco; la altura sale de z_copa() con
     el radio ya escalado (así la base de la copa nunca baja de 3 m) y el centro de la copa queda en el
-    punto medido. Campos: cx, cy (centro de la copa), tx, ty (tronco, corregido si hacía falta),
-    r_dato (radio medido), r (radio final), zc (altura final del centro de la copa), tronco_d (Ø final).
+    punto medido. Las copas que envuelven una cámara o quedan a menos de 1 m se suben hasta que su base
+    quede a COPA_BASE_SOBRE_CAMARA. Campos: cx, cy (centro de la copa), tx, ty (tronco, corregido si hacía
+    falta), r_dato (radio medido), r (radio final), zc (altura final del centro de la copa), tronco_d (Ø
+    final), subida_por (cámara que obligó a subir la copa, o None).
     """
     datos = json.loads(RUTA_ARBOLES.read_text(encoding="utf-8"))
     movidos = {int(k): v for k, v in datos["troncos_movidos"].items()}
@@ -81,11 +97,15 @@ def arboles():
         tx, ty = movidos.get(i, (x, y))
         color = rng.randrange(len(COLORES_COPA))
         escala = 1 + rng.uniform(-VARIACION_ESCALA, VARIACION_ESCALA)
+        radio = r * escala
+        zc = z_copa(radio)
+        cam = camara_cercana(x, y, zc, radio)
+        if cam:
+            zc = max(zc, COPA_BASE_SOBRE_CAMARA + radio)
         out.append(dict(
             id=i + 1, nombre=f"Arbol_{i + 1:03d}", cx=x, cy=y, tx=tx, ty=ty, r_dato=r, escala=escala,
-            r=r * escala, zc=z_copa(r * escala),
-            tronco_d=(d0 + (d1 - d0) * (r - rmin) / (rmax - rmin)) * escala,
-            color=color, tronco_movido=i in movidos,
+            r=radio, zc=zc, tronco_d=(d0 + (d1 - d0) * (r - rmin) / (rmax - rmin)) * escala,
+            color=color, tronco_movido=i in movidos, subida_por=cam,
         ))
     return out
 
@@ -145,6 +165,11 @@ if __name__ == "__main__":
     print("copas que se meten sobre el lote:", len(sobre_lote))
     print(f"base de copa mas baja: {min(a['zc'] - a['r'] for a in arbs):.1f} cm; "
           f"arbol mas alto: {max(a['zc'] + a['r'] for a in arbs):.1f} cm; "
-          f"alturas subidas por la regla de 3 m: {sum(a['zc'] > 450 + 0.6 * a['r'] + 1e-9 for a in arbs)}")
+          f"alturas subidas por la regla de 3 m: {sum(a['zc'] > 450 + 0.6 * a['r'] + 1e-9 and not a['subida_por'] for a in arbs)}")
+    subidas = [a for a in arbs if a["subida_por"]]
+    print(f"copas subidas sobre las camaras: {len(subidas)}")
+    for a in subidas:
+        print(f"  {a['nombre']} ({a['subida_por'][-1]}): r={a['r']:.0f}, centro {450 + 0.6 * a['r']:.0f} -> {a['zc']:.0f} cm, "
+              f"arbol de {(a['zc'] + a['r']) / 100:.1f} m")
     print("relleno:", len(relleno()), "arboles")
     print("caseta:", CASETA["x1"] - CASETA["x0"], "x", CASETA["y1"] - CASETA["y0"], "x", CASETA["alto"])
