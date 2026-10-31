@@ -51,7 +51,14 @@ Nada de datos ni del pipeline va dentro de `Content/`.
 - Supuestos y decisiones de construcción: sección 10.1 de `docs/ESPECIFICACION_PARQUEADERO_UNREAL.md`.
 - Hablan con el editor por el mismo servidor MCP (`Scripts/unreal_mcp.py`); los lotes se agrupan con `ProgrammaticToolset.execute_tool_script`. No usan el Python del editor: activar su ejecución remota fue bloqueado por el modo automático de Claude Code (2026-10-30).
 - Los `InstancedStaticMeshComponent` se cargan escribiendo `PerInstanceSMData` dos veces y solo se redibujan tras guardar y recargar el nivel (`guardar_y_recargar`).
-- Las capturas del visor salen con la autoexposición del editor (se ven lavadas); la exposición se ajusta en la fase 4.
+- Las capturas del visor usan el postproceso del nivel (`Postproceso_Global`, fase 4).
+
+## Captura y anotación (pipeline/, fase 5)
+
+- Una vez: `Scripts/generar_mascaras.py` (stencil por moto, `M_MascaraMotos`, `Postproceso_Mascara`). Después `pipeline/capturar_dataset.py <salida> --escenas N [--semilla-inicial S] [--mascaras]` → `images/`, `labels/` (YOLO), `meta/` (JSON), `mascaras/`. Verificación: `pipeline/dibujar_cajas.py <salida> [--descartadas]` → `revision/` (cajas dibujadas con OpenCV desde los `.txt` YOLO, hojas de 4).
+- `anotacion.py`: cámara, proyección de los vértices del mesh (cache `geometria.npz` junto a cada OBJ de `Recursos/motos_obj/`), filtro de visibilidad con la máscara. `visor.py`: ajustes del visor por la interfaz (SlateInspector; nombres de menú en español).
+- El visor debe estar en vista de juego, FOV 94° (lo necesario para recortar 16:9 a 90°), porcentaje de pantalla 100 y en tiempo real; `capturar_dataset.py` lo comprueba y lo ajusta al empezar en los menús de la barra del visor (si otra ventana flotante la tapa, solo avisa: esos ajustes se quedan puestos mientras el editor siga abierto). La imagen se captura con antialiasing y la máscara sin él (`ShowFlag.AntiAliasing` por la consola del editor). Detalle en la sección 10.1 de la especificación.
+- Unas 3 escenas por minuto (3 imágenes por escena). No hace falta que el editor tenga el foco ("Usar menos CPU en segundo plano" está desactivado), pero no debe estar minimizado ni tocarse el visor mientras captura.
 
 ## Python (pipeline/.venv)
 

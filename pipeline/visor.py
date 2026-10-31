@@ -1,0 +1,284 @@
+"""Ajustes del visor de nivel para capturar el dataset, hechos con el SlateInspector del MCP (la interfaz).
+
+El MCP no tiene herramientas para el campo de visión, el porcentaje de pantalla ni las opciones de "Mostrar"
+del visor, así que se cambian en sus menús como lo haría una persona. Los nombres de los menús son los del
+editor en español. Cada función comprueba el resultado y falla con un mensaje claro si la interfaz cambió.
+
+- Campo de visión del visor: lo bastante ancho para recortar una vista 16:9 con FOV horizontal de 90°
+  (anotacion.fov_visor_necesario).
+- Porcentaje de pantalla 100 (anulación del visor): sin reescalado.
+- Visor en tiempo real y sin frenar la CPU con el editor en segundo plano: la exposición automática, las nubes
+  y la lluvia avanzan aunque el editor no tenga el foco.
+- Antialiasing: encendido para la imagen y apagado para la máscara (el antialiasing temporal mezcla los valores
+  de stencil en los bordes). Se fuerza por consola (ShowFlag.AntiAliasing), no por el menú Mostrar.
+- Vista de juego (tecla G): sin íconos, ejes ni volúmenes del editor.
+"""
+import json
+import re
+import time
+from pathlib import Path
+
+from unreal_mcp import EDITOR
+
+SL = "SlateInspectorToolset.SlateInspectorToolset"
+CONFIG = "ConfigSettingsToolset.ConfigSettingsToolset"
+LOG = Path(__file__).resolve().parent.parent / "Saved" / "Logs" / "ParqueaderoMotos.log"
+
+
+class ErrorVisor(RuntimeError):
+    pass
+
+
+def _h(u, nombre, **args):
+    return u.herramienta(SL, nombre, **args)
+
+
+def _snap(u, ref=""):
+    return _h(u, "Snapshot", ref=ref, maxDepth=60, bIncludeSourceLocations=False)
+
+
+def _menu(u):
+    """Texto de los menús emergentes abiertos (ventanas sin título), o "" si no hay. Las ventanas con título
+    (el editor, un Explorador de contenido flotante, etc.) no cuentan."""
+    partes = _snap(u).split("\nwindow ")
+    return "\n".join(p for p in partes[1:] if p.startswith("[pos="))
+
+
+def _esperar_menu(u, segundos=1.5):
+    fin = time.time() + segundos
+    while time.time() < fin:
+        menu = _menu(u)
+        if menu:
+            return menu
+        time.sleep(0.1)
+    return ""
+
+
+def cerrar_menus(u):
+    # La lista de ventanas siempre trae una ventana oculta: se mira si hay un menú en la instantánea.
+    for _ in range(6):
+        if not _menu(u):
+            return
+        _h(u, "PressKey", key="Escape")
+        time.sleep(0.15)
+
+
+def _barra(u):
+    """Botones de la barra del visor en orden, [(x, ref del botón, texto)], y la ref del visor."""
+    _h(u, "Observe", ref="", maxDepth=60)
+    s = _snap(u, "w1")
+    combos = re.findall(r'combobox \[pos=(\d+),(\d+)[^\n]*\n\s+button[^\n]*\[ref=(b\d+)\]\n(?:\s+text(?: "([^"]*)")?)?', s)
+    persp = [c for c in combos if c[3] == "Perspectiva"]
+    if not persp:
+        raise ErrorVisor("No encuentro la barra del visor (botón 'Perspectiva'): ¿el visor está pilotando una cámara?")
+    fila = persp[0][1]
+    barra = sorted((int(x), b, t) for x, y, b, t in combos if y == fila)
+    lineas = s.splitlines()
+    i = next(k for k, l in enumerate(lineas) if f"[ref={persp[0][2]}]" in l)
+    sangria = len(lineas[i]) - len(lineas[i].lstrip())
+    visor = None
+    for l in reversed(lineas[:i]):
+        if l.lstrip().startswith("splitter") and len(l) - len(l.lstrip()) < sangria:
+            visor = re.search(r"\[ref=(\w+)\]", l).group(1)
+            break
+    return barra, visor
+
+
+def _abrir(u, indice_desde_vista):
+    """Abre el menú de la barra que está `indice_desde_vista` botones después del modo de vista ('Iluminación')."""
+    cerrar_menus(u)
+    barra, _ = _barra(u)
+    i = next(k for k, (_, _, t) in enumerate(barra) if t == "Iluminación")
+    _h(u, "Click", ref=barra[i + indice_desde_vista][1])
+    menu = _esperar_menu(u)
+    if not menu:
+        raise ErrorVisor("No se abrió el menú del visor")
+    return menu
+
+
+def _abrir_perspectiva(u):
+    cerrar_menus(u)
+    barra, _ = _barra(u)
+    _h(u, "Click", ref=next(b for _, b, t in barra if t == "Perspectiva"))
+    return _esperar_menu(u)
+
+
+def _escribir_en_campo(u, leer_tramo, valor):
+    """Escribe un número en un campo numérico (slider) de un menú abierto y lo confirma quitándole el foco."""
+    t = leer_tramo()
+    if "textbox" not in t.split("image")[0]:
+        _h(u, "Click", ref=re.search(r"slider[^\n]*\[ref=(sl\d+)\]", t).group(1))
+        time.sleep(0.4)
+        t = leer_tramo()
+    caja = re.search(r"textbox[^\n]*\[ref=(tb\d+)\]", t).group(1)
+    _h(u, "PressKey", key="Ctrl+A")
+    _h(u, "Type", ref=caja, text=str(valor), submit=True)
+    time.sleep(0.3)
+    # Escape revertiría el valor: se confirma haciendo clic en la etiqueta del campo.
+    _h(u, "Click", ref=re.search(r'text "[^"]*"[^\n]*\[ref=(x\d+)\]', leer_tramo()).group(1))
+    time.sleep(0.3)
+
+
+def fijar_fov(u, valor):
+    def tramo():
+        m = _menu(u)
+        i = m.find('text "Campo de visi')
+        return m[i:i + 400] if i >= 0 else ""
+
+    if not tramo():
+        _abrir_perspectiva(u)
+    _escribir_en_campo(u, tramo, f"{valor:g}")
+    leido = re.search(r'slider[^\n]*\n\s+text "([\d,.]+)"', tramo())
+    cerrar_menus(u)
+    if not leido or abs(float(leido.group(1).replace(",", ".")) - valor) > 0.05:
+        raise ErrorVisor(f"No pude fijar el campo de visión del visor en {valor}")
+
+
+def _submenu_pantalla(u):
+    m = _menu(u)
+    i = m.find('text "RESUMEN"')
+    return m[i:i + 2500] if i >= 0 else ""
+
+
+def _abrir_pantalla(u):
+    """Abre el submenú "Porcentaje de pantalla" y espera a que se llene."""
+    patron = r'generic "Anulación personalizada"[^\n]*\n\s+checkbox \[(\w+)\][^\n]*\[ref=(cb\d+)\]'
+    for _ in range(3):
+        menu = _abrir_con(u, 2, "Porcentaje de pantalla")
+        _h(u, "Hover", ref=re.search(r'generic "Porcentaje de pantalla"[^\n]*\[ref=(g\d+)\]', menu).group(1))
+        fin = time.time() + 2.0
+        while time.time() < fin:
+            t = _submenu_pantalla(u)
+            cb = re.search(patron, t)
+            if cb and "Resolución:" in t:
+                return t, cb
+            time.sleep(0.1)
+    raise ErrorVisor("No se abrió el submenú 'Porcentaje de pantalla' del visor")
+
+
+def pantalla_100(u):
+    """Anulación del porcentaje de pantalla del visor en 100 (render = salida, sin reescalar)."""
+    t, cb = _abrir_pantalla(u)
+    if re.search(r"Resolución: (\d+x\d+) -> \1", t) and cb.group(1) == "checked":
+        cerrar_menus(u)
+        return
+    if cb.group(1) == "unchecked":
+        _h(u, "Click", ref=cb.group(2))
+        time.sleep(0.5)
+        if not _submenu_pantalla(u):
+            _abrir_pantalla(u)
+
+    def tramo():
+        t = _submenu_pantalla(u)
+        i = t.find('text "Porcentaje de pantalla"')
+        return t[i:i + 400] if i >= 0 else ""
+
+    _escribir_en_campo(u, tramo, 100)
+    t = _submenu_pantalla(u)
+    cerrar_menus(u)
+    if not re.search(r"Resolución: (\d+x\d+) -> \1", t):
+        raise ErrorVisor("El visor sigue reescalando: fija 'Porcentaje de pantalla' en 100 (anulación personalizada)")
+
+
+def _casilla(menu, nombre):
+    m = re.search(rf'generic "{re.escape(nombre)}[^"]*"[^\n]*\[ref=(g\d+)\]\n\s+checkbox \[(\w+)\]', menu)
+    if not m:
+        raise ErrorVisor(f"No encuentro '{nombre}' en el menú del visor")
+    return m.group(1), m.group(2) == "checked"
+
+
+def _abrir_con(u, indice_menu, nombre, intentos=3):
+    """Abre el menú y espera a que aparezca la opción `nombre` (el menú tarda unos instantes en llenarse)."""
+    menu = ""
+    for _ in range(intentos):
+        menu = _abrir(u, indice_menu)
+        # Observe("") solo cubre en profundidad las ventanas que ya existen: se repite con el menú abierto.
+        _h(u, "Observe", ref="", maxDepth=60)
+        fin = time.time() + 1.5
+        while f'"{nombre}' not in menu and time.time() < fin:
+            time.sleep(0.1)
+            menu = _menu(u)
+        if f'"{nombre}' in menu:
+            return menu
+    raise ErrorVisor(f"No encuentro '{nombre}' en el menú del visor (se abrió: {menu[:300]!r})")
+
+
+def _poner_casilla(u, indice_menu, nombre, activo):
+    ref, estado = _casilla(_abrir_con(u, indice_menu, nombre), nombre)
+    if estado != activo:
+        _h(u, "Click", ref=ref)          # cierra el menú: se vuelve a abrir para comprobar
+        time.sleep(0.3)
+        menu = _menu(u)
+        if f'"{nombre}' not in menu:
+            menu = _abrir_con(u, indice_menu, nombre)
+        if _casilla(menu, nombre)[1] != activo:
+            cerrar_menus(u)
+            raise ErrorVisor(f"No pude {'activar' if activo else 'desactivar'} '{nombre}'")
+    cerrar_menus(u)
+    return estado
+
+
+def antialiasing_menu(u, activo):
+    """Casilla Antialiasing del menú Mostrar del visor. Devuelve el estado anterior."""
+    return _poner_casilla(u, 1, "Antialiasing", activo)
+
+
+_ref_consola = {}
+
+
+def consola(u, comando):
+    """Escribe un comando en la consola del editor (campo "Cmd" de la barra inferior)."""
+    if "ref" not in _ref_consola:
+        _h(u, "Observe", ref="", maxDepth=60)
+        m = re.search(r'text "Cmd"[^\n]*\n(?:[^\n]*\n){0,3}?\s+textbox[^\n]*\[ref=(tb\d+)\]', _snap(u, "w1"))
+        if not m:
+            raise ErrorVisor("No encuentro la consola del editor (campo 'Cmd' de la barra inferior)")
+        _ref_consola["ref"] = m.group(1)
+    ref = _ref_consola["ref"]
+    _h(u, "Click", ref=ref)
+    if not _h(u, "Type", ref=ref, text=comando, submit=True):
+        _ref_consola.clear()
+        raise ErrorVisor(f"No pude escribir en la consola: {comando}")
+
+
+def _ultimo_valor_log(variable):
+    """Último valor de una variable de consola según el log del editor (SearchCVars no ve los cambios de las
+    variables ShowFlag.*)."""
+    with open(LOG, "rb") as f:
+        f.seek(0, 2)
+        f.seek(max(0, f.tell() - 200_000))
+        cola = f.read().decode("utf-8", "replace")
+    valores = re.findall(rf'{re.escape(variable)} = "([^"]*)"', cola)
+    return valores[-1] if valores else None
+
+
+def antialiasing(u, activo):
+    """Fuerza el antialiasing de los visores (ShowFlag.AntiAliasing 1 / 0 por consola) y lo confirma en el log.
+    Por consola no depende de la barra del visor, que puede quedar tapada por otra ventana del editor."""
+    valor = "1" if activo else "0"
+    consola(u, f"ShowFlag.AntiAliasing {valor}")
+    fin = time.time() + 3
+    while time.time() < fin:
+        if _ultimo_valor_log("ShowFlag.AntiAliasing") == valor:
+            return
+        time.sleep(0.1)
+    raise ErrorVisor(f"La consola no confirmó ShowFlag.AntiAliasing {valor}")
+
+
+def tiempo_real(u):
+    u.herramienta(CONFIG, "SetSectionProperties", containerName="Editor", categoryName="General",
+                  sectionName="EditorPerformanceSettings",
+                  propertiesJson=json.dumps({"bThrottleCPUWhenNotForeground": False}))
+    _poner_casilla(u, 2, "Visor en tiempo real", True)
+
+
+def alternar_vista_juego(u):
+    """Pulsa G en el visor (alterna la vista de juego). El clic para darle el foco selecciona un actor: se
+    deselecciona después."""
+    cerrar_menus(u)
+    _, visor = _barra(u)
+    _h(u, "Click", ref=visor)
+    time.sleep(0.3)
+    _h(u, "PressKey", key="G")
+    time.sleep(0.3)
+    u.herramienta(EDITOR, "SelectActors", actors=[])

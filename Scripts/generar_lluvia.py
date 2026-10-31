@@ -31,10 +31,15 @@ CENTRO = (1320, 2264, 900)          # sobre el centro del lote
 CAJA = (4600, 6400, 1400)           # lote (26 x 45 m) + margen; de 2 a 16 m de altura
 VELOCIDAD = (60.0, 25.0, -850.0)    # cm/s: caída ~8,5 m/s con un poco de viento
 VIDA = (1.6, 1.9)                   # s: lo justo para atravesar la caja
-TAMANO_SPRITE = (35.0, 60.0)        # cm (cuadrado); la gota visible es una línea dentro de él
+TAMANO_SPRITE = (25.0, 45.0)        # cm (cuadrado); la gota visible es una línea dentro de él (estela de 1/50 s)
 COLOR = {"r": 0.78, "g": 0.8, "b": 0.84, "a": 0.55}
-ANCHO_INVERSO = 8.0                 # la línea ocupa ~1/8 del sprite (4–7 cm: estela con desenfoque de movimiento)
-OPACIDAD = 0.75                     # probado: 1/30 y 0,7 no se ve desde 6 m; 1/4 y 1,0 parece nieve; 1/10 y 0,4 casi no se ve
+ANCHO_INVERSO = 14.0                # la línea ocupa ~1/14 del sprite (2–3 cm: estela con desenfoque de movimiento)
+OPACIDAD = 0.5
+# Las gotas que pasan a menos de unos metros del lente salían como manchas grandes (con el visor en tiempo
+# real el sistema llega a su densidad completa): se desvanecen entre FADE_CERCA[0] y FADE_CERCA[1] cm.
+FADE_CERCA = (300.0, 900.0)
+# Probado en un visor sin tiempo real: 1/30 y 0,7 no se ve desde 6 m; 1/4 y 1,0 parece nieve. En tiempo real,
+# 1/8 y 0,75 sin desvanecer parecía nieve.
 
 
 def material_gota(u):
@@ -61,6 +66,11 @@ def material_gota(u):
     largo = perfil(v_c, 2.0)
     particula = g.nodo("ParticleColor")
     opacidad = g.op("Multiply", g.op("Multiply", linea, largo), g.op("Multiply", particula, g.escalar("Opacidad", OPACIDAD, "Gota"), sa="A"))
+    # Desvanecer cerca de la cámara: saturate((profundidad - inicio) / largo).
+    lejos = g.nodo("Saturate")
+    g.unir(g.op("Divide", g.op("Subtract", g.nodo("PixelDepth"), g.escalar("FadeInicio", FADE_CERCA[0], "Gota")),
+                g.escalar("FadeLargo", FADE_CERCA[1] - FADE_CERCA[0], "Gota")), "", lejos, "None")
+    opacidad = g.op("Multiply", opacidad, lejos)
     g.salida(particula, "RGB", "MP_BaseColor")
     g.salida(opacidad, "", "MP_Opacity")
     return g.terminar(BlendMode="BLEND_Translucent", bUsedWithNiagaraSprites=True, bUsedWithInstancedStaticMeshes=False)
