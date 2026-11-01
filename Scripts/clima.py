@@ -48,6 +48,11 @@ TASA_LLUVIA_MAX = 100000           # gotas por segundo con intensidad 1 (User.Ta
 NIEBLA_MATUTINA = dict(probabilidad=0.3, hasta_hora=8.5, extra=0.05)
 PISO_MOJADO_SIN_LLUVIA = dict(probabilidad=0.25, rango=(0.25, 0.6))   # llovió hace poco (nublado/parcial)
 MATERIALES_HUMEDOS = ("MI_Concreto", "MI_LineaAmarilla", "MI_Tope", "MI_Terreno")
+MATERIALES_CHARCOS = ("MI_Concreto", "MI_LineaAmarilla")
+# Charcos (0..1, ~25 % del piso con 1): con lluvia crecen con la intensidad; con el piso mojado sin lluvia
+# (llovió hace poco) quedan algunos pequeños.
+CHARCOS_LLUVIA = (0.55, 1.0)       # intensidad 0 -> 0,55; intensidad 1 -> 1,0
+CHARCOS_MOJADO = 0.7               # x humedad del piso cuando no llueve
 # Reflectores de los postes (50 W): con fotocelda, encendidos solo con el sol bajo (amanecer, atardecer, noche).
 REFLECTORES_SOL_MAX = 3.0          # grados de elevación del sol
 
@@ -90,7 +95,9 @@ def plan_clima(semilla, hora=None, clima=None, fecha=None):
                 sesgo_exposicion=c["sesgo"], niebla=round(niebla, 4), niebla_matutina=niebla_matutina,
                 intensidad_lluvia=round(lluvia, 3), humedad_piso=round(humedad, 3), contraste=c["contraste"],
                 saturacion=c["saturacion"], sol_elevacion=round(elev, 2), sol_azimut=round(az, 2),
-                reflectores=bool(elev < REFLECTORES_SOL_MAX))
+                reflectores=bool(elev < REFLECTORES_SOL_MAX),
+                charcos=round(CHARCOS_LLUVIA[0] + (CHARCOS_LLUVIA[1] - CHARCOS_LLUVIA[0]) * lluvia if lluvia
+                              else CHARCOS_MOJADO * humedad, 3))
 
 
 def postproceso(u):
@@ -150,6 +157,9 @@ def aplicar_clima(u, plan, pp=None, comp_lluvia=None, luces=None):
     for m in MATERIALES_HUMEDOS:
         llamadas.append((f"{MAT_INST}.set_scalar_parameter", {"instance": {"refPath": f"/Game/Materiales/{m}.{m}"},
                                                               "name": "Humedad", "value": plan["humedad_piso"]}))
+    for m in MATERIALES_CHARCOS:
+        llamadas.append((f"{MAT_INST}.set_scalar_parameter", {"instance": {"refPath": f"/Game/Materiales/{m}.{m}"},
+                                                              "name": "Charcos", "value": plan.get("charcos", 0.0)}))
     encendidos = plan.get("reflectores", plan["sol_elevacion"] < REFLECTORES_SOL_MAX)
     for c in luces:
         llamadas.append((f"{OBJECT}.set_properties", {"instance": c, "values": json.dumps(

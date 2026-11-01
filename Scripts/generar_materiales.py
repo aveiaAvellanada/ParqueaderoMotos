@@ -8,7 +8,10 @@ Uso (editor abierto; antes: descargar_recursos.py y calibrar_colores.py):
 3. Deja MI_Concreto, MI_LineaAmarilla y MI_Tope (las que usa el lote) como instancias de esos materiales,
    con los tintes de Scripts/datos/tintes.json (medidos sobre la foto real del parqueadero).
 
-Todos tienen el parámetro "Humedad" (0 = seco, 1 = mojado) para la lluvia de la fase 4.
+Todos tienen el parámetro "Humedad" (0 = seco, 1 = mojado) para la lluvia de la fase 4. El concreto y las líneas
+tienen además "Charcos" (0 = ninguno, 1 = ~25 % del piso con agua): charcos en sitios fijos (las depresiones de
+T_Charcos, un relieve de ruido fractal que se repite cada 30 m) que crecen con la lluvia; donde hay agua el piso
+queda oscuro, liso y espejado, y alrededor hay una orilla mojada.
 """
 import json
 import sys
@@ -36,6 +39,7 @@ TEXTURAS = {   # asset: (archivo, tipo)
     "T_TopeConcreto_Normal": (TEX_LOCAL / "Concrete046" / "normal_dx.jpg", "normal"),
     "T_TopeConcreto_Rugosidad": (TEX_LOCAL / "Concrete046" / "rugosidad.jpg", "lineal"),
     "T_Tope_Foto": (RAIZ / "docs" / "referencias" / "tope.png", "color"),
+    "T_Charcos": (TEX_LOCAL / "charcos" / "relieve.png", "lineal"),      # generar_relieve_charcos()
 }
 SAMPLER = {"color": "SAMPLERTYPE_Color", "normal": "SAMPLERTYPE_Normal", "lineal": "SAMPLERTYPE_LinearColor"}
 
@@ -51,6 +55,11 @@ TOPE_FOTO_GIRADA = False       # True si la foto queda a lo ancho del tope en ve
 ALBEDO_CONCRETO = 0.8          # la foto de celular aclara los medios tonos: el concreto real refleja ~35 %
 HUMEDAD_OSCURECE = 0.6         # color x 0,6 con Humedad = 1
 HUMEDAD_RUGOSIDAD = 0.25       # rugosidad x 0,25 con Humedad = 1
+TAMANO_CHARCOS = 3000          # cm que cubre una repetición del relieve de los charcos
+CHARCOS_AREA_MAX = 0.25        # fracción del piso con agua con Charcos = 1
+CHARCOS_COLOR = 0.35           # el agua oscurece el piso (casi todo lo que se ve es reflejo)
+CHARCOS_RUGOSIDAD = 0.03
+CHARCOS_ORILLA = 0.10          # ancho de la orilla mojada (en unidades del relieve)
 
 
 def lineal(c):
@@ -125,6 +134,38 @@ class Grafo:
         self.unir(h, "", f_rug, "Alpha")
         return self.op("Multiply", color, f_col, sa=sal_color), self.op("Multiply", rugosidad, f_rug, sa=sal_rug)
 
+    def charcos(self, color, rugosidad, normal, sal_color="", sal_rug="", sal_nor=""):
+        """Agua en las depresiones de T_Charcos según el parámetro Charcos. Devuelve (color, rugosidad, normal)."""
+        nivel = self.escalar("Charcos", 0.0, "Clima")
+        relieve = self.textura("RelieveCharcos", "T_Charcos", self.uv_mundo("TamanoCharcos", TAMANO_CHARCOS))
+        # Profundidad uniforme en [0, 1] (el relieve está ecualizado): hay agua donde supera el umbral.
+        umbral = self.nodo("LinearInterpolate", ConstA=1.02, ConstB=1 - CHARCOS_AREA_MAX)
+        self.unir(nivel, "", umbral, "Alpha")
+        prof = self.nodo("OneMinus")
+        self.unir(relieve, "R", prof, "None")
+        agua = self.nodo("SmoothStep")
+        self.unir(self.op("Subtract", umbral, self.nodo("Constant", R=0.015)), "", agua, "Min")
+        self.unir(self.op("Add", umbral, self.nodo("Constant", R=0.015)), "", agua, "Max")
+        self.unir(prof, "", agua, "Value")
+        orilla = self.nodo("SmoothStep")
+        self.unir(self.op("Subtract", umbral, self.nodo("Constant", R=CHARCOS_ORILLA)), "", orilla, "Min")
+        self.unir(umbral, "", orilla, "Max")
+        self.unir(prof, "", orilla, "Value")
+        f_orilla = self.nodo("LinearInterpolate", ConstA=1.0, ConstB=HUMEDAD_OSCURECE)
+        self.unir(orilla, "", f_orilla, "Alpha")
+        f_agua = self.nodo("LinearInterpolate", ConstA=1.0, ConstB=CHARCOS_COLOR)
+        self.unir(agua, "", f_agua, "Alpha")
+        color = self.op("Multiply", self.op("Multiply", color, f_orilla, sa=sal_color), f_agua)
+        rug = self.nodo("LinearInterpolate")
+        self.unir(rugosidad, sal_rug, rug, "A")
+        self.unir(self.nodo("Constant", R=CHARCOS_RUGOSIDAD), "", rug, "B")
+        self.unir(agua, "", rug, "Alpha")
+        nor = self.nodo("LinearInterpolate")
+        self.unir(normal, sal_nor, nor, "A")
+        self.unir(self.nodo("Constant3Vector", Constant={"r": 0, "g": 0, "b": 1, "a": 1}), "", nor, "B")
+        self.unir(agua, "", nor, "Alpha")
+        return color, rug, nor
+
     def terminar(self, **props_material):
         props = {"bUsedWithInstancedStaticMeshes": True, **props_material}
         self.u.herramienta(OBJECT, "set_properties", instance=self.m, values=json.dumps(props))
@@ -132,6 +173,24 @@ class Grafo:
         self.u.herramienta(MATERIAL, "recompile", material_or_function=self.m)
         self.u.herramienta(ASSET, "save_assets", asset_paths=[self.ruta])
         return self.m
+
+
+def generar_relieve_charcos(lado=2048, semilla=5):
+    """Relieve de los charcos: ruido fractal periódico (espectro 1/f^2,4, se repite sin costuras), ecualizado para
+    que la fracción con agua sea igual al umbral."""
+    archivo = TEXTURAS["T_Charcos"][0]
+    if archivo.exists():
+        return
+    rng = np.random.default_rng(semilla)
+    f = np.fft.fftfreq(lado)
+    k = np.hypot(*np.meshgrid(f, f))
+    k[0, 0] = 1.0
+    espectro = (rng.normal(size=(lado, lado)) + 1j * rng.normal(size=(lado, lado))) / k ** 2.4
+    espectro[k > 0.08] *= np.exp(-((k[k > 0.08] - 0.08) / 0.03) ** 2)       # sin detalle fino: bordes suaves
+    campo = np.real(np.fft.ifft2(espectro))
+    rango = campo.ravel().argsort().argsort().reshape(campo.shape) / (campo.size - 1)
+    archivo.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(archivo), np.round(rango * 255).astype(np.uint8))
 
 
 def importar_texturas(u, forzar=False):
@@ -175,9 +234,10 @@ def material_concreto(u, tinte):
     g.unir(gris, "", var, "Alpha")
     base = g.op("Multiply", g.op("Multiply", col, g.vector("Tinte", tinte), sa="RGB"), var)
     color, rugosidad = g.humedad(base, rug, sal_rug="R")
+    color, rugosidad, normal = g.charcos(color, rugosidad, nor, sal_nor="RGB")
     g.salida(color, "", "MP_BaseColor")
     g.salida(rugosidad, "", "MP_Roughness")
-    g.salida(nor, "RGB", "MP_Normal")
+    g.salida(normal, "", "MP_Normal")
     return g.terminar()
 
 
@@ -205,9 +265,10 @@ def material_pintura(u, color_objetivo, norm_detalle):
     opacidad = g.nodo("OneMinus")
     g.unir(paso, "", opacidad, "None")
     color, rugosidad = g.humedad(base, rug, sal_rug="R")
+    color, rugosidad, normal = g.charcos(color, rugosidad, nor, sal_nor="RGB")
     g.salida(color, "", "MP_BaseColor")
     g.salida(rugosidad, "", "MP_Roughness")
-    g.salida(nor, "RGB", "MP_Normal")
+    g.salida(normal, "", "MP_Normal")
     g.salida(opacidad, "", "MP_OpacityMask")
     return g.terminar(BlendMode="BLEND_Masked", OpacityMaskClipValue=0.5)
 
@@ -272,6 +333,7 @@ def materiales_lote(u, construir=True, reimportar=False):
         for nombre in ("M_Concreto", "M_PinturaLinea", "M_Tope"):   # quita las referencias a las texturas viejas
             if u.herramienta(ASSET, "exists", path=f"{CARPETA_MATERIALES}/{nombre}"):
                 Grafo(u, nombre).terminar()
+    generar_relieve_charcos()
     importar_texturas(u, forzar=reimportar)
     m_conc = material_concreto(u, [f * ALBEDO_CONCRETO for f in tintes["concreto"]["factor_lineal"]])
     color_pintura = [round(float(v), 4) for v in lineal(tintes["pintura"]["color_foto_srgb"])]

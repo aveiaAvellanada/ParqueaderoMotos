@@ -135,7 +135,8 @@ def main():
     else:
         print(f"Borrados {u.borrar_carpeta(CARPETA)} actores anteriores de '{CARPETA}'")
         props = {"bRenderCustomDepth": True, "CustomDepthStencilValue": 1, "Mobility": "Movable", "bVisible": False,
-                 "CastShadow": True, "BodyInstance": SIN_COLISION}
+                 "CastShadow": True, "BodyInstance": SIN_COLISION,
+                 "bReceivesDecals": False}   # las manchas del piso (generar_calcomanias.py) no se pintan en las ruedas
         datos = [{"etiqueta": f"Moto_{p['id']:03d}", "tags": ["moto", f"puesto:{p['id']:03d}"],
                   "xform": transform(p["cx"], p["cy"], -info["min"][2], yaw=p["yaw"] + YAW_MALLA)}
                  for p in build_layout()["puestos"]]

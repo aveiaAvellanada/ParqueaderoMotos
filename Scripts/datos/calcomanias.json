@@ -1,0 +1,2822 @@
+[
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 68.3,
+  "y": 166.5,
+  "yaw": 342.1,
+  "ancho": 52.4,
+  "largo": 58.7,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 162.5,
+  "y": 131.7,
+  "yaw": 192.8,
+  "ancho": 27.4,
+  "largo": 29.3,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 377.0,
+  "y": 170.2,
+  "yaw": 74.1,
+  "ancho": 41.1,
+  "largo": 42.6,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 468.7,
+  "y": 142.0,
+  "yaw": 343.3,
+  "ancho": 51.5,
+  "largo": 67.1,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 577.8,
+  "y": 137.5,
+  "yaw": 234.4,
+  "ancho": 26.2,
+  "largo": 24.4,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 765.5,
+  "y": 145.4,
+  "yaw": 105.6,
+  "ancho": 26.7,
+  "largo": 30.5,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 974.0,
+  "y": 162.5,
+  "yaw": 322.7,
+  "ancho": 28.8,
+  "largo": 32.7,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1162.5,
+  "y": 164.1,
+  "yaw": 250.3,
+  "ancho": 56.8,
+  "largo": 48.7,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1574.8,
+  "y": 152.8,
+  "yaw": 202.2,
+  "ancho": 42.8,
+  "largo": 37.3,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1767.4,
+  "y": 163.2,
+  "yaw": 171.2,
+  "ancho": 53.5,
+  "largo": 58.8,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1871.8,
+  "y": 156.1,
+  "yaw": 307.6,
+  "ancho": 50.4,
+  "largo": 55.1,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2274.5,
+  "y": 151.4,
+  "yaw": 4.0,
+  "ancho": 43.8,
+  "largo": 44.9,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 2364.0,
+  "y": 169.2,
+  "yaw": 332.4,
+  "ancho": 59.6,
+  "largo": 79.4,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 868.2,
+  "y": 548.8,
+  "yaw": 117.3,
+  "ancho": 37.3,
+  "largo": 38.2,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 973.3,
+  "y": 548.7,
+  "yaw": 15.1,
+  "ancho": 40.2,
+  "largo": 48.2,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1063.9,
+  "y": 550.8,
+  "yaw": 195.0,
+  "ancho": 33.2,
+  "largo": 31.4,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1363.7,
+  "y": 565.6,
+  "yaw": 156.6,
+  "ancho": 35.4,
+  "largo": 43.2,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1466.7,
+  "y": 558.7,
+  "yaw": 124.4,
+  "ancho": 34.6,
+  "largo": 42.2,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1668.0,
+  "y": 551.0,
+  "yaw": 162.7,
+  "ancho": 44.2,
+  "largo": 52.6,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1865.1,
+  "y": 547.2,
+  "yaw": 99.8,
+  "ancho": 58.3,
+  "largo": 56.1,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2063.7,
+  "y": 553.3,
+  "yaw": 217.9,
+  "ancho": 63.8,
+  "largo": 83.4,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2168.8,
+  "y": 544.8,
+  "yaw": 326.3,
+  "ancho": 32.5,
+  "largo": 35.6,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2471.6,
+  "y": 572.7,
+  "yaw": 276.2,
+  "ancho": 33.5,
+  "largo": 27.8,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 268.6,
+  "y": 773.1,
+  "yaw": 354.0,
+  "ancho": 61.5,
+  "largo": 78.6,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 378.0,
+  "y": 787.3,
+  "yaw": 111.3,
+  "ancho": 30.6,
+  "largo": 39.2,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 470.7,
+  "y": 772.5,
+  "yaw": 289.0,
+  "ancho": 28.1,
+  "largo": 29.9,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1063.4,
+  "y": 800.2,
+  "yaw": 337.1,
+  "ancho": 59.4,
+  "largo": 61.4,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1262.9,
+  "y": 798.2,
+  "yaw": 14.0,
+  "ancho": 59.8,
+  "largo": 74.0,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2375.9,
+  "y": 783.6,
+  "yaw": 232.1,
+  "ancho": 59.8,
+  "largo": 64.7,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2474.4,
+  "y": 770.2,
+  "yaw": 295.5,
+  "ancho": 58.4,
+  "largo": 61.4,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 566.7,
+  "y": 1211.1,
+  "yaw": 155.6,
+  "ancho": 37.4,
+  "largo": 31.7,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 970.3,
+  "y": 1204.7,
+  "yaw": 112.9,
+  "ancho": 27.5,
+  "largo": 35.9,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1168.2,
+  "y": 1205.3,
+  "yaw": 198.5,
+  "ancho": 59.0,
+  "largo": 68.2,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1265.4,
+  "y": 1198.8,
+  "yaw": 308.1,
+  "ancho": 48.8,
+  "largo": 67.6,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1375.6,
+  "y": 1201.5,
+  "yaw": 345.7,
+  "ancho": 63.8,
+  "largo": 78.6,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1767.1,
+  "y": 1197.5,
+  "yaw": 175.7,
+  "ancho": 48.4,
+  "largo": 44.5,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1865.8,
+  "y": 1191.9,
+  "yaw": 308.7,
+  "ancho": 53.8,
+  "largo": 48.3,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2165.4,
+  "y": 1211.3,
+  "yaw": 292.9,
+  "ancho": 27.8,
+  "largo": 23.4,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2268.9,
+  "y": 1216.2,
+  "yaw": 149.0,
+  "ancho": 34.5,
+  "largo": 33.8,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2377.0,
+  "y": 1209.8,
+  "yaw": 58.3,
+  "ancho": 41.2,
+  "largo": 33.8,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 2464.2,
+  "y": 1216.0,
+  "yaw": 117.2,
+  "ancho": 53.2,
+  "largo": 50.5,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 373.5,
+  "y": 1426.5,
+  "yaw": 351.6,
+  "ancho": 60.3,
+  "largo": 74.0,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 462.3,
+  "y": 1434.4,
+  "yaw": 323.1,
+  "ancho": 54.2,
+  "largo": 52.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 566.6,
+  "y": 1424.7,
+  "yaw": 99.9,
+  "ancho": 53.0,
+  "largo": 53.7,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 667.5,
+  "y": 1407.5,
+  "yaw": 156.0,
+  "ancho": 50.9,
+  "largo": 58.0,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 767.4,
+  "y": 1424.5,
+  "yaw": 151.9,
+  "ancho": 57.2,
+  "largo": 63.3,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1462.8,
+  "y": 1422.9,
+  "yaw": 271.2,
+  "ancho": 40.7,
+  "largo": 42.3,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1565.9,
+  "y": 1425.2,
+  "yaw": 344.6,
+  "ancho": 32.5,
+  "largo": 28.5,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1777.0,
+  "y": 1441.6,
+  "yaw": 9.2,
+  "ancho": 52.8,
+  "largo": 54.8,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1970.1,
+  "y": 1438.4,
+  "yaw": 278.2,
+  "ancho": 50.6,
+  "largo": 68.8,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2071.7,
+  "y": 1405.0,
+  "yaw": 42.7,
+  "ancho": 39.9,
+  "largo": 38.0,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2366.1,
+  "y": 1425.4,
+  "yaw": 188.3,
+  "ancho": 53.4,
+  "largo": 44.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 2469.2,
+  "y": 1432.7,
+  "yaw": 26.7,
+  "ancho": 28.2,
+  "largo": 24.8,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 265.7,
+  "y": 1817.9,
+  "yaw": 312.8,
+  "ancho": 57.7,
+  "largo": 76.5,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1169.0,
+  "y": 1815.3,
+  "yaw": 224.6,
+  "ancho": 39.0,
+  "largo": 34.7,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1264.0,
+  "y": 1835.7,
+  "yaw": 225.2,
+  "ancho": 29.5,
+  "largo": 30.2,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1563.3,
+  "y": 1834.9,
+  "yaw": 138.5,
+  "ancho": 45.2,
+  "largo": 37.5,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1866.1,
+  "y": 1832.9,
+  "yaw": 302.7,
+  "ancho": 33.0,
+  "largo": 42.3,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1973.8,
+  "y": 1845.8,
+  "yaw": 103.8,
+  "ancho": 36.1,
+  "largo": 47.7,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2076.5,
+  "y": 1825.7,
+  "yaw": 207.8,
+  "ancho": 50.1,
+  "largo": 66.1,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2577.0,
+  "y": 1831.5,
+  "yaw": 307.9,
+  "ancho": 53.3,
+  "largo": 65.0,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 370.1,
+  "y": 2064.9,
+  "yaw": 226.2,
+  "ancho": 48.2,
+  "largo": 62.4,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 471.0,
+  "y": 2061.4,
+  "yaw": 317.8,
+  "ancho": 27.9,
+  "largo": 27.8,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 562.5,
+  "y": 2045.1,
+  "yaw": 214.4,
+  "ancho": 50.1,
+  "largo": 62.6,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 964.8,
+  "y": 2049.5,
+  "yaw": 81.8,
+  "ancho": 49.3,
+  "largo": 41.9,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1077.9,
+  "y": 2056.2,
+  "yaw": 191.8,
+  "ancho": 44.4,
+  "largo": 53.8,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1363.0,
+  "y": 2051.7,
+  "yaw": 316.2,
+  "ancho": 36.2,
+  "largo": 44.9,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1570.9,
+  "y": 2065.4,
+  "yaw": 231.3,
+  "ancho": 58.8,
+  "largo": 59.8,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1672.2,
+  "y": 2078.2,
+  "yaw": 158.2,
+  "ancho": 50.6,
+  "largo": 62.7,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2175.1,
+  "y": 2075.9,
+  "yaw": 328.9,
+  "ancho": 52.7,
+  "largo": 47.9,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2362.4,
+  "y": 2073.8,
+  "yaw": 1.5,
+  "ancho": 32.6,
+  "largo": 33.4,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 276.4,
+  "y": 2454.6,
+  "yaw": 8.3,
+  "ancho": 63.1,
+  "largo": 68.4,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 763.7,
+  "y": 2486.8,
+  "yaw": 126.8,
+  "ancho": 44.8,
+  "largo": 57.1,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 873.4,
+  "y": 2462.8,
+  "yaw": 286.1,
+  "ancho": 58.5,
+  "largo": 71.8,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1073.6,
+  "y": 2487.8,
+  "yaw": 73.9,
+  "ancho": 34.1,
+  "largo": 43.3,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1374.7,
+  "y": 2483.4,
+  "yaw": 314.9,
+  "ancho": 64.5,
+  "largo": 53.7,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1573.8,
+  "y": 2467.3,
+  "yaw": 128.9,
+  "ancho": 36.8,
+  "largo": 46.6,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1762.1,
+  "y": 2486.2,
+  "yaw": 221.3,
+  "ancho": 52.2,
+  "largo": 42.1,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1867.8,
+  "y": 2459.8,
+  "yaw": 253.9,
+  "ancho": 61.6,
+  "largo": 82.6,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2066.1,
+  "y": 2488.3,
+  "yaw": 266.1,
+  "ancho": 61.9,
+  "largo": 66.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2172.4,
+  "y": 2488.6,
+  "yaw": 18.6,
+  "ancho": 25.3,
+  "largo": 30.4,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 264.9,
+  "y": 2694.7,
+  "yaw": 159.0,
+  "ancho": 33.9,
+  "largo": 36.6,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 470.5,
+  "y": 2698.5,
+  "yaw": 223.1,
+  "ancho": 34.5,
+  "largo": 45.2,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 570.3,
+  "y": 2702.8,
+  "yaw": 124.6,
+  "ancho": 35.2,
+  "largo": 29.5,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1371.4,
+  "y": 2675.9,
+  "yaw": 351.7,
+  "ancho": 63.0,
+  "largo": 55.3,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1569.1,
+  "y": 2713.1,
+  "yaw": 74.4,
+  "ancho": 54.0,
+  "largo": 70.0,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1868.2,
+  "y": 2699.6,
+  "yaw": 193.5,
+  "ancho": 53.1,
+  "largo": 53.7,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2272.2,
+  "y": 2707.1,
+  "yaw": 348.4,
+  "ancho": 56.4,
+  "largo": 62.1,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2462.5,
+  "y": 2686.3,
+  "yaw": 198.3,
+  "ancho": 26.6,
+  "largo": 37.3,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2576.6,
+  "y": 2683.7,
+  "yaw": 357.1,
+  "ancho": 41.4,
+  "largo": 33.3,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 477.6,
+  "y": 3106.9,
+  "yaw": 151.4,
+  "ancho": 27.4,
+  "largo": 28.1,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 571.3,
+  "y": 3107.8,
+  "yaw": 297.2,
+  "ancho": 63.3,
+  "largo": 62.0,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1068.3,
+  "y": 3094.5,
+  "yaw": 83.2,
+  "ancho": 53.4,
+  "largo": 49.5,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1170.6,
+  "y": 3111.6,
+  "yaw": 287.1,
+  "ancho": 26.4,
+  "largo": 28.4,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1371.2,
+  "y": 3099.7,
+  "yaw": 92.3,
+  "ancho": 57.9,
+  "largo": 56.1,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1570.5,
+  "y": 3097.9,
+  "yaw": 353.5,
+  "ancho": 62.9,
+  "largo": 62.0,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1976.3,
+  "y": 3093.2,
+  "yaw": 281.4,
+  "ancho": 56.0,
+  "largo": 69.3,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 2071.1,
+  "y": 3103.1,
+  "yaw": 229.3,
+  "ancho": 53.2,
+  "largo": 48.4,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2164.2,
+  "y": 3091.2,
+  "yaw": 57.0,
+  "ancho": 51.5,
+  "largo": 47.0,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2269.9,
+  "y": 3120.9,
+  "yaw": 271.3,
+  "ancho": 42.2,
+  "largo": 46.6,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2474.6,
+  "y": 3086.1,
+  "yaw": 173.3,
+  "ancho": 48.9,
+  "largo": 46.7,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2572.9,
+  "y": 3085.8,
+  "yaw": 140.4,
+  "ancho": 39.9,
+  "largo": 32.3,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 362.2,
+  "y": 3337.8,
+  "yaw": 49.0,
+  "ancho": 45.9,
+  "largo": 62.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 464.0,
+  "y": 3333.8,
+  "yaw": 287.1,
+  "ancho": 34.6,
+  "largo": 39.4,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 577.8,
+  "y": 3348.9,
+  "yaw": 237.5,
+  "ancho": 27.5,
+  "largo": 36.5,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 664.4,
+  "y": 3330.6,
+  "yaw": 6.7,
+  "ancho": 58.6,
+  "largo": 71.6,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 776.7,
+  "y": 3345.5,
+  "yaw": 27.7,
+  "ancho": 44.4,
+  "largo": 54.0,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 965.1,
+  "y": 3345.8,
+  "yaw": 7.7,
+  "ancho": 63.0,
+  "largo": 75.7,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1562.1,
+  "y": 3328.3,
+  "yaw": 229.6,
+  "ancho": 56.0,
+  "largo": 59.5,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1677.7,
+  "y": 3314.1,
+  "yaw": 222.3,
+  "ancho": 46.6,
+  "largo": 56.8,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2067.2,
+  "y": 3337.7,
+  "yaw": 155.6,
+  "ancho": 52.5,
+  "largo": 56.6,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2272.6,
+  "y": 3328.8,
+  "yaw": 295.6,
+  "ancho": 41.4,
+  "largo": 39.2,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 2473.1,
+  "y": 3323.7,
+  "yaw": 269.2,
+  "ancho": 63.0,
+  "largo": 77.1,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2575.0,
+  "y": 3340.8,
+  "yaw": 305.2,
+  "ancho": 52.1,
+  "largo": 51.0,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 469.0,
+  "y": 3742.3,
+  "yaw": 178.4,
+  "ancho": 36.4,
+  "largo": 36.2,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 676.2,
+  "y": 3738.1,
+  "yaw": 224.7,
+  "ancho": 50.5,
+  "largo": 66.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1864.8,
+  "y": 3728.5,
+  "yaw": 263.2,
+  "ancho": 38.4,
+  "largo": 45.4,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2277.5,
+  "y": 3722.0,
+  "yaw": 57.6,
+  "ancho": 27.9,
+  "largo": 30.0,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2573.6,
+  "y": 3722.2,
+  "yaw": 124.5,
+  "ancho": 62.6,
+  "largo": 53.7,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 472.4,
+  "y": 3982.5,
+  "yaw": 106.9,
+  "ancho": 64.1,
+  "largo": 60.3,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1162.2,
+  "y": 3977.5,
+  "yaw": 55.8,
+  "ancho": 35.2,
+  "largo": 33.8,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1469.0,
+  "y": 3975.5,
+  "yaw": 82.9,
+  "ancho": 61.0,
+  "largo": 62.7,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1569.5,
+  "y": 3961.4,
+  "yaw": 65.8,
+  "ancho": 31.0,
+  "largo": 28.4,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1672.0,
+  "y": 3971.8,
+  "yaw": 207.4,
+  "ancho": 60.0,
+  "largo": 53.1,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1865.1,
+  "y": 3953.8,
+  "yaw": 113.6,
+  "ancho": 50.9,
+  "largo": 60.0,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1973.7,
+  "y": 3958.8,
+  "yaw": 270.5,
+  "ancho": 35.8,
+  "largo": 31.2,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2074.8,
+  "y": 3957.7,
+  "yaw": 200.8,
+  "ancho": 48.9,
+  "largo": 47.1,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2176.3,
+  "y": 3971.7,
+  "yaw": 189.7,
+  "ancho": 53.7,
+  "largo": 59.1,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2275.8,
+  "y": 3957.0,
+  "yaw": 135.8,
+  "ancho": 43.5,
+  "largo": 56.3,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 2367.4,
+  "y": 3957.5,
+  "yaw": 202.5,
+  "ancho": 53.5,
+  "largo": 43.3,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 2462.6,
+  "y": 3966.1,
+  "yaw": 245.0,
+  "ancho": 27.8,
+  "largo": 32.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2574.9,
+  "y": 3974.9,
+  "yaw": 307.0,
+  "ancho": 34.3,
+  "largo": 29.4,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 72.7,
+  "y": 4380.4,
+  "yaw": 161.0,
+  "ancho": 63.5,
+  "largo": 68.4,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 172.5,
+  "y": 4367.1,
+  "yaw": 163.2,
+  "ancho": 38.1,
+  "largo": 32.2,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 562.2,
+  "y": 4385.8,
+  "yaw": 162.1,
+  "ancho": 52.5,
+  "largo": 67.3,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1175.1,
+  "y": 4385.7,
+  "yaw": 298.4,
+  "ancho": 29.4,
+  "largo": 37.7,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1276.0,
+  "y": 4372.0,
+  "yaw": 329.4,
+  "ancho": 42.8,
+  "largo": 40.2,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1476.9,
+  "y": 4374.3,
+  "yaw": 270.9,
+  "ancho": 37.3,
+  "largo": 32.4,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1764.5,
+  "y": 4391.4,
+  "yaw": 106.8,
+  "ancho": 28.6,
+  "largo": 37.0,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2069.0,
+  "y": 4376.7,
+  "yaw": 131.8,
+  "ancho": 41.6,
+  "largo": 34.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2177.7,
+  "y": 4371.2,
+  "yaw": 307.9,
+  "ancho": 61.4,
+  "largo": 76.7,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 2467.1,
+  "y": 4362.1,
+  "yaw": 49.1,
+  "ancho": 60.9,
+  "largo": 60.4,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 520.6,
+  "y": 374.4,
+  "yaw": 1.6,
+  "ancho": 129.6,
+  "largo": 591.3,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 1233.8,
+  "y": 370.5,
+  "yaw": -1.3,
+  "ancho": 94.3,
+  "largo": 477.8,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1387.0,
+  "y": 383.2,
+  "yaw": 254.7,
+  "ancho": 16.3,
+  "largo": 16.3,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1442.9,
+  "y": 401.2,
+  "yaw": 179.8,
+  "ancho": 20.3,
+  "largo": 20.3,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 2460.5,
+  "y": 332.1,
+  "yaw": -2.6,
+  "ancho": 107.2,
+  "largo": 461.3,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 2487.8,
+  "y": 382.8,
+  "yaw": 287.8,
+  "ancho": 17.8,
+  "largo": 17.8,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2645.0,
+  "y": 378.9,
+  "yaw": 85.4,
+  "ancho": 25.2,
+  "largo": 25.2,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 481.4,
+  "y": 998.8,
+  "yaw": -0.0,
+  "ancho": 106.7,
+  "largo": 512.8,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 1007.6,
+  "y": 995.9,
+  "yaw": 0.3,
+  "ancho": 95.6,
+  "largo": 353.1,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 979.3,
+  "y": 1003.3,
+  "yaw": 276.2,
+  "ancho": 29.6,
+  "largo": 29.6,
+  "opacidad": 0.3
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1052.0,
+  "y": 1048.8,
+  "yaw": 57.5,
+  "ancho": 12.4,
+  "largo": 12.4,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 1631.4,
+  "y": 984.6,
+  "yaw": 0.9,
+  "ancho": 93.4,
+  "largo": 587.0,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 2267.6,
+  "y": 990.3,
+  "yaw": -2.7,
+  "ancho": 100.2,
+  "largo": 394.7,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2179.4,
+  "y": 1048.6,
+  "yaw": 347.9,
+  "ancho": 12.5,
+  "largo": 12.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 2363.9,
+  "y": 963.6,
+  "yaw": 341.0,
+  "ancho": 18.5,
+  "largo": 18.5,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 528.6,
+  "y": 1635.7,
+  "yaw": 1.6,
+  "ancho": 137.7,
+  "largo": 607.3,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 437.4,
+  "y": 1678.7,
+  "yaw": 141.1,
+  "ancho": 14.4,
+  "largo": 14.4,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 525.5,
+  "y": 1625.5,
+  "yaw": 284.8,
+  "ancho": 18.3,
+  "largo": 18.3,
+  "opacidad": 0.3
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 1127.0,
+  "y": 1633.7,
+  "yaw": -0.9,
+  "ancho": 112.4,
+  "largo": 427.3,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1288.5,
+  "y": 1592.0,
+  "yaw": 187.7,
+  "ancho": 23.0,
+  "largo": 23.0,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 1826.9,
+  "y": 1648.1,
+  "yaw": -2.3,
+  "ancho": 139.8,
+  "largo": 533.3,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2042.1,
+  "y": 1664.3,
+  "yaw": 321.4,
+  "ancho": 29.4,
+  "largo": 29.4,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 2073.9,
+  "y": 1583.5,
+  "yaw": 82.2,
+  "ancho": 14.4,
+  "largo": 14.4,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 2434.8,
+  "y": 1641.5,
+  "yaw": -1.5,
+  "ancho": 121.8,
+  "largo": 588.8,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2424.6,
+  "y": 1643.0,
+  "yaw": 175.5,
+  "ancho": 19.1,
+  "largo": 19.1,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2711.9,
+  "y": 1655.9,
+  "yaw": 152.5,
+  "ancho": 20.7,
+  "largo": 20.7,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 429.1,
+  "y": 2252.6,
+  "yaw": -2.6,
+  "ancho": 106.7,
+  "largo": 408.2,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1422.6,
+  "y": 2270.0,
+  "yaw": 129.4,
+  "ancho": 22.5,
+  "largo": 22.5,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 837.6,
+  "y": 2263.4,
+  "yaw": 81.9,
+  "ancho": 14.8,
+  "largo": 14.8,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 1769.4,
+  "y": 2259.9,
+  "yaw": -1.2,
+  "ancho": 120.3,
+  "largo": 410.2,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1958.3,
+  "y": 2242.8,
+  "yaw": 126.7,
+  "ancho": 29.1,
+  "largo": 29.1,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1764.1,
+  "y": 2266.0,
+  "yaw": 96.1,
+  "ancho": 13.8,
+  "largo": 13.8,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 2305.5,
+  "y": 2286.0,
+  "yaw": 2.8,
+  "ancho": 91.3,
+  "largo": 456.3,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2120.1,
+  "y": 2245.9,
+  "yaw": 243.2,
+  "ancho": 13.5,
+  "largo": 13.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2435.6,
+  "y": 2225.2,
+  "yaw": 134.7,
+  "ancho": 24.9,
+  "largo": 24.9,
+  "opacidad": 0.3
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 479.1,
+  "y": 2918.7,
+  "yaw": 2.4,
+  "ancho": 110.2,
+  "largo": 508.3,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 1,
+  "x": 1618.7,
+  "y": 2870.9,
+  "yaw": 49.0,
+  "ancho": 25.1,
+  "largo": 25.1,
+  "opacidad": 0.3
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 2,
+  "x": 1591.7,
+  "y": 2843.5,
+  "yaw": 49.1,
+  "ancho": 29.1,
+  "largo": 29.1,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 2572.0,
+  "y": 2892.0,
+  "yaw": 0.1,
+  "ancho": 134.1,
+  "largo": 431.2,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2442.9,
+  "y": 2930.6,
+  "yaw": 158.3,
+  "ancho": 16.0,
+  "largo": 16.0,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 407.0,
+  "y": 3555.6,
+  "yaw": 0.1,
+  "ancho": 117.8,
+  "largo": 364.0,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 846.4,
+  "y": 3559.2,
+  "yaw": 0.3,
+  "ancho": 97.9,
+  "largo": 353.1,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1628.8,
+  "y": 3530.4,
+  "yaw": 251.9,
+  "ancho": 12.4,
+  "largo": 12.4,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 2469.9,
+  "y": 3507.2,
+  "yaw": 44.4,
+  "ancho": 27.4,
+  "largo": 27.4,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 507.0,
+  "y": 4169.7,
+  "yaw": 0.2,
+  "ancho": 117.9,
+  "largo": 563.9,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 320.8,
+  "y": 4201.6,
+  "yaw": 39.7,
+  "ancho": 17.7,
+  "largo": 17.7,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 270.6,
+  "y": 4112.5,
+  "yaw": 164.0,
+  "ancho": 19.3,
+  "largo": 19.3,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 1156.3,
+  "y": 4185.0,
+  "yaw": -2.4,
+  "ancho": 139.5,
+  "largo": 621.6,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 1031.6,
+  "y": 4149.7,
+  "yaw": 133.6,
+  "ancho": 23.5,
+  "largo": 23.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 921.9,
+  "y": 4130.9,
+  "yaw": 129.1,
+  "ancho": 19.0,
+  "largo": 19.0,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 1784.2,
+  "y": 4167.1,
+  "yaw": 0.6,
+  "ancho": 119.8,
+  "largo": 480.9,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 3,
+  "x": 1735.8,
+  "y": 4149.5,
+  "yaw": 229.1,
+  "ancho": 14.8,
+  "largo": 14.8,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 2465.0,
+  "y": 4152.8,
+  "yaw": 2.3,
+  "ancho": 119.2,
+  "largo": 618.9,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Aceite",
+  "variante": 4,
+  "x": 2322.3,
+  "y": 4152.2,
+  "yaw": 240.4,
+  "ancho": 15.8,
+  "largo": 15.8,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 131.0,
+  "y": 549.7,
+  "yaw": 89.6,
+  "ancho": 98.9,
+  "largo": 607.4,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 115.2,
+  "y": 1259.9,
+  "yaw": 87.0,
+  "ancho": 103.3,
+  "largo": 372.3,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 132.4,
+  "y": 1705.2,
+  "yaw": 88.9,
+  "ancho": 84.7,
+  "largo": 305.8,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 124.2,
+  "y": 2928.3,
+  "yaw": 90.3,
+  "ancho": 84.6,
+  "largo": 372.9,
+  "opacidad": 0.5
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 2,
+  "x": 117.8,
+  "y": 3330.5,
+  "yaw": 92.2,
+  "ancho": 112.0,
+  "largo": 321.8,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Huellas",
+  "variante": 1,
+  "x": 118.5,
+  "y": 3960.5,
+  "yaw": 90.7,
+  "ancho": 83.6,
+  "largo": 621.1,
+  "opacidad": 0.4
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": -162.2,
+  "y": 842.2,
+  "yaw": 308.5,
+  "ancho": 169.5,
+  "largo": 169.5,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": -51.4,
+  "y": 727.8,
+  "yaw": 223.4,
+  "ancho": 134.2,
+  "largo": 134.2,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": -238.1,
+  "y": 817.4,
+  "yaw": 110.8,
+  "ancho": 99.4,
+  "largo": 99.4,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": -234.7,
+  "y": 837.8,
+  "yaw": 16.3,
+  "ancho": 90.9,
+  "largo": 90.9,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": -83.4,
+  "y": 1181.3,
+  "yaw": 256.0,
+  "ancho": 156.0,
+  "largo": 156.0,
+  "opacidad": 1.0
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": -298.6,
+  "y": 3269.0,
+  "yaw": 118.1,
+  "ancho": 125.3,
+  "largo": 125.3,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": -218.9,
+  "y": 3117.4,
+  "yaw": 39.6,
+  "ancho": 125.3,
+  "largo": 125.3,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": -264.5,
+  "y": 3109.7,
+  "yaw": 330.4,
+  "ancho": 151.0,
+  "largo": 151.0,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": -225.3,
+  "y": 3053.7,
+  "yaw": 222.9,
+  "ancho": 126.2,
+  "largo": 126.2,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 96.4,
+  "y": -118.1,
+  "yaw": 334.2,
+  "ancho": 151.5,
+  "largo": 151.5,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 248.2,
+  "y": -202.9,
+  "yaw": 193.1,
+  "ancho": 97.7,
+  "largo": 97.7,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 381.9,
+  "y": -136.9,
+  "yaw": 266.9,
+  "ancho": 122.3,
+  "largo": 122.3,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 230.0,
+  "y": -195.9,
+  "yaw": 273.5,
+  "ancho": 149.1,
+  "largo": 149.1,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 281.9,
+  "y": -13.7,
+  "yaw": 144.7,
+  "ancho": 94.8,
+  "largo": 94.8,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 194.7,
+  "y": -260.1,
+  "yaw": 228.8,
+  "ancho": 161.6,
+  "largo": 161.6,
+  "opacidad": 1.0
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 165.1,
+  "y": -236.7,
+  "yaw": 176.2,
+  "ancho": 137.7,
+  "largo": 137.7,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 240.5,
+  "y": -240.3,
+  "yaw": 39.9,
+  "ancho": 100.1,
+  "largo": 100.1,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 320.8,
+  "y": 143.3,
+  "yaw": 274.5,
+  "ancho": 126.8,
+  "largo": 126.8,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": -167.8,
+  "y": -173.3,
+  "yaw": 172.0,
+  "ancho": 152.6,
+  "largo": 152.6,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 20.5,
+  "y": -250.9,
+  "yaw": 256.4,
+  "ancho": 116.9,
+  "largo": 116.9,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 517.7,
+  "y": 6.7,
+  "yaw": 181.4,
+  "ancho": 159.6,
+  "largo": 159.6,
+  "opacidad": 1.0
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 1984.0,
+  "y": -250.7,
+  "yaw": 325.1,
+  "ancho": 93.5,
+  "largo": 93.5,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2072.0,
+  "y": -75.9,
+  "yaw": 149.8,
+  "ancho": 98.3,
+  "largo": 98.3,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2169.0,
+  "y": -129.9,
+  "yaw": 233.5,
+  "ancho": 138.0,
+  "largo": 138.0,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 2033.9,
+  "y": -197.9,
+  "yaw": 327.4,
+  "ancho": 90.6,
+  "largo": 90.6,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2018.1,
+  "y": -212.0,
+  "yaw": 351.2,
+  "ancho": 116.0,
+  "largo": 116.0,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 2458.7,
+  "y": -193.2,
+  "yaw": 37.4,
+  "ancho": 149.5,
+  "largo": 149.5,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 2609.2,
+  "y": 10.0,
+  "yaw": 76.2,
+  "ancho": 158.3,
+  "largo": 158.3,
+  "opacidad": 1.0
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2555.7,
+  "y": -186.2,
+  "yaw": 54.1,
+  "ancho": 167.7,
+  "largo": 167.7,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 2513.8,
+  "y": -196.2,
+  "yaw": 200.9,
+  "ancho": 169.9,
+  "largo": 169.9,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2505.2,
+  "y": -158.4,
+  "yaw": 326.0,
+  "ancho": 155.2,
+  "largo": 155.2,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 2787.2,
+  "y": 133.6,
+  "yaw": 22.8,
+  "ancho": 119.1,
+  "largo": 119.1,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 2691.7,
+  "y": 194.9,
+  "yaw": 18.4,
+  "ancho": 119.8,
+  "largo": 119.8,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2686.5,
+  "y": 209.0,
+  "yaw": 84.9,
+  "ancho": 144.3,
+  "largo": 144.3,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 2806.0,
+  "y": 167.7,
+  "yaw": 303.0,
+  "ancho": 160.5,
+  "largo": 160.5,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 2744.8,
+  "y": 164.5,
+  "yaw": 277.9,
+  "ancho": 167.6,
+  "largo": 167.6,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2801.5,
+  "y": 170.0,
+  "yaw": 221.9,
+  "ancho": 161.0,
+  "largo": 161.0,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 2802.1,
+  "y": 176.2,
+  "yaw": 330.0,
+  "ancho": 120.7,
+  "largo": 120.7,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 2797.0,
+  "y": 218.2,
+  "yaw": 179.2,
+  "ancho": 102.3,
+  "largo": 102.3,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2761.4,
+  "y": 891.2,
+  "yaw": 268.4,
+  "ancho": 110.6,
+  "largo": 110.6,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 2812.0,
+  "y": 645.3,
+  "yaw": 336.9,
+  "ancho": 150.5,
+  "largo": 150.5,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2807.3,
+  "y": 673.9,
+  "yaw": 309.8,
+  "ancho": 138.2,
+  "largo": 138.2,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2772.0,
+  "y": 698.8,
+  "yaw": 180.9,
+  "ancho": 124.8,
+  "largo": 124.8,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 2702.1,
+  "y": 704.7,
+  "yaw": 209.7,
+  "ancho": 111.3,
+  "largo": 111.3,
+  "opacidad": 1.0
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 2898.1,
+  "y": 1440.0,
+  "yaw": 317.5,
+  "ancho": 156.1,
+  "largo": 156.1,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 2804.3,
+  "y": 1463.2,
+  "yaw": 322.7,
+  "ancho": 148.0,
+  "largo": 148.0,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 2760.9,
+  "y": 1364.8,
+  "yaw": 157.1,
+  "ancho": 122.4,
+  "largo": 122.4,
+  "opacidad": 1.0
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 2823.8,
+  "y": 1474.2,
+  "yaw": 148.1,
+  "ancho": 122.8,
+  "largo": 122.8,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 2748.8,
+  "y": 1510.7,
+  "yaw": 173.9,
+  "ancho": 97.0,
+  "largo": 97.0,
+  "opacidad": 1.0
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 1403.8,
+  "y": 4410.5,
+  "yaw": 265.2,
+  "ancho": 129.6,
+  "largo": 129.6,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 1383.7,
+  "y": 4522.0,
+  "yaw": 71.1,
+  "ancho": 113.5,
+  "largo": 113.5,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 1415.0,
+  "y": 4787.1,
+  "yaw": 156.8,
+  "ancho": 148.9,
+  "largo": 148.9,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 1447.3,
+  "y": 4693.4,
+  "yaw": 281.4,
+  "ancho": 167.3,
+  "largo": 167.3,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 1369.9,
+  "y": 4616.0,
+  "yaw": 98.9,
+  "ancho": 99.6,
+  "largo": 99.6,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 1464.9,
+  "y": 4622.0,
+  "yaw": 1.1,
+  "ancho": 160.2,
+  "largo": 160.2,
+  "opacidad": 1.0
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 1434.0,
+  "y": 4341.3,
+  "yaw": 212.0,
+  "ancho": 164.2,
+  "largo": 164.2,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 1441.9,
+  "y": 4587.5,
+  "yaw": 281.7,
+  "ancho": 131.2,
+  "largo": 131.2,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 1415.1,
+  "y": 4542.9,
+  "yaw": 91.6,
+  "ancho": 125.8,
+  "largo": 125.8,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 1117.1,
+  "y": 4545.2,
+  "yaw": 122.4,
+  "ancho": 140.4,
+  "largo": 140.4,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 828.3,
+  "y": 4569.5,
+  "yaw": 75.5,
+  "ancho": 105.2,
+  "largo": 105.2,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 868.1,
+  "y": 4602.6,
+  "yaw": 117.5,
+  "ancho": 166.8,
+  "largo": 166.8,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 976.2,
+  "y": 4445.2,
+  "yaw": 42.7,
+  "ancho": 122.4,
+  "largo": 122.4,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 883.3,
+  "y": 4818.5,
+  "yaw": 67.6,
+  "ancho": 127.3,
+  "largo": 127.3,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 789.2,
+  "y": 4390.7,
+  "yaw": 295.8,
+  "ancho": 113.6,
+  "largo": 113.6,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 795.9,
+  "y": 4643.8,
+  "yaw": 341.2,
+  "ancho": 162.7,
+  "largo": 162.7,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 633.5,
+  "y": 4814.7,
+  "yaw": 134.8,
+  "ancho": 106.6,
+  "largo": 106.6,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 373.9,
+  "y": 4627.7,
+  "yaw": 44.5,
+  "ancho": 122.0,
+  "largo": 122.0,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 342.1,
+  "y": 4610.8,
+  "yaw": 206.8,
+  "ancho": 130.0,
+  "largo": 130.0,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 436.5,
+  "y": 4677.3,
+  "yaw": 184.4,
+  "ancho": 122.3,
+  "largo": 122.3,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 420.9,
+  "y": 4770.2,
+  "yaw": 138.7,
+  "ancho": 122.5,
+  "largo": 122.5,
+  "opacidad": 1.0
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 368.4,
+  "y": 4641.7,
+  "yaw": 285.1,
+  "ancho": 109.3,
+  "largo": 109.3,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": 317.3,
+  "y": 4765.7,
+  "yaw": 238.8,
+  "ancho": 151.7,
+  "largo": 151.7,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 1,
+  "x": 310.2,
+  "y": 4608.3,
+  "yaw": 263.5,
+  "ancho": 96.8,
+  "largo": 96.8,
+  "opacidad": 0.8
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": 348.0,
+  "y": 4630.3,
+  "yaw": 74.4,
+  "ancho": 105.5,
+  "largo": 105.5,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": -155.1,
+  "y": 4547.6,
+  "yaw": 245.9,
+  "ancho": 162.0,
+  "largo": 162.0,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": -144.0,
+  "y": 4594.5,
+  "yaw": 111.0,
+  "ancho": 150.1,
+  "largo": 150.1,
+  "opacidad": 1.0
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 2,
+  "x": -154.0,
+  "y": 4477.8,
+  "yaw": 278.3,
+  "ancho": 139.9,
+  "largo": 139.9,
+  "opacidad": 0.7
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": -80.9,
+  "y": 4543.9,
+  "yaw": 216.8,
+  "ancho": 91.3,
+  "largo": 91.3,
+  "opacidad": 0.9
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": -66.7,
+  "y": 4498.7,
+  "yaw": 146.0,
+  "ancho": 155.5,
+  "largo": 155.5,
+  "opacidad": 0.6
+ },
+ {
+  "tipo": "Hojas",
+  "variante": 3,
+  "x": -157.2,
+  "y": 4633.1,
+  "yaw": 88.0,
+  "ancho": 118.6,
+  "largo": 118.6,
+  "opacidad": 0.7
+ }
+]

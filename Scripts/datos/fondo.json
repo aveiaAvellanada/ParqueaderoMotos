@@ -1,0 +1,1162 @@
+[
+ {
+  "malla": "/Game/Arboles/Arbol_09/SM_Arbol_09",
+  "x": 5258,
+  "y": 1130,
+  "r": 331.1568751807618,
+  "yaw": 360,
+  "escala": 0.946
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 4855,
+  "y": 608,
+  "r": 395.69610061204776,
+  "yaw": 306,
+  "escala": 1.131
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_04/SM_Arbol_04",
+  "x": 6160,
+  "y": 154,
+  "r": 310.2189732989427,
+  "yaw": 183,
+  "escala": 0.886
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": 4981,
+  "y": -391,
+  "r": 336.25939757025947,
+  "yaw": 198,
+  "escala": 0.961
+ },
+ {
+  "malla": "/Game/Eco/Palma_1/SM_Palma_1",
+  "x": 3959,
+  "y": -156,
+  "r": 150,
+  "yaw": 304,
+  "escala": 1.249
+ },
+ {
+  "malla": "/Game/Eco/Palma_1/SM_Palma_1",
+  "x": 5328,
+  "y": -755,
+  "r": 150,
+  "yaw": 302,
+  "escala": 1.391
+ },
+ {
+  "malla": "/Game/Eco/Palma_1/SM_Palma_1",
+  "x": 4727,
+  "y": -1378,
+  "r": 150,
+  "yaw": 208,
+  "escala": 1.314
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": 6066,
+  "y": 6874,
+  "r": 440.9526360154856,
+  "yaw": 127,
+  "escala": 1.26
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+  "x": 5158,
+  "y": 5917,
+  "r": 415.0599990818903,
+  "yaw": 270,
+  "escala": 1.186
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_08/SM_Arbol_08",
+  "x": 6810,
+  "y": 5883,
+  "r": 318.35285958063673,
+  "yaw": 145,
+  "escala": 0.91
+ },
+ {
+  "malla": "/Game/Eco/Palma_1/SM_Palma_1",
+  "x": 5914,
+  "y": 5537,
+  "r": 150,
+  "yaw": 19,
+  "escala": 1.216
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": 6162,
+  "y": 4996,
+  "r": 150,
+  "yaw": 355,
+  "escala": 1.353
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_08/SM_Arbol_08",
+  "x": 3918,
+  "y": -3202,
+  "r": 283.0047075645143,
+  "yaw": 329,
+  "escala": 0.809
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 4325,
+  "y": -4166,
+  "r": 380.72709079924533,
+  "yaw": 286,
+  "escala": 1.088
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 3544,
+  "y": -3974,
+  "r": 308.7435300730357,
+  "yaw": 18,
+  "escala": 0.882
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_09/SM_Arbol_09",
+  "x": 2720,
+  "y": -4156,
+  "r": 353.03044878442637,
+  "yaw": 96,
+  "escala": 1.009
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_08/SM_Arbol_08",
+  "x": 4197,
+  "y": -2577,
+  "r": 347.2529503678149,
+  "yaw": 316,
+  "escala": 0.992
+ },
+ {
+  "malla": "/Game/Eco/Palma_2/SM_Palma_2",
+  "x": 4375,
+  "y": -3191,
+  "r": 150,
+  "yaw": 328,
+  "escala": 1.194
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": 4107,
+  "y": -1797,
+  "r": 295.1634041514574,
+  "yaw": 108,
+  "escala": 0.843
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+  "x": 5956,
+  "y": -568,
+  "r": 306.0477521398404,
+  "yaw": 284,
+  "escala": 0.874
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": 4085,
+  "y": -1045,
+  "r": 355.2259347647551,
+  "yaw": 11,
+  "escala": 1.015
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_03/SM_Arbol_03",
+  "x": 5614,
+  "y": -2012,
+  "r": 390.80511256027046,
+  "yaw": 195,
+  "escala": 1.117
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_04/SM_Arbol_04",
+  "x": -3243,
+  "y": 1644,
+  "r": 336.81493790473377,
+  "yaw": 68,
+  "escala": 0.962
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": -1760,
+  "y": 1319,
+  "r": 350.33457288045315,
+  "yaw": 76,
+  "escala": 1.001
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": -3754,
+  "y": 860,
+  "r": 333.6750365987669,
+  "yaw": 119,
+  "escala": 0.953
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_06/SM_Arbol_06",
+  "x": -1856,
+  "y": 1888,
+  "r": 368.04527530534756,
+  "yaw": 283,
+  "escala": 1.052
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_03/SM_Arbol_03",
+  "x": -2306,
+  "y": 2517,
+  "r": 319.50257293324665,
+  "yaw": 124,
+  "escala": 0.913
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": -2600,
+  "y": 1908,
+  "r": 330.6224038473163,
+  "yaw": 327,
+  "escala": 0.945
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": -2830,
+  "y": 966,
+  "r": 420.34405475769984,
+  "yaw": 159,
+  "escala": 1.201
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": -2960,
+  "y": 2450,
+  "r": 150,
+  "yaw": 9,
+  "escala": 1.197
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_06/SM_Arbol_06",
+  "x": -4019,
+  "y": -647,
+  "r": 430.49338820767855,
+  "yaw": 128,
+  "escala": 1.23
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": -4068,
+  "y": -7,
+  "r": 342.522714516974,
+  "yaw": 318,
+  "escala": 0.979
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_10/SM_Arbol_10",
+  "x": -2361,
+  "y": 256,
+  "r": 364.50946393425596,
+  "yaw": 359,
+  "escala": 1.041
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_06/SM_Arbol_06",
+  "x": -3409,
+  "y": -160,
+  "r": 290.1672819032343,
+  "yaw": 175,
+  "escala": 0.829
+ },
+ {
+  "malla": "/Game/Eco/Banano_2/SM_Banano_2",
+  "x": -3791,
+  "y": -1147,
+  "r": 150,
+  "yaw": 310,
+  "escala": 1.375
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_08/SM_Arbol_08",
+  "x": -1530,
+  "y": 7,
+  "r": 343.9567192156965,
+  "yaw": 92,
+  "escala": 0.983
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": -1581,
+  "y": -1269,
+  "r": 300.06597757066004,
+  "yaw": 133,
+  "escala": 0.857
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_08/SM_Arbol_08",
+  "x": -2038,
+  "y": -588,
+  "r": 437.83642212192416,
+  "yaw": 309,
+  "escala": 1.251
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": -1236,
+  "y": 895,
+  "r": 285.66791697582437,
+  "yaw": 11,
+  "escala": 0.816
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": -2090,
+  "y": 741,
+  "r": 319.557278415756,
+  "yaw": 155,
+  "escala": 0.913
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": -918,
+  "y": -918,
+  "r": 287.08329378708333,
+  "yaw": 83,
+  "escala": 0.82
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": 1038,
+  "y": -2402,
+  "r": 416.56989567346966,
+  "yaw": 22,
+  "escala": 1.19
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_05/SM_Arbol_05",
+  "x": 1293,
+  "y": -3784,
+  "r": 346.04710218405415,
+  "yaw": 85,
+  "escala": 0.989
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_04/SM_Arbol_04",
+  "x": 893,
+  "y": -3396,
+  "r": 308.1049497546805,
+  "yaw": 5,
+  "escala": 0.88
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": 1791,
+  "y": -3297,
+  "r": 355.51183416430933,
+  "yaw": 342,
+  "escala": 1.016
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_03/SM_Arbol_03",
+  "x": 412,
+  "y": -3583,
+  "r": 307.76338084235977,
+  "yaw": 152,
+  "escala": 0.879
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_10/SM_Arbol_10",
+  "x": 2101,
+  "y": -2314,
+  "r": 441.9590685737,
+  "yaw": 260,
+  "escala": 1.263
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 2781,
+  "y": -2859,
+  "r": 299.8939293640736,
+  "yaw": 108,
+  "escala": 0.857
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_04/SM_Arbol_04",
+  "x": -640,
+  "y": 7646,
+  "r": 379.2926787388484,
+  "yaw": 280,
+  "escala": 1.084
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": -27,
+  "y": 8143,
+  "r": 344.958934344975,
+  "yaw": 20,
+  "escala": 0.986
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": 565,
+  "y": 8493,
+  "r": 447.0473170581495,
+  "yaw": 324,
+  "escala": 1.277
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_04/SM_Arbol_04",
+  "x": 4238,
+  "y": 4803,
+  "r": 395.71041898656,
+  "yaw": 174,
+  "escala": 1.131
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_06/SM_Arbol_06",
+  "x": 5400,
+  "y": 4338,
+  "r": 434.4941243343762,
+  "yaw": 194,
+  "escala": 1.241
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 4383,
+  "y": 4091,
+  "r": 363.5324866973521,
+  "yaw": 64,
+  "escala": 1.039
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_09/SM_Arbol_09",
+  "x": 4799,
+  "y": 3510,
+  "r": 414.8253296331017,
+  "yaw": 129,
+  "escala": 1.185
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": 5997,
+  "y": 6068,
+  "r": 359.68574764717033,
+  "yaw": 150,
+  "escala": 1.028
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_09/SM_Arbol_09",
+  "x": 5612,
+  "y": 5087,
+  "r": 417.3213358345593,
+  "yaw": 101,
+  "escala": 1.192
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": 5861,
+  "y": 4501,
+  "r": 150,
+  "yaw": 217,
+  "escala": 0.942
+ },
+ {
+  "malla": "/Game/Eco/Palma_1/SM_Palma_1",
+  "x": 4219,
+  "y": 5254,
+  "r": 150,
+  "yaw": 327,
+  "escala": 0.992
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": 5550,
+  "y": 4,
+  "r": 322.7651563321083,
+  "yaw": 144,
+  "escala": 0.922
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": 4159,
+  "y": 393,
+  "r": 379.02837695497857,
+  "yaw": 107,
+  "escala": 1.083
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_06/SM_Arbol_06",
+  "x": 6801,
+  "y": -67,
+  "r": 325.49305035970025,
+  "yaw": 145,
+  "escala": 0.93
+ },
+ {
+  "malla": "/Game/Eco/Arbolito/SM_Arbolito",
+  "x": 4610,
+  "y": -916,
+  "r": 150,
+  "yaw": 47,
+  "escala": 1.225
+ },
+ {
+  "malla": "/Game/Eco/Banano_2/SM_Banano_2",
+  "x": 5685,
+  "y": 878,
+  "r": 150,
+  "yaw": 134,
+  "escala": 0.925
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": 4935,
+  "y": 6585,
+  "r": 380.64056642814677,
+  "yaw": 346,
+  "escala": 1.088
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 4500,
+  "y": 6060,
+  "r": 421.2513111567698,
+  "yaw": 104,
+  "escala": 1.204
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": 5458,
+  "y": 6988,
+  "r": 301.0710113729785,
+  "yaw": 330,
+  "escala": 0.86
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": 5865,
+  "y": 7421,
+  "r": 150,
+  "yaw": 253,
+  "escala": 1.256
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 3226,
+  "y": 7846,
+  "r": 374.60607407036804,
+  "yaw": 129,
+  "escala": 1.07
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_08/SM_Arbol_08",
+  "x": 2688,
+  "y": 7989,
+  "r": 305.15438799603027,
+  "yaw": 100,
+  "escala": 0.872
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 1935,
+  "y": 8231,
+  "r": 374.93849712705617,
+  "yaw": 295,
+  "escala": 1.071
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_06/SM_Arbol_06",
+  "x": 2516,
+  "y": 8989,
+  "r": 398.0521150590175,
+  "yaw": 330,
+  "escala": 1.137
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_03/SM_Arbol_03",
+  "x": 2280,
+  "y": 7375,
+  "r": 349.8161714411971,
+  "yaw": 290,
+  "escala": 0.999
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": 2384,
+  "y": 6392,
+  "r": 287.99261565819876,
+  "yaw": 92,
+  "escala": 0.823
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_04/SM_Arbol_04",
+  "x": 1701,
+  "y": 7202,
+  "r": 296.8091873445654,
+  "yaw": 12,
+  "escala": 0.848
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": 1166,
+  "y": 7957,
+  "r": 378.4465088167189,
+  "yaw": 134,
+  "escala": 1.081
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": 3031,
+  "y": 8672,
+  "r": 150,
+  "yaw": 351,
+  "escala": 1.235
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_10/SM_Arbol_10",
+  "x": -2235,
+  "y": 3130,
+  "r": 370.15307000066264,
+  "yaw": 37,
+  "escala": 1.058
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": -4110,
+  "y": 2516,
+  "r": 415.51144474060766,
+  "yaw": 353,
+  "escala": 1.187
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_03/SM_Arbol_03",
+  "x": -3363,
+  "y": 2213,
+  "r": 286.2733692125901,
+  "yaw": 333,
+  "escala": 0.818
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_03/SM_Arbol_03",
+  "x": -2879,
+  "y": 3066,
+  "r": 313.0501682291028,
+  "yaw": 197,
+  "escala": 0.894
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": -3631,
+  "y": 2988,
+  "r": 421.0656605239898,
+  "yaw": 94,
+  "escala": 1.203
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+  "x": -2891,
+  "y": 3642,
+  "r": 287.06502886207915,
+  "yaw": 282,
+  "escala": 0.82
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": -1563,
+  "y": 7048,
+  "r": 404.4058705324056,
+  "yaw": 119,
+  "escala": 1.155
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": -2171,
+  "y": 6853,
+  "r": 368.31961376950306,
+  "yaw": 295,
+  "escala": 1.052
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+  "x": -2900,
+  "y": 7919,
+  "r": 329.07322552192915,
+  "yaw": 226,
+  "escala": 0.94
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_06/SM_Arbol_06",
+  "x": -2012,
+  "y": 5820,
+  "r": 365.10190755539014,
+  "yaw": 59,
+  "escala": 1.043
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": -1455,
+  "y": 6456,
+  "r": 150,
+  "yaw": 94,
+  "escala": 0.922
+ },
+ {
+  "malla": "/Game/Eco/Palma_2/SM_Palma_2",
+  "x": -1085,
+  "y": 7781,
+  "r": 150,
+  "yaw": 87,
+  "escala": 1.233
+ },
+ {
+  "malla": "/Game/Eco/Banano_2/SM_Banano_2",
+  "x": -1814,
+  "y": 6252,
+  "r": 150,
+  "yaw": 57,
+  "escala": 1.055
+ },
+ {
+  "malla": "/Game/Eco/Banano_2/SM_Banano_2",
+  "x": -2899,
+  "y": 6592,
+  "r": 150,
+  "yaw": 272,
+  "escala": 0.97
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_08/SM_Arbol_08",
+  "x": -582,
+  "y": 8367,
+  "r": 366.71453911531984,
+  "yaw": 153,
+  "escala": 1.048
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_05/SM_Arbol_05",
+  "x": 5,
+  "y": 7467,
+  "r": 338.047909388815,
+  "yaw": 280,
+  "escala": 0.966
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_08/SM_Arbol_08",
+  "x": 627,
+  "y": 6904,
+  "r": 392.5506317852042,
+  "yaw": 249,
+  "escala": 1.122
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_04/SM_Arbol_04",
+  "x": 475,
+  "y": 7740,
+  "r": 296.69306016459046,
+  "yaw": 299,
+  "escala": 0.848
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_10/SM_Arbol_10",
+  "x": -21,
+  "y": 8923,
+  "r": 423.10833430554027,
+  "yaw": 199,
+  "escala": 1.209
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": 558,
+  "y": 8991,
+  "r": 150,
+  "yaw": 334,
+  "escala": 1.142
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+  "x": -1292,
+  "y": 3345,
+  "r": 304.4810224789513,
+  "yaw": 200,
+  "escala": 0.87
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_03/SM_Arbol_03",
+  "x": -2321,
+  "y": 3772,
+  "r": 357.00136525708524,
+  "yaw": 320,
+  "escala": 1.02
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": -2968,
+  "y": 4661,
+  "r": 409.8732391253412,
+  "yaw": 97,
+  "escala": 1.171
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_05/SM_Arbol_05",
+  "x": -1700,
+  "y": 2756,
+  "r": 440.3619177561303,
+  "yaw": 197,
+  "escala": 1.258
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": -1746,
+  "y": 4165,
+  "r": 311.1092456561512,
+  "yaw": 342,
+  "escala": 0.889
+ },
+ {
+  "malla": "/Game/Eco/Banano_2/SM_Banano_2",
+  "x": -2683,
+  "y": 2743,
+  "r": 150,
+  "yaw": 57,
+  "escala": 0.984
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_09/SM_Arbol_09",
+  "x": 5681,
+  "y": 1626,
+  "r": 337.99986822586465,
+  "yaw": 62,
+  "escala": 0.966
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_05/SM_Arbol_05",
+  "x": 6900,
+  "y": 3182,
+  "r": 392.5902738736591,
+  "yaw": 178,
+  "escala": 1.122
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+  "x": 6093,
+  "y": 2956,
+  "r": 407.339018742613,
+  "yaw": 94,
+  "escala": 1.164
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": 5584,
+  "y": 2257,
+  "r": 419.96765432879874,
+  "yaw": 142,
+  "escala": 1.2
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_10/SM_Arbol_10",
+  "x": 4906,
+  "y": 2070,
+  "r": 285.27425000759945,
+  "yaw": 186,
+  "escala": 0.815
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": 4952,
+  "y": 2869,
+  "r": 150,
+  "yaw": 257,
+  "escala": 1.102
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_06/SM_Arbol_06",
+  "x": 1384,
+  "y": 6157,
+  "r": 435.197067412932,
+  "yaw": 10,
+  "escala": 1.243
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": 1972,
+  "y": 6612,
+  "r": 285.30368328651593,
+  "yaw": 70,
+  "escala": 0.815
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": 1923,
+  "y": 5515,
+  "r": 150,
+  "yaw": 9,
+  "escala": 1.218
+ },
+ {
+  "malla": "/Game/Eco/Palma_1/SM_Palma_1",
+  "x": 508,
+  "y": 5695,
+  "r": 150,
+  "yaw": 206,
+  "escala": 1.375
+ },
+ {
+  "malla": "/Game/Eco/Arbolito/SM_Arbolito",
+  "x": 1111,
+  "y": 7498,
+  "r": 150,
+  "yaw": 138,
+  "escala": 1.251
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": 3803,
+  "y": 5909,
+  "r": 358.54943161243256,
+  "yaw": 19,
+  "escala": 1.024
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_03/SM_Arbol_03",
+  "x": 3984,
+  "y": 6744,
+  "r": 445.29830726216215,
+  "yaw": 151,
+  "escala": 1.272
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": -3767,
+  "y": 3851,
+  "r": 448.66880013433854,
+  "yaw": 122,
+  "escala": 1.282
+ },
+ {
+  "malla": "/Game/Eco/Banano_2/SM_Banano_2",
+  "x": -2035,
+  "y": 4521,
+  "r": 150,
+  "yaw": 67,
+  "escala": 1.166
+ },
+ {
+  "malla": "/Game/Eco/Banano_2/SM_Banano_2",
+  "x": -3259,
+  "y": 2652,
+  "r": 150,
+  "yaw": 173,
+  "escala": 0.925
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 4821,
+  "y": -2443,
+  "r": 417.3214597118553,
+  "yaw": 111,
+  "escala": 1.192
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": 3374,
+  "y": -1364,
+  "r": 340.4177026939694,
+  "yaw": 238,
+  "escala": 0.973
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 3612,
+  "y": 5282,
+  "r": 415.3659085895081,
+  "yaw": 246,
+  "escala": 1.187
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_05/SM_Arbol_05",
+  "x": 2935,
+  "y": 6710,
+  "r": 427.03027649535665,
+  "yaw": 274,
+  "escala": 1.22
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+  "x": 2825,
+  "y": 6061,
+  "r": 395.55810207760567,
+  "yaw": 345,
+  "escala": 1.13
+ },
+ {
+  "malla": "/Game/Eco/Palma_2/SM_Palma_2",
+  "x": 3155,
+  "y": 5660,
+  "r": 150,
+  "yaw": 152,
+  "escala": 1.172
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 1207,
+  "y": -1507,
+  "r": 420.0462778668498,
+  "yaw": 204,
+  "escala": 1.2
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+  "x": 2112,
+  "y": -1346,
+  "r": 410.84333816395497,
+  "yaw": 93,
+  "escala": 1.174
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+  "x": 1381,
+  "y": 6836,
+  "r": 299.47527044115026,
+  "yaw": 326,
+  "escala": 0.856
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": 2069,
+  "y": 7796,
+  "r": 150,
+  "yaw": 221,
+  "escala": 1.089
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": -2751,
+  "y": -1351,
+  "r": 304.6858968196561,
+  "yaw": 177,
+  "escala": 0.871
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_08/SM_Arbol_08",
+  "x": -2912,
+  "y": -532,
+  "r": 366.14134529133094,
+  "yaw": 175,
+  "escala": 1.046
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_05/SM_Arbol_05",
+  "x": -3232,
+  "y": 449,
+  "r": 367.0919970898028,
+  "yaw": 342,
+  "escala": 1.049
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_12/SM_Arbol_12",
+  "x": 5066,
+  "y": 7445,
+  "r": 383.2225662166094,
+  "yaw": 314,
+  "escala": 1.095
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 4553,
+  "y": 7729,
+  "r": 282.13677761856275,
+  "yaw": 260,
+  "escala": 0.806
+ },
+ {
+  "malla": "/Game/Eco/Banano_1/SM_Banano_1",
+  "x": 4551,
+  "y": 8518,
+  "r": 150,
+  "yaw": 203,
+  "escala": 1.144
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+  "x": 3953,
+  "y": 7760,
+  "r": 379.67581526311255,
+  "yaw": 142,
+  "escala": 1.085
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_06/SM_Arbol_06",
+  "x": 3044,
+  "y": 7333,
+  "r": 305.6297288588757,
+  "yaw": 197,
+  "escala": 0.873
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_05/SM_Arbol_05",
+  "x": 3493,
+  "y": 7156,
+  "r": 292.19963429968686,
+  "yaw": 181,
+  "escala": 0.835
+ },
+ {
+  "malla": "/Game/Eco/Palma_2/SM_Palma_2",
+  "x": 4428,
+  "y": -439,
+  "r": 150,
+  "yaw": 265,
+  "escala": 1.122
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+  "x": 5219,
+  "y": -3041,
+  "r": 349.4615367052602,
+  "yaw": 1,
+  "escala": 0.998
+ },
+ {
+  "malla": "/Game/Eco/Banano_2/SM_Banano_2",
+  "x": 5862,
+  "y": -2672,
+  "r": 150,
+  "yaw": 233,
+  "escala": 1.286
+ },
+ {
+  "malla": "/Game/Eco/Palma_1/SM_Palma_1",
+  "x": 6044,
+  "y": -1857,
+  "r": 150,
+  "yaw": 281,
+  "escala": 1.387
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+  "x": 4818,
+  "y": 5344,
+  "r": 320.3528514040018,
+  "yaw": 314,
+  "escala": 0.915
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_05/SM_Arbol_05",
+  "x": 6469,
+  "y": 1092,
+  "r": 429.5675320311487,
+  "yaw": 208,
+  "escala": 1.227
+ },
+ {
+  "malla": "/Game/Arboles/Arbol_09/SM_Arbol_09",
+  "x": 6709,
+  "y": 2012,
+  "r": 454.62215930061035,
+  "yaw": 169,
+  "escala": 1.299
+ }
+]
