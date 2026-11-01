@@ -1,0 +1,1419 @@
+{
+ "Palma_1": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 3,
+  "triangulos": 4080,
+  "alto": 450.0,
+  "radio": 152.4,
+  "slots": [
+   "mat_0",
+   "mat_1"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "MI_MZRa_Palm_B08b",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Palm_B08b_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": "textures/MI_MZRa_Palm_B08b_metallicRoughness.png",
+    "normal_tex": "textures/MI_MZRa_Palm_B08b_normal.png",
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "MI_MZRa_Palm_B08a",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Palm_B08a_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "palma",
+  "anime": false
+ },
+ "Palma_2": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 6,
+  "triangulos": 4080,
+  "alto": 380.0,
+  "radio": 110.3,
+  "slots": [
+   "mat_0",
+   "mat_1"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "MI_MZRa_Palm_B08b",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Palm_B08b_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": "textures/MI_MZRa_Palm_B08b_metallicRoughness.png",
+    "normal_tex": "textures/MI_MZRa_Palm_B08b_normal.png",
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "MI_MZRa_Palm_B08a",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Palm_B08a_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "palma",
+  "anime": false
+ },
+ "Palma_3": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 9,
+  "triangulos": 4080,
+  "alto": 320.0,
+  "radio": 86.4,
+  "slots": [
+   "mat_0",
+   "mat_1"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "MI_MZRa_Palm_B08b",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Palm_B08b_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": "textures/MI_MZRa_Palm_B08b_metallicRoughness.png",
+    "normal_tex": "textures/MI_MZRa_Palm_B08b_normal.png",
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "MI_MZRa_Palm_B08a",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Palm_B08a_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "palma",
+  "anime": false
+ },
+ "Banano_1": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 12,
+  "triangulos": 1080,
+  "alto": 350.0,
+  "radio": 182.7,
+  "slots": [
+   "mat_2",
+   "mat_3"
+  ],
+  "materiales": [
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "MI_MZRa_Banana_B09a",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Banana_B09a_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 3,
+    "slot": "mat_3",
+    "nombre": "MI_MZRa_Banana_B09b",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Banana_B09b_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": "textures/MI_MZRa_Banana_B09b_normal.png",
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "banano",
+  "anime": false
+ },
+ "Banano_2": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 15,
+  "triangulos": 1144,
+  "alto": 300.0,
+  "radio": 151.4,
+  "slots": [
+   "mat_2",
+   "mat_3"
+  ],
+  "materiales": [
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "MI_MZRa_Banana_B09a",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Banana_B09a_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 3,
+    "slot": "mat_3",
+    "nombre": "MI_MZRa_Banana_B09b",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Banana_B09b_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": "textures/MI_MZRa_Banana_B09b_normal.png",
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "banano",
+  "anime": false
+ },
+ "Helecho_1": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 18,
+  "triangulos": 1152,
+  "alto": 90.0,
+  "radio": 121.5,
+  "slots": [
+   "mat_4"
+  ],
+  "materiales": [
+   {
+    "indice": 4,
+    "slot": "mat_4",
+    "nombre": "MI_MZRa_Fern_B053",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Fern_B053_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "helecho",
+  "anime": false
+ },
+ "Helecho_2": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 20,
+  "triangulos": 1152,
+  "alto": 75.0,
+  "radio": 100.0,
+  "slots": [
+   "mat_5"
+  ],
+  "materiales": [
+   {
+    "indice": 5,
+    "slot": "mat_5",
+    "nombre": "MI_MZRa_Fern_B051",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Fern_B051_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "helecho",
+  "anime": false
+ },
+ "Helecho_3": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 22,
+  "triangulos": 1152,
+  "alto": 80.0,
+  "radio": 109.1,
+  "slots": [
+   "mat_6"
+  ],
+  "materiales": [
+   {
+    "indice": 6,
+    "slot": "mat_6",
+    "nombre": "MI_MZRa_Fern_B052",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Fern_B052_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "helecho",
+  "anime": false
+ },
+ "Helecho_4": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 24,
+  "triangulos": 3168,
+  "alto": 65.0,
+  "radio": 51.5,
+  "slots": [
+   "mat_6"
+  ],
+  "materiales": [
+   {
+    "indice": 6,
+    "slot": "mat_6",
+    "nombre": "MI_MZRa_Fern_B052",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Fern_B052_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "helecho",
+  "anime": false
+ },
+ "Helecho_5": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 26,
+  "triangulos": 3168,
+  "alto": 100.0,
+  "radio": 72.1,
+  "slots": [
+   "mat_4"
+  ],
+  "materiales": [
+   {
+    "indice": 4,
+    "slot": "mat_4",
+    "nombre": "MI_MZRa_Fern_B053",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Fern_B053_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "helecho",
+  "anime": false
+ },
+ "Helecho_6": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 28,
+  "triangulos": 9792,
+  "alto": 70.0,
+  "radio": 53.1,
+  "slots": [
+   "mat_5"
+  ],
+  "materiales": [
+   {
+    "indice": 5,
+    "slot": "mat_5",
+    "nombre": "MI_MZRa_Fern_B051",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Fern_B051_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "helecho",
+  "anime": false
+ },
+ "Monstera_1": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 30,
+  "triangulos": 3872,
+  "alto": 130.0,
+  "radio": 62.2,
+  "slots": [
+   "mat_7",
+   "mat_8"
+  ],
+  "materiales": [
+   {
+    "indice": 7,
+    "slot": "mat_7",
+    "nombre": "MI_MZRa_Monstera_B07b",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Monstera_B07b_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": "textures/MI_MZRa_Monstera_B07b_metallicRoughness.png",
+    "normal_tex": "textures/MI_MZRa_Monstera_B07b_normal.png",
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 8,
+    "slot": "mat_8",
+    "nombre": "MI_MZRa_Monstera_B07a1",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Monstera_B07a1_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "monstera",
+  "anime": false
+ },
+ "Monstera_2": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 33,
+  "triangulos": 3568,
+  "alto": 110.0,
+  "radio": 67.8,
+  "slots": [
+   "mat_7",
+   "mat_8",
+   "mat_9"
+  ],
+  "materiales": [
+   {
+    "indice": 7,
+    "slot": "mat_7",
+    "nombre": "MI_MZRa_Monstera_B07b",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Monstera_B07b_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": "textures/MI_MZRa_Monstera_B07b_metallicRoughness.png",
+    "normal_tex": "textures/MI_MZRa_Monstera_B07b_normal.png",
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 8,
+    "slot": "mat_8",
+    "nombre": "MI_MZRa_Monstera_B07a1",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Monstera_B07a1_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 9,
+    "slot": "mat_9",
+    "nombre": "MI_MZRa_Monstera_B07a2",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Monstera_B07a2_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "monstera",
+  "anime": false
+ },
+ "Monstera_3": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 37,
+  "triangulos": 2516,
+  "alto": 140.0,
+  "radio": 76.9,
+  "slots": [
+   "mat_7",
+   "mat_8"
+  ],
+  "materiales": [
+   {
+    "indice": 7,
+    "slot": "mat_7",
+    "nombre": "MI_MZRa_Monstera_B07b",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Monstera_B07b_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": "textures/MI_MZRa_Monstera_B07b_metallicRoughness.png",
+    "normal_tex": "textures/MI_MZRa_Monstera_B07b_normal.png",
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 8,
+    "slot": "mat_8",
+    "nombre": "MI_MZRa_Monstera_B07a1",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Monstera_B07a1_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "monstera",
+  "anime": false
+ },
+ "Monstera_4": {
+  "carpeta": "tropical_plants_pack_m02p",
+  "nodo": 40,
+  "triangulos": 2516,
+  "alto": 100.0,
+  "radio": 57.0,
+  "slots": [
+   "mat_7",
+   "mat_8"
+  ],
+  "materiales": [
+   {
+    "indice": 7,
+    "slot": "mat_7",
+    "nombre": "MI_MZRa_Monstera_B07b",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Monstera_B07b_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": "textures/MI_MZRa_Monstera_B07b_metallicRoughness.png",
+    "normal_tex": "textures/MI_MZRa_Monstera_B07b_normal.png",
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 8,
+    "slot": "mat_8",
+    "nombre": "MI_MZRa_Monstera_B07a1",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/MI_MZRa_Monstera_B07a1_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.5,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "MASK",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Tropical Plants Pack M02P",
+   "fuente": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+   "autor": "MozzarellaARC (https://sketchfab.com/mozzarellaARC)",
+   "licencia": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  },
+  "tipo": "monstera",
+  "anime": false
+ },
+ "Arbusto_Verde": {
+  "carpeta": "green_bush",
+  "nodo": null,
+  "triangulos": 16800,
+  "alto": 120.0,
+  "radio": 162.9,
+  "slots": [
+   "mat_0"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "leaves",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leaves_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.6,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Green Bush",
+   "fuente": "https://sketchfab.com/3d-models/green-bush-17222d8d3374471cb384281d45c12eda",
+   "autor": "assetfactory (https://sketchfab.com/assetfactory)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  },
+  "tipo": "arbusto",
+  "anime": false
+ },
+ "Arbusto_1": {
+  "carpeta": "jabami_anime_bush_v1",
+  "nodo": 3,
+  "triangulos": 160,
+  "alto": 140.0,
+  "radio": 120.8,
+  "slots": [
+   "mat_0",
+   "mat_1"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "leave_bush_03_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_bush_03_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "leave_bush_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_bush_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Jabami Anime Bush v1",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-bush-v1-b0847ca35fd947919bc537cef88ff991",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  },
+  "tipo": "arbusto",
+  "anime": true
+ },
+ "Arbusto_2": {
+  "carpeta": "jabami_anime_bush_v1",
+  "nodo": 6,
+  "triangulos": 480,
+  "alto": 110.0,
+  "radio": 133.9,
+  "slots": [
+   "mat_1",
+   "mat_2"
+  ],
+  "materiales": [
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "leave_bush_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_bush_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "leave_bush_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_bush_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Jabami Anime Bush v1",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-bush-v1-b0847ca35fd947919bc537cef88ff991",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  },
+  "tipo": "arbusto",
+  "anime": true
+ },
+ "Arbusto_3": {
+  "carpeta": "jabami_anime_bush_v1",
+  "nodo": 9,
+  "triangulos": 480,
+  "alto": 160.0,
+  "radio": 229.1,
+  "slots": [
+   "mat_1",
+   "mat_2"
+  ],
+  "materiales": [
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "leave_bush_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_bush_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "leave_bush_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_bush_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Jabami Anime Bush v1",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-bush-v1-b0847ca35fd947919bc537cef88ff991",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  },
+  "tipo": "arbusto",
+  "anime": true
+ },
+ "Arbusto_4": {
+  "carpeta": "jabami_anime_bush_v1",
+  "nodo": 12,
+  "triangulos": 184,
+  "alto": 90.0,
+  "radio": 80.3,
+  "slots": [
+   "mat_1",
+   "mat_2"
+  ],
+  "materiales": [
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "leave_bush_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_bush_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "leave_bush_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_bush_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Jabami Anime Bush v1",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-bush-v1-b0847ca35fd947919bc537cef88ff991",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  },
+  "tipo": "arbusto",
+  "anime": true
+ },
+ "Juncos": {
+  "carpeta": "conen__cattail__low_poly",
+  "nodo": null,
+  "triangulos": 2532,
+  "alto": 160.0,
+  "radio": 157.4,
+  "slots": [
+   "mat_0"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "Material.001",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/Material.001_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 0.8211145618000169,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "CoNen ( Cattail ) Low Poly",
+   "fuente": "https://sketchfab.com/3d-models/conen-cattail-low-poly-5445c5347ca24282b8e5b6b13940d7d8",
+   "autor": "huynhvanthanhhai (https://sketchfab.com/huynhvanthanhhai)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  },
+  "tipo": "juncos",
+  "anime": false
+ },
+ "Arbolito": {
+  "carpeta": "simple_tree",
+  "nodo": null,
+  "triangulos": 48408,
+  "alto": 450.0,
+  "radio": 176.3,
+  "slots": [
+   "mat_0",
+   "mat_1"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "stem.002",
+    "base_color": [
+     0.1002182397306339,
+     0.06224507000972673,
+     0.015931980097438077,
+     1.0
+    ],
+    "base_tex": null,
+    "metalico": 0.0,
+    "rugosidad": 0.4556204361765674,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "stem.001",
+    "base_color": [
+     0.04115630222876451,
+     0.12856811131236873,
+     0.030054266239837493,
+     1.0
+    ],
+    "base_tex": null,
+    "metalico": 0.0,
+    "rugosidad": 0.30933427606636515,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false
+   }
+  ],
+  "licencia": {
+   "titulo": "Simple Tree",
+   "fuente": "https://sketchfab.com/3d-models/simple-tree-a3f4e00ecc384140a452abe91021aa0f",
+   "autor": "MaxLeburo (https://sketchfab.com/MaxLeburo)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  },
+  "tipo": "arbolito",
+  "anime": false
+ }
+}

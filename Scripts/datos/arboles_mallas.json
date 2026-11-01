@@ -1,0 +1,2190 @@
+{
+ "Arbol_01": {
+  "nombre": "Arbol_01",
+  "modelo": "jabami_anime_tree_v2",
+  "triangulos": 5895,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2",
+   "mat_3",
+   "mat_4"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "jabami_tronc_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_tronc_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "leave_tree_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "leave_tree_02_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_02_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 3,
+    "slot": "mat_3",
+    "nombre": "leave_tree_03_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_03_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 4,
+    "slot": "mat_4",
+    "nombre": "leave_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 1200.0,
+  "hojas_desde": 356.1,
+  "radio_copa": 400.0,
+  "radio_max": 466.7,
+  "radio_tronco": 35.4,
+  "caja": [
+   [
+    -688.2,
+    356.5,
+    0.0
+   ],
+   [
+    187.4,
+    1259.8,
+    1200.0
+   ]
+  ],
+  "copa": {
+   "z0": 377.5,
+   "z1": 1200.0,
+   "cx": -248.2,
+   "cy": 816.5,
+   "r": 367.9
+  },
+  "hojas_cercanas_cm": {
+   "CamaraVigilancia_A": 66,
+   "Reflector_A": 51
+  },
+  "modelo_medidas": {
+   "eje": [
+    -0.2,
+    -6.24
+   ],
+   "z0": -14.94,
+   "alto": 1419.37,
+   "ramas": 429.4,
+   "r_copa": 450.56,
+   "r_base": 66.46,
+   "proporcion": 0.46
+  },
+  "x": -257,
+  "y": 798,
+  "pedido": {
+   "alto": 1200,
+   "ramas": 350,
+   "radio": 400
+  },
+  "caja_unreal": {
+   "x": [
+    -431.1697998046875,
+    444.43560791015625
+   ],
+   "y": [
+    -441.4912109375,
+    461.8482971191406
+   ],
+   "z": [
+    0,
+    1200
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v2",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v2-2b04272463c2451690964946210418ef",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_02": {
+  "nombre": "Arbol_02",
+  "modelo": "jabami_anime_tree_v3",
+  "triangulos": 1005,
+  "triangulos_podados": 293,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2",
+   "mat_3"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "tron_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/tron_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "leave_tree_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "leave_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 3,
+    "slot": "mat_3",
+    "nombre": "leave_tree_02_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_02_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 800.0,
+  "hojas_desde": 345.8,
+  "radio_copa": 299.5,
+  "radio_max": 326.7,
+  "radio_tronco": 21.5,
+  "caja": [
+   [
+    -600.1,
+    2772.4,
+    0.0
+   ],
+   [
+    12.2,
+    3336.7,
+    800.0
+   ]
+  ],
+  "copa": {
+   "z0": 366.9,
+   "z1": 800.0,
+   "cx": -352.8,
+   "cy": 3102.0,
+   "r": 228.1
+  },
+  "hojas_cercanas_cm": {
+   "CamaraVigilancia_B": 137,
+   "Reflector_B": 188
+  },
+  "modelo_medidas": {
+   "eje": [
+    0.0,
+    -2.19
+   ],
+   "z0": -0.0,
+   "alto": 640.89,
+   "ramas": 170.77,
+   "r_copa": 220.38,
+   "r_base": 22.79,
+   "proporcion": 0.47
+  },
+  "x": -299,
+  "y": 3096,
+  "pedido": {
+   "alto": 800,
+   "ramas": 350,
+   "radio": 300
+  },
+  "caja_unreal": {
+   "x": [
+    -301.0978088378906,
+    110.13279724121094
+   ],
+   "y": [
+    -323.5588073730469,
+    240.74139404296875
+   ],
+   "z": [
+    0,
+    800
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v3",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v3-02e0690cb6104098b47bfbbde5c6dd8a",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_03": {
+  "nombre": "Arbol_03",
+  "modelo": "jabami_anime_tree_v2",
+  "triangulos": 5895,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2",
+   "mat_3",
+   "mat_4"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "jabami_tronc_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_tronc_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "leave_tree_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "leave_tree_02_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_02_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 3,
+    "slot": "mat_3",
+    "nombre": "leave_tree_03_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_03_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 4,
+    "slot": "mat_4",
+    "nombre": "leave_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 1200.0,
+  "hojas_desde": 356.1,
+  "radio_copa": 400.0,
+  "radio_max": 466.7,
+  "radio_tronco": 35.4,
+  "caja": [
+   [
+    -213.8,
+    -606.1,
+    0.0
+   ],
+   [
+    702.4,
+    237.4,
+    1200.0
+   ]
+  ],
+  "copa": {
+   "z0": 377.5,
+   "z1": 1200.0,
+   "cx": 260.3,
+   "cy": -206.9,
+   "r": 367.8
+  },
+  "hojas_cercanas_cm": {},
+  "modelo_medidas": {
+   "eje": [
+    -0.2,
+    -6.24
+   ],
+   "z0": -14.94,
+   "alto": 1419.37,
+   "ramas": 429.4,
+   "r_copa": 450.56,
+   "r_base": 66.46,
+   "proporcion": 0.46
+  },
+  "x": 248,
+  "y": -203,
+  "pedido": {
+   "alto": 1200,
+   "ramas": 350,
+   "radio": 400
+  },
+  "caja_unreal": {
+   "x": [
+    -461.77508544921875,
+    454.4059143066406
+   ],
+   "y": [
+    -403.1105041503906,
+    440.4352111816406
+   ],
+   "z": [
+    0,
+    1200
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v2",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v2-2b04272463c2451690964946210418ef",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_04": {
+  "nombre": "Arbol_04",
+  "modelo": "jabami_anime_tree_v3",
+  "triangulos": 1298,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2",
+   "mat_3"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "tron_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/tron_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "leave_tree_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "leave_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 3,
+    "slot": "mat_3",
+    "nombre": "leave_tree_02_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_02_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 670.0,
+  "hojas_desde": 310.8,
+  "radio_copa": 167.0,
+  "radio_max": 182.3,
+  "radio_tronco": 19.2,
+  "caja": [
+   [
+    1859.0,
+    -373.4,
+    0.0
+   ],
+   [
+    2179.6,
+    -30.7,
+    670.0
+   ]
+  ],
+  "copa": {
+   "z0": 316.6,
+   "z1": 670.0,
+   "cx": 2049.2,
+   "cy": -202.1,
+   "r": 144.0
+  },
+  "hojas_cercanas_cm": {},
+  "modelo_medidas": {
+   "eje": [
+    0.0,
+    -2.19
+   ],
+   "z0": -0.0,
+   "alto": 640.89,
+   "ramas": 170.77,
+   "r_copa": 220.38,
+   "r_base": 22.79,
+   "proporcion": 0.47
+  },
+  "x": 2038,
+  "y": -196,
+  "pedido": {
+   "alto": 670,
+   "ramas": 300,
+   "radio": 167
+  },
+  "caja_unreal": {
+   "x": [
+    -179.04319763183594,
+    141.59759521484375
+   ],
+   "y": [
+    -177.3695068359375,
+    165.33009338378906
+   ],
+   "z": [
+    0,
+    670
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v3",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v3-02e0690cb6104098b47bfbbde5c6dd8a",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_05": {
+  "nombre": "Arbol_05",
+  "modelo": "jabami_anime_tree_v4",
+  "triangulos": 945,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "tronc_jabami_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/tronc_jabami_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "jabami_leave_tree_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_leave_tree_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "jabami_leave_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_leave_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 900.0,
+  "hojas_desde": 299.8,
+  "radio_copa": 232.0,
+  "radio_max": 286.6,
+  "radio_tronco": 23.2,
+  "caja": [
+   [
+    2275.8,
+    -465.3,
+    0.0
+   ],
+   [
+    2735.0,
+    61.0,
+    900.0
+   ]
+  ],
+  "copa": {
+   "z0": 320.6,
+   "z1": 900.0,
+   "cx": 2508.0,
+   "cy": -182.3,
+   "r": 198.5
+  },
+  "hojas_cercanas_cm": {},
+  "modelo_medidas": {
+   "eje": [
+    0.0,
+    -2.25
+   ],
+   "z0": -0.0,
+   "alto": 884.51,
+   "ramas": 244.89,
+   "r_copa": 220.86,
+   "r_base": 23.42,
+   "proporcion": 0.35
+  },
+  "x": 2510,
+  "y": -186,
+  "pedido": {
+   "alto": 900,
+   "ramas": 300,
+   "radio": 232
+  },
+  "caja_unreal": {
+   "x": [
+    -234.21229553222656,
+    224.9832000732422
+   ],
+   "y": [
+    -279.289306640625,
+    246.99110412597656
+   ],
+   "z": [
+    0,
+    900
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v4",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v4-ebc528b9103e46358b83d576e5023064",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_06": {
+  "nombre": "Arbol_06",
+  "modelo": "jabami_anime_tree_v5",
+  "triangulos": 909,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "jabami_tronc_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_tronc_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "leave_tree_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "leave_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 1120.0,
+  "hojas_desde": 300.1,
+  "radio_copa": 290.0,
+  "radio_max": 336.7,
+  "radio_tronco": 35.8,
+  "caja": [
+   [
+    2496.3,
+    -145.3,
+    0.0
+   ],
+   [
+    3080.0,
+    467.0,
+    1120.0
+   ]
+  ],
+  "copa": {
+   "z0": 315.5,
+   "z1": 1120.0,
+   "cx": 2799.9,
+   "cy": 174.5,
+   "r": 258.8
+  },
+  "hojas_cercanas_cm": {},
+  "modelo_medidas": {
+   "eje": [
+    -0.0,
+    -3.96
+   ],
+   "z0": -14.18,
+   "alto": 1279.02,
+   "ramas": 388.92,
+   "r_copa": 225.4,
+   "r_base": 46.42,
+   "proporcion": 0.25
+  },
+  "x": 2801,
+  "y": 176,
+  "pedido": {
+   "alto": 1120,
+   "ramas": 300,
+   "radio": 290
+  },
+  "caja_unreal": {
+   "x": [
+    -304.7304992675781,
+    279.0069885253906
+   ],
+   "y": [
+    -321.34649658203125,
+    291.0046081542969
+   ],
+   "z": [
+    0,
+    1120
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v5",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v5-c4254f4b7d9a48a6bde87e36a836a6c6",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_07": {
+  "nombre": "Arbol_07",
+  "modelo": "jabami_anime_tree_v1",
+  "triangulos": 4483,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2",
+   "mat_3",
+   "mat_4"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "tronc_jabami_tree_mat.001",
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "base_tex": "textures/tronc_jabami_tree_mat.001_diffuse.png",
+    "metalico": 1.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "beauty_jabami_leave_02_mat.001",
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "base_tex": "textures/beauty_jabami_leave_02_mat.001_diffuse.png",
+    "metalico": 1.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "beauty_jabami_leave_00_mat.001",
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "base_tex": "textures/beauty_jabami_leave_00_mat.001_diffuse.png",
+    "metalico": 1.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 3,
+    "slot": "mat_3",
+    "nombre": "beauty_jabami_leave_03_mat.001",
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "base_tex": "textures/beauty_jabami_leave_03_mat.001_diffuse.png",
+    "metalico": 1.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 4,
+    "slot": "mat_4",
+    "nombre": "beauty_jabami_leave_01_mat.001",
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "base_tex": "textures/beauty_jabami_leave_01_mat.001_diffuse.png",
+    "metalico": 1.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 730.0,
+  "hojas_desde": 307.1,
+  "radio_copa": 152.0,
+  "radio_max": 195.5,
+  "radio_tronco": 20.3,
+  "caja": [
+   [
+    2628.1,
+    519.0,
+    0.0
+   ],
+   [
+    2961.8,
+    862.1,
+    730.0
+   ]
+  ],
+  "copa": {
+   "z0": 317.7,
+   "z1": 730.0,
+   "cx": 2773.3,
+   "cy": 669.1,
+   "r": 135.1
+  },
+  "hojas_cercanas_cm": {
+   "CamaraVigilancia_C": 338,
+   "Reflector_C": 374
+  },
+  "modelo_medidas": {
+   "eje": [
+    -0.06,
+    -1.98
+   ],
+   "z0": -18.2,
+   "alto": 801.78,
+   "ramas": 175.07,
+   "r_copa": 227.1,
+   "r_base": 21.1,
+   "proporcion": 0.36
+  },
+  "x": 2788,
+  "y": 680,
+  "pedido": {
+   "alto": 730,
+   "ramas": 300,
+   "radio": 152
+  },
+  "caja_unreal": {
+   "x": [
+    -159.85400390625,
+    173.77439880371094
+   ],
+   "y": [
+    -160.9571075439453,
+    182.10009765625
+   ],
+   "z": [
+    0,
+    730
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v1",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v1-1f4eef944c85475eb2be3b36be4b6e4d",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_08": {
+  "nombre": "Arbol_08",
+  "modelo": "jabami_anime_tree_v4",
+  "triangulos": 945,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "tronc_jabami_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/tronc_jabami_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "jabami_leave_tree_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_leave_tree_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "jabami_leave_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_leave_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 960.0,
+  "hojas_desde": 299.9,
+  "radio_copa": 181.0,
+  "radio_max": 223.6,
+  "radio_tronco": 24.3,
+  "caja": [
+   [
+    2635.3,
+    1270.1,
+    0.0
+   ],
+   [
+    2977.9,
+    1690.5,
+    960.0
+   ]
+  ],
+  "copa": {
+   "z0": 322.7,
+   "z1": 960.0,
+   "cx": 2801.1,
+   "cy": 1463.7,
+   "r": 155.2
+  },
+  "hojas_cercanas_cm": {
+   "CamaraVigilancia_C": 109,
+   "Reflector_C": 145
+  },
+  "modelo_medidas": {
+   "eje": [
+    0.0,
+    -2.25
+   ],
+   "z0": -0.0,
+   "alto": 884.51,
+   "ramas": 244.89,
+   "r_copa": 220.86,
+   "r_base": 23.42,
+   "proporcion": 0.35
+  },
+  "x": 2805,
+  "y": 1467,
+  "pedido": {
+   "alto": 960,
+   "ramas": 300,
+   "radio": 181
+  },
+  "caja_unreal": {
+   "x": [
+    -169.6654052734375,
+    172.8876953125
+   ],
+   "y": [
+    -196.91720581054688,
+    223.54200744628906
+   ],
+   "z": [
+    0,
+    960
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v4",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v4-ebc528b9103e46358b83d576e5023064",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_09": {
+  "nombre": "Arbol_09",
+  "modelo": "jabami_anime_tree_v4",
+  "triangulos": 945,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "tronc_jabami_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/tronc_jabami_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "jabami_leave_tree_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_leave_tree_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "jabami_leave_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_leave_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 1070.0,
+  "hojas_desde": 300.0,
+  "radio_copa": 294.0,
+  "radio_max": 363.2,
+  "radio_tronco": 26.2,
+  "caja": [
+   [
+    1062.6,
+    4335.2,
+    0.0
+   ],
+   [
+    1688.8,
+    4917.2,
+    1070.0
+   ]
+  ],
+  "copa": {
+   "z0": 326.5,
+   "z1": 1070.0,
+   "cx": 1402.5,
+   "cy": 4622.9,
+   "r": 251.5
+  },
+  "hojas_cercanas_cm": {},
+  "modelo_medidas": {
+   "eje": [
+    0.0,
+    -2.25
+   ],
+   "z0": -0.0,
+   "alto": 884.51,
+   "ramas": 244.89,
+   "r_copa": 220.86,
+   "r_base": 23.42,
+   "proporcion": 0.35
+  },
+  "x": 1401,
+  "y": 4621,
+  "pedido": {
+   "alto": 1070,
+   "ramas": 300,
+   "radio": 294
+  },
+  "caja_unreal": {
+   "x": [
+    -338.4294128417969,
+    287.8128967285156
+   ],
+   "y": [
+    -285.76580810546875,
+    296.24481201171875
+   ],
+   "z": [
+    0,
+    1070
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v4",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v4-ebc528b9103e46358b83d576e5023064",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_10": {
+  "nombre": "Arbol_10",
+  "modelo": "jabami_anime_tree_v4",
+  "triangulos": 945,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "tronc_jabami_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/tronc_jabami_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "jabami_leave_tree_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_leave_tree_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "jabami_leave_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_leave_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 1010.0,
+  "hojas_desde": 299.9,
+  "radio_copa": 277.0,
+  "radio_max": 342.2,
+  "radio_tronco": 25.2,
+  "caja": [
+   [
+    509.8,
+    4337.0,
+    0.0
+   ],
+   [
+    1131.8,
+    4888.4,
+    1010.0
+   ]
+  ],
+  "copa": {
+   "z0": 324.4,
+   "z1": 1010.0,
+   "cx": 795.1,
+   "cy": 4614.4,
+   "r": 237.5
+  },
+  "hojas_cercanas_cm": {},
+  "modelo_medidas": {
+   "eje": [
+    0.0,
+    -2.25
+   ],
+   "z0": -0.0,
+   "alto": 884.51,
+   "ramas": 244.89,
+   "r_copa": 220.86,
+   "r_base": 23.42,
+   "proporcion": 0.35
+  },
+  "x": 800,
+  "y": 4618,
+  "pedido": {
+   "alto": 1010,
+   "ramas": 300,
+   "radio": 277
+  },
+  "caja_unreal": {
+   "x": [
+    -290.20379638671875,
+    331.8489074707031
+   ],
+   "y": [
+    -281.0071105957031,
+    270.40728759765625
+   ],
+   "z": [
+    0,
+    1010
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v4",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v4-ebc528b9103e46358b83d576e5023064",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_11": {
+  "nombre": "Arbol_11",
+  "modelo": "jabami_anime_tree_v5",
+  "triangulos": 909,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "jabami_tronc_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/jabami_tronc_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "leave_tree_00_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_00_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "leave_tree_01_mat",
+    "base_color": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "base_tex": "textures/leave_tree_01_mat_baseColor.png",
+    "metalico": 0.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 1190.0,
+  "hojas_desde": 300.1,
+  "radio_copa": 303.0,
+  "radio_max": 351.8,
+  "radio_tronco": 37.4,
+  "caja": [
+   [
+    72.0,
+    4315.5,
+    0.0
+   ],
+   [
+    650.8,
+    4928.4,
+    1190.0
+   ]
+  ],
+  "copa": {
+   "z0": 316.9,
+   "z1": 1190.0,
+   "cx": 345.0,
+   "cy": 4626.5,
+   "r": 271.0
+  },
+  "hojas_cercanas_cm": {},
+  "modelo_medidas": {
+   "eje": [
+    -0.0,
+    -3.96
+   ],
+   "z0": -14.18,
+   "alto": 1279.02,
+   "ramas": 388.92,
+   "r_copa": 225.4,
+   "r_base": 46.42,
+   "proporcion": 0.25
+  },
+  "x": 354,
+  "y": 4624,
+  "pedido": {
+   "alto": 1190,
+   "ramas": 300,
+   "radio": 303
+  },
+  "caja_unreal": {
+   "x": [
+    -281.95660400390625,
+    296.82611083984375
+   ],
+   "y": [
+    -308.5445861816406,
+    304.37799072265625
+   ],
+   "z": [
+    0,
+    1190
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v5",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v5-c4254f4b7d9a48a6bde87e36a836a6c6",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ },
+ "Arbol_12": {
+  "nombre": "Arbol_12",
+  "modelo": "jabami_anime_tree_v1",
+  "triangulos": 4483,
+  "triangulos_podados": 0,
+  "slots": [
+   "mat_0",
+   "mat_1",
+   "mat_2",
+   "mat_3",
+   "mat_4"
+  ],
+  "materiales": [
+   {
+    "indice": 0,
+    "slot": "mat_0",
+    "nombre": "tronc_jabami_tree_mat.001",
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "base_tex": "textures/tronc_jabami_tree_mat.001_diffuse.png",
+    "metalico": 1.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": false,
+    "alfa": "OPAQUE",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": false
+   },
+   {
+    "indice": 1,
+    "slot": "mat_1",
+    "nombre": "beauty_jabami_leave_02_mat.001",
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "base_tex": "textures/beauty_jabami_leave_02_mat.001_diffuse.png",
+    "metalico": 1.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 2,
+    "slot": "mat_2",
+    "nombre": "beauty_jabami_leave_00_mat.001",
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "base_tex": "textures/beauty_jabami_leave_00_mat.001_diffuse.png",
+    "metalico": 1.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 3,
+    "slot": "mat_3",
+    "nombre": "beauty_jabami_leave_03_mat.001",
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "base_tex": "textures/beauty_jabami_leave_03_mat.001_diffuse.png",
+    "metalico": 1.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   },
+   {
+    "indice": 4,
+    "slot": "mat_4",
+    "nombre": "beauty_jabami_leave_01_mat.001",
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "base_tex": "textures/beauty_jabami_leave_01_mat.001_diffuse.png",
+    "metalico": 1.0,
+    "rugosidad": 1.0,
+    "mr_tex": null,
+    "normal_tex": null,
+    "emisivo": [
+     0,
+     0,
+     0
+    ],
+    "emisivo_tex": null,
+    "vidrio": true,
+    "alfa": "BLEND",
+    "doble_cara": true,
+    "sin_luz": false,
+    "hoja": true
+   }
+  ],
+  "alto": 800.0,
+  "hojas_desde": 308.3,
+  "radio_copa": 199.0,
+  "radio_max": 255.9,
+  "radio_tronco": 21.5,
+  "caja": [
+   [
+    -351.8,
+    4391.1,
+    0.0
+   ],
+   [
+    122.2,
+    4817.9,
+    800.0
+   ]
+  ],
+  "copa": {
+   "z0": 320.6,
+   "z1": 800.0,
+   "cx": -148.4,
+   "cy": 4628.2,
+   "r": 177.6
+  },
+  "hojas_cercanas_cm": {},
+  "modelo_medidas": {
+   "eje": [
+    -0.06,
+    -1.98
+   ],
+   "z0": -18.2,
+   "alto": 801.78,
+   "ramas": 175.07,
+   "r_copa": 227.1,
+   "r_base": 21.1,
+   "proporcion": 0.36
+  },
+  "x": -129,
+  "y": 4611,
+  "pedido": {
+   "alto": 800,
+   "ramas": 300,
+   "radio": 199
+  },
+  "caja_unreal": {
+   "x": [
+    -222.77540588378906,
+    251.1833038330078
+   ],
+   "y": [
+    -219.9228973388672,
+    206.92750549316406
+   ],
+   "z": [
+    0,
+    800
+   ]
+  },
+  "licencia": {
+   "titulo": "Jabami Anime Tree v1",
+   "fuente": "https://sketchfab.com/3d-models/jabami-anime-tree-v1-1f4eef944c85475eb2be3b36be4b6e4d",
+   "autor": "JABAMI Production (https://sketchfab.com/JabamiProduction)",
+   "licencia": "SKETCHFAB Standard (https://sketchfab.com/licenses)"
+  }
+ }
+}

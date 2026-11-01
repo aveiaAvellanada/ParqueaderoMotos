@@ -11,7 +11,8 @@ editor en español. Cada función comprueba el resultado y falla con un mensaje 
   y la lluvia avanzan aunque el editor no tenga el foco.
 - Antialiasing: encendido para la imagen y apagado para la máscara (el antialiasing temporal mezcla los valores
   de stencil en los bordes). Se fuerza por consola (ShowFlag.AntiAliasing), no por el menú Mostrar.
-- Vista de juego (tecla G): sin íconos, ejes ni volúmenes del editor.
+- Vista de juego: sin íconos, ejes ni volúmenes del editor. Se emula por consola (ShowFlag.Editor 0 y
+  ShowFlag.Game 1), así no depende de que el visor tenga el foco para la tecla G.
 """
 import json
 import re
@@ -100,7 +101,13 @@ def _abrir_perspectiva(u):
     cerrar_menus(u)
     barra, _ = _barra(u)
     _h(u, "Click", ref=next(b for _, b, t in barra if t == "Perspectiva"))
-    return _esperar_menu(u)
+    menu = _esperar_menu(u)
+    _h(u, "Observe", ref="", maxDepth=60)
+    fin = time.time() + 1.5
+    while "Campo de visi" not in menu and time.time() < fin:
+        time.sleep(0.1)
+        menu = _menu(u)
+    return menu
 
 
 def _escribir_en_campo(u, leer_tramo, valor):
@@ -252,17 +259,30 @@ def _ultimo_valor_log(variable):
     return valores[-1] if valores else None
 
 
-def antialiasing(u, activo):
-    """Fuerza el antialiasing de los visores (ShowFlag.AntiAliasing 1 / 0 por consola) y lo confirma en el log.
-    Por consola no depende de la barra del visor, que puede quedar tapada por otra ventana del editor."""
-    valor = "1" if activo else "0"
-    consola(u, f"ShowFlag.AntiAliasing {valor}")
+def _poner_flag(u, flag, valor):
+    """ShowFlag.<flag> <valor> por consola (0 apaga, 1 enciende, 2 deja lo del visor), confirmado en el log."""
+    consola(u, f"ShowFlag.{flag} {valor}")
     fin = time.time() + 3
     while time.time() < fin:
-        if _ultimo_valor_log("ShowFlag.AntiAliasing") == valor:
+        if _ultimo_valor_log(f"ShowFlag.{flag}") == valor:
             return
         time.sleep(0.1)
-    raise ErrorVisor(f"La consola no confirmó ShowFlag.AntiAliasing {valor}")
+    raise ErrorVisor(f"La consola no confirmó ShowFlag.{flag} {valor}")
+
+
+def antialiasing(u, activo):
+    """Fuerza el antialiasing de los visores (ShowFlag.AntiAliasing 1 / 0 por consola). Por consola no depende
+    de la barra del visor, que puede quedar tapada por otra ventana del editor."""
+    _poner_flag(u, "AntiAliasing", "1" if activo else "0")
+
+
+def vista_juego(u, activa):
+    """Emula la vista de juego (tecla G) con ShowFlag.Editor 0, ShowFlag.Game 1 y ShowFlag.Grid 0: sin íconos,
+    ejes, flechas, cuadrícula ni marcadores del editor. Con False vuelven a lo del visor (2). No hace falta darle
+    el foco al visor."""
+    _poner_flag(u, "Editor", "0" if activa else "2")
+    _poner_flag(u, "Game", "1" if activa else "2")
+    _poner_flag(u, "Grid", "0" if activa else "2")       # la cuadrícula del piso no se apaga con Editor 0
 
 
 def tiempo_real(u):

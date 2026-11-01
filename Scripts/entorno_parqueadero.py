@@ -1,7 +1,9 @@
 """Datos del entorno (sección 5 de docs/ESPECIFICACION_PARQUEADERO_UNREAL.md).
 
 Mismo sistema que el lote: cm, origen = esquina NO del lote, +X Este, +Y Sur, +Z arriba.
-Posiciones de caseta, postes y árboles medidas sobre foto satelital (±30 cm).
+
+Desde el 2026-11-01 la caseta, los postes y los árboles salen de lo que Camilo marcó sobre
+docs/capturas/vista_superior.png (posiciones leídas de su imagen con ~10 cm de precisión) y de sus medidas.
 """
 import json
 import math
@@ -12,164 +14,165 @@ from pathlib import Path
 TERRENO_LADO = 400000         # plano de 4 km centrado en el lote: el borde queda bajo el horizonte de cualquier vista
 TERRENO_Z = -2                # bajo el piso del lote (Z = 0) para no pelear con él
 
-# --- Caseta (rectángulo trazado sobre la foto; altura asumida) --------------------------------
-CASETA = dict(x0=-833, x1=-111, y0=792, y1=1833, alto=280)
+# --- Caseta (Camilo: empieza en (-1, 13), 4 m de ancho y 5 m de largo; forma según su foto) ----
+# Paredes de x0 a x1 (ancho, Oeste-Este) y de y0 a y1 (largo, Norte-Sur). Techo de dos aguas con la cumbrera
+# Norte-Sur; el alero Este es largo y cubre la placa del frente, como en la foto. Alturas estimadas de la foto
+# (la puerta mide ~2/3 de la altura del alero).
+CASETA = dict(x0=-500, x1=-100, y0=1300, y1=1800, alto=300, cumbrera=380,
+              alero_este=120, alero_oeste=40, alero_norte=40, alero_sur=40,
+              placa=dict(x0=-520, x1=-50, y0=1220, y1=1820, alto=12))
 
-# --- Postes y cámaras -------------------------------------------------------------------------
+
+def caseta_caja():
+    """Caja que ocupa la caseta con el techo y los aleros: (min, max) en cm."""
+    c = CASETA
+    return ((c["x0"] - c["alero_oeste"], c["y0"] - c["alero_norte"], 0.0),
+            (c["x1"] + c["alero_este"], c["y1"] + c["alero_sur"], float(c["cumbrera"]) + 5))
+
+
+# --- Postes, cámaras y reflectores ------------------------------------------------------------
+# Camilo: poste 1 en (-1, 12) de 10 m; poste 2 de 12 m; poste 3 igual al 1. Desde la punta: 3 m más abajo un
+# reflector y 1,5 m más abajo la cámara. Cada reflector es un LED de 50 W de luz blanca apuntando "recto" al
+# parqueadero: perpendicular al borde del lote, inclinado hacia abajo.
 POSTE_DIAMETRO = 20
-POSTE_ALTO = 620              # asumido: el poste sube hasta Z = 620
-CAMARA_Z = 600
 CAMARA_CUERPO = (30, 12, 12)  # largo (hacia atrás desde el lente) x ancho x alto
 CAMARA_ADELANTE = 25          # el lente queda 25 cm delante del eje del poste, hacia donde mira
 CAMARA_HFOV = 90.0
 CAMARA_ASPECTO = 16 / 9
 CENTRO_LOTE = (1320, 2264, 0)
+REFLECTOR_BAJO_PUNTA = 300
+CAMARA_BAJO_REFLECTOR = 150
+REFLECTOR_CAJA = (8, 30, 24)  # fondo x ancho x alto de la carcasa
+REFLECTOR_ADELANTE = 30       # centro de la carcasa delante del eje del poste
+REFLECTOR_PITCH = -35.0       # inclinación hacia abajo (asumida): el eje toca el piso a ~10 m del poste
+REFLECTOR_LUMENES = 5000.0    # 50 W x ~100 lm/W (LED)
+REFLECTOR_TEMPERATURA = 6000  # K, luz blanca
+REFLECTOR_CONOS = (40.0, 60.0)  # semiángulos interior y exterior (haz de ~120°, típico de reflector LED)
+REFLECTOR_ALCANCE = 4000      # cm (radio de atenuación)
 
-POSTES = [  # yaw/pitch iniciales: apuntan al centro del lote (tabla 5.3)
-    dict(poste="Poste_A", camara="CamaraVigilancia_A", x=-285, y=451, yaw0=48.5, pitch0=-13.9),
-    dict(poste="Poste_B", camara="CamaraVigilancia_B", x=-410, y=3146, yaw0=-27.0, pitch0=-17.2),
-    dict(poste="Poste_C", camara="CamaraVigilancia_C", x=2903, y=562, yaw0=132.9, pitch0=-14.5),
+POSTES = [  # yaw/pitch iniciales de la cámara: hacia el centro del lote (cobertura_camaras.py los ajusta)
+    dict(poste="Poste_A", camara="CamaraVigilancia_A", reflector="Reflector_A", numero=1, x=-100, y=1200, alto=1000,
+         yaw_reflector=0.0),
+    dict(poste="Poste_B", camara="CamaraVigilancia_B", reflector="Reflector_B", numero=2, x=-100, y=3100, alto=1200,
+         yaw_reflector=0.0),
+    dict(poste="Poste_C", camara="CamaraVigilancia_C", reflector="Reflector_C", numero=3, x=2807, y=1188, alto=1000,
+         yaw_reflector=180.0),
 ]
+for _p in POSTES:
+    _p["z_reflector"] = _p["alto"] - REFLECTOR_BAJO_PUNTA
+    _p["z_camara"] = _p["z_reflector"] - CAMARA_BAJO_REFLECTOR
+    _dx, _dy = CENTRO_LOTE[0] - _p["x"], CENTRO_LOTE[1] - _p["y"]
+    _p["yaw0"] = round(math.degrees(math.atan2(_dy, _dx)), 1)
+    _p["pitch0"] = round(-math.degrees(math.atan2(_p["z_camara"], math.hypot(_dx, _dy))), 1)
 RUTA_CAMARAS_AJUSTADAS = Path(__file__).resolve().parent / "datos" / "camaras_ajustadas.json"
-
-# --- Árboles ----------------------------------------------------------------------------------
-RUTA_ARBOLES = Path(__file__).resolve().parent / "datos" / "arboles.json"
-COLORES_COPA = ["#3F7A3C", "#356D36", "#4B8A45", "#2F6030", "#5A9250"]
-COLOR_TRONCO = "#5A4433"
-TRONCO_DIAMETRO = (30, 40)    # cm, crece con el radio de la copa
-VARIACION_ESCALA = 0.05       # ±5 %
-SEMILLA = 2026
-
-
-COPA_BASE_MIN = 300           # la parte baja de las copas queda a ≥ 3 m del piso
-COPA_HOLGURA_CAMARA = 100     # una copa que envuelve una cámara o queda a menos de 1 m de ella...
-COPA_BASE_SOBRE_CAMARA = 650  # ...se sube hasta que su base quede a 6,5 m (decisión de Camilo, 2026-10-30)
-
-
-def z_copa(r):
-    """Altura del centro de la copa (450 + 0,6·r), subida si hace falta para que la base quede a ≥ 3 m."""
-    return max(450 + 0.6 * r, COPA_BASE_MIN + r)
-
-
-def camara_cercana(cx, cy, zc, r):
-    """Cámara que la copa envuelve o tiene a menos de COPA_HOLGURA_CAMARA (None si ninguna).
-
-    Se mide desde el eje del poste a la altura de la cámara, con el desplazamiento del lente como margen,
-    para que no dependa del yaw ajustado.
-    """
-    for p in POSTES:
-        if math.dist((cx, cy, zc), (p["x"], p["y"], CAMARA_Z)) < r + CAMARA_ADELANTE + COPA_HOLGURA_CAMARA:
-            return p["camara"]
-    return None
 
 
 def camaras():
-    """Postes con la pose de su cámara: la ajustada (Scripts/cobertura_camaras.py) si existe, si no la inicial."""
+    """Postes con la pose de su cámara: la ajustada (Scripts/cobertura_camaras.py) si existe y corresponde a la
+    posición actual del poste; si no, la inicial."""
     ajustes = json.loads(RUTA_CAMARAS_AJUSTADAS.read_text(encoding="utf-8")) if RUTA_CAMARAS_AJUSTADAS.exists() else {}
     out = []
     for p in POSTES:
         a = ajustes.get(p["camara"], {})
+        if a.get("poste_xyz") != [p["x"], p["y"], p["z_camara"]]:
+            a = {}
         yaw, pitch = a.get("yaw", p["yaw0"]), a.get("pitch", p["pitch0"])
         cx = p["x"] + CAMARA_ADELANTE * math.cos(math.radians(yaw))
         cy = p["y"] + CAMARA_ADELANTE * math.sin(math.radians(yaw))
-        out.append(dict(p, yaw=yaw, pitch=pitch, cx=cx, cy=cy, cz=CAMARA_Z))
+        out.append(dict(p, yaw=yaw, pitch=pitch, cx=cx, cy=cy, cz=p["z_camara"]))
+    return out
+
+
+def reflector(p):
+    """Centro de la carcasa del reflector del poste `p` y su giro (pitch, yaw)."""
+    yaw = p["yaw_reflector"]
+    return ((p["x"] + REFLECTOR_ADELANTE * math.cos(math.radians(yaw)),
+             p["y"] + REFLECTOR_ADELANTE * math.sin(math.radians(yaw)), p["z_reflector"]), (REFLECTOR_PITCH, yaw))
+
+
+# --- Árboles ----------------------------------------------------------------------------------
+# Modelos (Sketchfab, Recursos/arboles/<carpeta>): cada árbol tiene su propia malla, escalada para que mida
+# lo pedido (scripts/arboles_mallas.py).
+MODELOS_ARBOL = ["jabami_anime_tree_v1", "jabami_anime_tree_v2", "jabami_anime_tree_v3", "jabami_anime_tree_v4",
+                 "jabami_anime_tree_v5"]
+RAMAS_1_3 = 350               # Camilo: de la raíz a las primeras ramas, ~3,5 m (árboles 1 a 3)
+RAMAS_4_12 = 300              # árboles 4 a 12: 3 m
+ALTO_4_12 = (600, 1200)       # alturas distintas entre 6 y 12 m
+HOLGURA_HOJAS = 50            # ninguna hoja a menos de 50 cm de un lente o un reflector
+SEMILLA = 2026
+
+# (número, x, y) en cm, marcados por Camilo. Árboles 1-3 con alto y radio de copa dados por él.
+ARBOLES_MARCADOS = [
+    (1, -257, 798), (2, -299, 3096), (3, 248, -203), (4, 2038, -196), (5, 2510, -186), (6, 2801, 176),
+    (7, 2788, 680), (8, 2805, 1467), (9, 1401, 4621), (10, 800, 4618), (11, 354, 4624), (12, -129, 4611),
+]
+ARBOLES_DADOS = {
+    1: dict(alto=1200, radio=400, modelo="jabami_anime_tree_v2", yaw=35.0),
+    2: dict(alto=800, radio=300, modelo="jabami_anime_tree_v3", yaw=200.0,
+            poda=dict(poste="Poste_B")),   # podado del lado de la cámara: "no tapa la cámara"
+    3: dict(alto=1200, radio=400, modelo="jabami_anime_tree_v2", yaw=160.0),
+}
+# Proporción radio de copa / alto de copa de cada modelo (medida en arboles_mallas.py) y altura natural:
+# los árboles 4-12 usan el modelo de altura natural más cercana para no deformarlo.
+PROPORCION = {"jabami_anime_tree_v1": 0.36, "jabami_anime_tree_v2": 0.45, "jabami_anime_tree_v3": 0.47,
+              "jabami_anime_tree_v4": 0.36, "jabami_anime_tree_v5": 0.26}
+ALTO_NATURAL = {"jabami_anime_tree_v1": 802, "jabami_anime_tree_v2": 1419, "jabami_anime_tree_v3": 641,
+                "jabami_anime_tree_v4": 885, "jabami_anime_tree_v5": 1279}
+
+
+def puntos_protegidos():
+    """Lentes y reflectores (x, y, z, nombre): ninguna hoja debe acercarse a menos de HOLGURA_HOJAS."""
+    out = []
+    for p in camaras():
+        out.append((p["cx"], p["cy"], p["cz"], p["camara"]))
+        (rx, ry, rz), _ = reflector(p)
+        out.append((rx, ry, rz, p["reflector"]))
     return out
 
 
 def arboles():
-    """Los 321 árboles del apéndice B listos para construir.
+    """Los 12 árboles: nombre, posición del tronco, alto, altura de las primeras ramas, radio de copa, modelo,
+    giro y poda. Determinista (SEMILLA).
 
-    La escala (±5 %) se aplica al radio de la copa y al grosor del tronco; la altura sale de z_copa() con
-    el radio ya escalado (así la base de la copa nunca baja de 3 m) y el centro de la copa queda en el
-    punto medido. Las copas que envuelven una cámara o quedan a menos de 1 m se suben hasta que su base
-    quede a COPA_BASE_SOBRE_CAMARA. Campos: cx, cy (centro de la copa), tx, ty (tronco, corregido si hacía
-    falta), r_dato (radio medido), r (radio final), zc (altura final del centro de la copa), tronco_d (Ø
-    final), subida_por (cámara que obligó a subir la copa, o None).
+    Árboles 4-12: alturas distintas entre 6 y 12 m (separadas al menos 40 cm), modelo según la altura y radio de
+    copa entre la proporción del modelo y 0,42 (±10 %). Si la copa alcanzaría un lente o un reflector, se reduce
+    el radio.
     """
-    datos = json.loads(RUTA_ARBOLES.read_text(encoding="utf-8"))
-    movidos = {int(k): v for k, v in datos["troncos_movidos"].items()}
     rng = random.Random(SEMILLA)
-    rmin = min(a[2] for a in datos["arboles"])
-    rmax = max(a[2] for a in datos["arboles"])
-    d0, d1 = TRONCO_DIAMETRO
+    alturas = []
+    while len(alturas) < 9:
+        h = round(rng.uniform(*ALTO_4_12) / 10) * 10
+        if all(abs(h - a) >= 40 for a in alturas):
+            alturas.append(h)
+    protegidos = puntos_protegidos()
     out = []
-    for i, (x, y, r) in enumerate(datos["arboles"]):
-        tx, ty = movidos.get(i, (x, y))
-        color = rng.randrange(len(COLORES_COPA))
-        escala = 1 + rng.uniform(-VARIACION_ESCALA, VARIACION_ESCALA)
-        radio = r * escala
-        zc = z_copa(radio)
-        cam = camara_cercana(x, y, zc, radio)
-        if cam:
-            zc = max(zc, COPA_BASE_SOBRE_CAMARA + radio)
-        out.append(dict(
-            id=i + 1, nombre=f"Arbol_{i + 1:03d}", cx=x, cy=y, tx=tx, ty=ty, r_dato=r, escala=escala,
-            r=radio, zc=zc, tronco_d=(d0 + (d1 - d0) * (r - rmin) / (rmax - rmin)) * escala,
-            color=color, tronco_movido=i in movidos, subida_por=cam,
-        ))
+    for numero, x, y in ARBOLES_MARCADOS:
+        if numero in ARBOLES_DADOS:
+            d = dict(ARBOLES_DADOS[numero], ramas=RAMAS_1_3)
+        else:
+            alto = alturas[numero - 4]
+            modelo = min(MODELOS_ARBOL, key=lambda m: abs(ALTO_NATURAL[m] - alto))
+            ramas = RAMAS_4_12
+            # Entre la proporción del modelo y la de un árbol tropical de copa ancha (0,42).
+            radio = (PROPORCION[modelo] + 0.42) / 2 * (alto - ramas) * rng.uniform(0.9, 1.1)
+            radio = max(radio, 150)
+            d = dict(alto=alto, radio=round(radio), modelo=modelo, yaw=round(rng.uniform(0, 360), 1), ramas=ramas)
+            # Copa sin acercarse a lentes ni reflectores que queden a su altura.
+            for px, py, pz, _ in protegidos:
+                if ramas - 50 <= pz <= alto + 50:
+                    limite = math.hypot(px - x, py - y) - HOLGURA_HOJAS - 40   # 40: hojas que sobresalen del radio
+                    d["radio"] = round(min(d["radio"], max(limite, 120)))
+        out.append(dict(d, numero=numero, nombre=f"Arbol_{numero:02d}", x=x, y=y))
     return out
 
 
-def problemas_troncos(lote, arbs=None):
-    """Troncos dentro del lote, dentro de la caseta o a menos de 150 cm de un poste (debería ser [])."""
-    lx, ly = lote
-    malos = []
-    for a in arbs or arboles():
-        x, y = a["tx"], a["ty"]
-        if 0 <= x <= lx and 0 <= y <= ly:
-            malos.append((a["nombre"], "lote"))
-        if CASETA["x0"] <= x <= CASETA["x1"] and CASETA["y0"] <= y <= CASETA["y1"]:
-            malos.append((a["nombre"], "caseta"))
-        for p in POSTES:
-            if math.hypot(x - p["x"], y - p["y"]) < 150:
-                malos.append((a["nombre"], p["poste"]))
-    return malos
-
-
-def relleno(n_max=900, paso=650, holgura=300, alcance=10000):
-    """Árboles de relleno fuera del área con datos, hasta `alcance` cm del centro del lote (semilla fija).
-
-    Grilla con jitter: posiciones en un anillo entre la caja de los árboles medidos (+holgura) y un
-    cuadrado de 2·alcance centrado en el lote. Devuelve [(x, y, r, color), ...].
-    """
-    datos = json.loads(RUTA_ARBOLES.read_text(encoding="utf-8"))["arboles"]
-    x0 = min(a[0] - a[2] for a in datos) - holgura
-    x1 = max(a[0] + a[2] for a in datos) + holgura
-    y0 = min(a[1] - a[2] for a in datos) - holgura
-    y1 = max(a[1] + a[2] for a in datos) + holgura
-    cx, cy = CENTRO_LOTE[:2]
-    rng = random.Random(SEMILLA + 1)
-    out = []
-    n = int(alcance / paso)
-    for i in range(-n, n + 1):
-        for j in range(-n, n + 1):
-            x = cx + i * paso + rng.uniform(-0.4, 0.4) * paso
-            y = cy + j * paso + rng.uniform(-0.4, 0.4) * paso
-            if x0 <= x <= x1 and y0 <= y <= y1:
-                continue
-            out.append((x, y, rng.uniform(220, 380), rng.randrange(len(COLORES_COPA))))
-    rng.shuffle(out)
-    return out[:n_max]
-
-
 if __name__ == "__main__":
-    import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from layout_parqueadero import build_layout
-    arbs = arboles()
-    print(len(arbs), "arboles;", sum(a["tronco_movido"] for a in arbs), "troncos movidos")
-    print("problemas de troncos:", problemas_troncos(build_layout()["lote"], arbs))
-    lote_x, lote_y = build_layout()["lote"]
-    sobre_lote = [a["nombre"] for a in arbs if a["cx"] + a["r_dato"] > 0 and a["cx"] - a["r_dato"] < lote_x
-                  and a["cy"] + a["r_dato"] > 0 and a["cy"] - a["r_dato"] < lote_y]
-    print("copas que se meten sobre el lote:", len(sobre_lote))
-    print(f"base de copa mas baja: {min(a['zc'] - a['r'] for a in arbs):.1f} cm; "
-          f"arbol mas alto: {max(a['zc'] + a['r'] for a in arbs):.1f} cm; "
-          f"alturas subidas por la regla de 3 m: {sum(a['zc'] > 450 + 0.6 * a['r'] + 1e-9 and not a['subida_por'] for a in arbs)}")
-    subidas = [a for a in arbs if a["subida_por"]]
-    print(f"copas subidas sobre las camaras: {len(subidas)}")
-    for a in subidas:
-        print(f"  {a['nombre']} ({a['subida_por'][-1]}): r={a['r']:.0f}, centro {450 + 0.6 * a['r']:.0f} -> {a['zc']:.0f} cm, "
-              f"arbol de {(a['zc'] + a['r']) / 100:.1f} m")
-    print("relleno:", len(relleno()), "arboles")
-    print("caseta:", CASETA["x1"] - CASETA["x0"], "x", CASETA["y1"] - CASETA["y0"], "x", CASETA["alto"])
+    for a in arboles():
+        print(f"{a['nombre']}: ({a['x'] / 100:.2f}, {a['y'] / 100:.2f}) m, alto {a['alto'] / 100:.1f} m, ramas desde "
+              f"{a['ramas'] / 100:.1f} m, radio {a['radio'] / 100:.2f} m, {a['modelo'][-2:]}, yaw {a['yaw']}"
+              + (f", podado ({a['poda']['poste']})" if a.get("poda") else ""))
+    for p in camaras():
+        print(f"{p['poste']}: ({p['x']}, {p['y']}), alto {p['alto']}, reflector a {p['z_reflector']}, cámara a "
+              f"{p['z_camara']}, yaw inicial {p['yaw0']}, pitch inicial {p['pitch0']}")
+    c = CASETA
+    print(f"caseta: {c['x1'] - c['x0']} x {c['y1'] - c['y0']} cm, alero {c['alto']}, cumbrera {c['cumbrera']}")

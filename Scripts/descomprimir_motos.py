@@ -13,13 +13,13 @@ DESTINO = RAIZ / "Recursos" / "motos"
 PERMITIDOS = {".gltf", ".bin", ".glb", ".png", ".jpg", ".jpeg", ".txt", ".ktx2", ".webp"}
 
 
-def main():
-    origen = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "motos_glTF"
-    zips = sorted(origen.glob("*.zip"))
+def descomprimir(origen, destino):
+    """Extrae cada zip de `origen` en destino/<nombre del zip>/ (también lo usa descomprimir_arboles.py)."""
+    zips = sorted(Path(origen).glob("*.zip"))
     if not zips:
         sys.exit(f"No hay zip en {origen}")
     for z in zips:
-        carpeta = DESTINO / z.stem
+        carpeta = destino / z.stem
         carpeta.mkdir(parents=True, exist_ok=True)
         n = 0
         with zipfile.ZipFile(z) as f:
@@ -38,6 +38,10 @@ def main():
                 salida.write_bytes(f.read(info))
                 n += 1
         print(f"{z.name}: {n} archivos -> {carpeta.relative_to(RAIZ)}")
+
+
+def main():
+    descomprimir(Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "motos_glTF", DESTINO)
 
 
 if __name__ == "__main__":

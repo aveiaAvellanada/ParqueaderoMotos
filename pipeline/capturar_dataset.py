@@ -35,7 +35,7 @@ import anotacion as an  # noqa: E402
 import visor  # noqa: E402
 from capturar_vistas import marcadores_visibles  # noqa: E402
 from capturas_clima import pose_camara  # noqa: E402
-from clima import aplicar_clima, lluvia, plan_clima, postproceso  # noqa: E402
+from clima import aplicar_clima, lluvia, plan_clima, postproceso, reflectores  # noqa: E402
 from generar_mascaras import ETIQUETA_PP  # noqa: E402
 from motos import modelos, plan_escena  # noqa: E402
 from poblar_motos import poblar, refs_motos  # noqa: E402
@@ -108,19 +108,15 @@ def preparar_visor(u, pp_mascara, poses):
         visor.fijar_fov(u, math.ceil(necesario))
         img, fov = capturar(u, *poses["A"])
     an.recortar_captura(img, fov)               # falla si el visor no alcanza
-    # Vista de juego: en la máscara (tonemapper reemplazado) solo pueden quedar en azul las superposiciones
-    # del editor (ejes, íconos).
+    # Vista de juego (por consola). En la máscara (tonemapper reemplazado) solo pueden quedar en azul las
+    # superposiciones del editor (ejes, íconos): se comprueba que no haya.
+    visor.vista_juego(u, True)
     visor.antialiasing(u, False)
     poner(u, pp_mascara, {"bEnabled": True})
     try:
-        for intento in range(2):
-            img, _ = capturar(u, *poses["A"])
-            if not (img[..., 0] > 0).any():
-                break
-            visor.alternar_vista_juego(u)
-            time.sleep(0.5)
-        else:
-            raise visor.ErrorVisor("El visor sigue mostrando elementos del editor: pulsa G en el visor (vista de juego)")
+        img, _ = capturar(u, *poses["A"])
+        if (img[..., 0] > 0).any():
+            raise visor.ErrorVisor("El visor sigue mostrando elementos del editor (ejes o íconos) con la vista de juego")
     finally:
         poner(u, pp_mascara, {"bEnabled": False})
         visor.antialiasing(u, True)
@@ -160,6 +156,7 @@ def main():
     catalogo = modelos()
     refs = refs_motos(u)
     pp, pp_mascara, comp_lluvia = postproceso(u), actor(u, "Clima", ETIQUETA_PP), lluvia(u)
+    luces = reflectores(u)
     poses = {c: pose_camara(u, c) for c in args.camaras}
     marcadores_visibles(u, False)
     total_img = total_motos = 0
@@ -174,7 +171,7 @@ def main():
             escena = plan_escena(semilla)
             poblar(u, escena, refs, catalogo)
             clima = plan_clima(semilla)
-            aplicar_clima(u, clima, pp, comp_lluvia)
+            aplicar_clima(u, clima, pp, comp_lluvia, luces)
             stencils = {an.stencil(m["id"]) for m in escena["motos"]}
             time.sleep(ESPERA_ESCENA)
 
@@ -261,7 +258,8 @@ def main():
             total_motos += n_motos
     finally:
         visor.cerrar_menus(u)
-        visor.consola(u, "ShowFlag.AntiAliasing 2")     # vuelve a la casilla del visor
+        visor.consola(u, "ShowFlag.AntiAliasing 2")     # vuelve a lo del visor
+        visor.vista_juego(u, False)
         marcadores_visibles(u, True)
     print(f"{total_img} imágenes, {total_motos} motos anotadas, {time.time() - t0:.0f} s")
 

@@ -1,23 +1,21 @@
 # Cobertura de las cámaras de vigilancia
 
-Generado por `Scripts/cobertura_camaras.py`. Modelo: 16:9, FOV horizontal 90°, cámara a 6 m; un puesto
-cuenta como cubierto si ≥ 3 de 5 puntos de una moto a 55 cm de altura están en el cuadro y no los tapan
-copas, troncos ni caseta. Las posiciones salen de la foto satelital (±30 cm) y las alturas de los árboles
-son estimadas, así que es una aproximación.
-
-Las copas que envolvían una cámara o quedaban a menos de 1 m se subieron hasta que su base quedara a
-6,5 m (sección 10.1 de la especificación): C: 075, 134, 182, 205, 288, A: 119, 120, 151, 248, 251, B: 126, 145, 181, 283.
+Generado por `Scripts/cobertura_camaras.py`. Modelo: 16:9, FOV horizontal 90°, cámaras a la altura de su
+poste (A y C a 5,5 m, B a 7,5 m); un puesto cuenta como cubierto si ≥ 3 de 5 puntos de una moto a 55 cm
+de altura están en el cuadro y no los tapan copas (elipsoides al 85 % del radio medido en las mallas),
+troncos ni la caseta. Postes y árboles: los que marcó Camilo el 2026-11-01. Es una aproximación: el
+follaje real deja ver entre las hojas.
 
 | Cámara | Yaw / pitch inicial | Puestos (inicial) | Yaw / pitch ajustado | Puestos (ajustado) |
 |---|---|---|---|---|
-| CamaraVigilancia_A | 48.5° / -13.9° | 170 | 23.5° / -35.0° | 203 |
-| CamaraVigilancia_B | -27.0° / -17.2° | 193 | -9.0° / -31.0° | 233 |
-| CamaraVigilancia_C | 132.9° / -14.5° | 273 | 145.9° / -19.0° | 301 |
+| CamaraVigilancia_A | 36.8° / -17.2° | 257 | 43.8° / -29.0° | 265 |
+| CamaraVigilancia_B | -30.5° / -24.5° | 251 | -39.5° / -36.0° | 260 |
+| CamaraVigilancia_C | 144.1° / -16.7° | 208 | 158.1° / -25.0° | 245 |
 
 Troncos dentro del cuadro a menos de 5 m del lente (cruzan la imagen como franjas verticales):
 
-- CamaraVigilancia_A: Arbol_248 (187 cm)
-- CamaraVigilancia_B: Arbol_283 (247 cm)
+- CamaraVigilancia_A: ninguno
+- CamaraVigilancia_B: ninguno
 - CamaraVigilancia_C: ninguno
 
 **Unión:** 340 de 340 puestos los ve al menos una cámara; 0 no los ve ninguna.
@@ -26,24 +24,24 @@ Troncos dentro del cuadro a menos de 5 m del lente (cruzan la imagen como franja
 
 | Módulo | CamaraVigilancia_A | CamaraVigilancia_B | CamaraVigilancia_C | Ninguna |
 |---|---|---|---|---|
-| Sencillo_N | 25/26 | 7/26 | 9/26 | 0 |
-| Doble_1_N | 22/24 | 9/24 | 21/24 | 0 |
-| Doble_1_S | 12/24 | 9/24 | 22/24 | 0 |
-| Doble_2_N | 17/24 | 9/24 | 24/24 | 0 |
-| Doble_2_S | 23/24 | 11/24 | 24/24 | 0 |
-| Doble_3_N | 22/24 | 18/24 | 24/24 | 0 |
-| Doble_3_S | 19/24 | 19/24 | 24/24 | 0 |
-| Doble_4_N | 16/24 | 21/24 | 24/24 | 0 |
-| Doble_4_S | 14/24 | 23/24 | 23/24 | 0 |
-| Doble_5_N | 11/24 | 24/24 | 22/24 | 0 |
-| Doble_5_S | 9/24 | 24/24 | 22/24 | 0 |
-| Doble_6_N | 6/24 | 24/24 | 21/24 | 0 |
-| Doble_6_S | 5/24 | 21/24 | 20/24 | 0 |
-| Sencillo_S | 2/26 | 14/26 | 21/26 | 0 |
+| Sencillo_N | 0/26 | 24/26 | 3/26 | 0 |
+| Doble_1_N | 0/24 | 24/24 | 13/24 | 0 |
+| Doble_1_S | 0/24 | 24/24 | 19/24 | 0 |
+| Doble_2_N | 23/24 | 24/24 | 22/24 | 0 |
+| Doble_2_S | 24/24 | 24/24 | 23/24 | 0 |
+| Doble_3_N | 24/24 | 24/24 | 24/24 | 0 |
+| Doble_3_S | 24/24 | 24/24 | 23/24 | 0 |
+| Doble_4_N | 24/24 | 24/24 | 21/24 | 0 |
+| Doble_4_S | 24/24 | 24/24 | 20/24 | 0 |
+| Doble_5_N | 24/24 | 23/24 | 18/24 | 0 |
+| Doble_5_S | 24/24 | 21/24 | 17/24 | 0 |
+| Doble_6_N | 24/24 | 0/24 | 15/24 | 0 |
+| Doble_6_S | 24/24 | 0/24 | 14/24 | 0 |
+| Sencillo_S | 26/26 | 0/26 | 13/26 | 0 |
 
 ## Listas (números de Puesto_###)
 
-- **CamaraVigilancia_A**: 2-26, 29-54, 67-91, 99-121, 125-146, 152-170, 179-194, 205-218, 232-242, 258-266, 285-290, 310-314, 339-340
-- **CamaraVigilancia_B**: 20-26, 41-49, 63-71, 83-90, 98, 105-111, 119-122, 125-131, 136-146, 148-152, 157-171, 175-194, 196-290, 294-314, 327-340
-- **CamaraVigilancia_C**: 1-9, 27-47, 51-72, 75-217, 219-240, 243-264, 267-287, 291-310, 315-335
+- **CamaraVigilancia_A**: 76-340
+- **CamaraVigilancia_B**: 3-218, 220-242, 246-266
+- **CamaraVigilancia_C**: 1-3, 27-39, 51-69, 75-96, 99-121, 123-169, 171-191, 195-214, 219-236, 243-259, 267-281, 291-304, 315-327
 - **Sin cobertura**: ninguno

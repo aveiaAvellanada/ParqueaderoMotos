@@ -18,6 +18,42 @@ Texturas propias, sacadas de la foto del parqueadero real (`docs/referencias/`):
   de poros medidos en la foto.
 - `T_Tope_Foto`: recorte de la foto de un tope (cara superior de los topes).
 
+## Modelos de árbol
+
+Modelos de Sketchfab descargados por Camilo (zips en `trees/`, fuera de git; se descomprimen en
+`Recursos/arboles/` con `Scripts/descomprimir_arboles.py`). Tienen la licencia estándar de Sketchfab (no Creative
+Commons): se pueden usar y renderizar, pero no redistribuir los modelos. Por eso `Content/Arboles/` no va en git;
+se regenera con `Scripts/arboles_mallas.py` + `Scripts/importar_arboles.py`.
+
+| Modelo | Autor | Fuente | Licencia | Árboles |
+|---|---|---|---|---|
+| Jabami Anime Tree v1 | JABAMI Production | [Sketchfab](https://sketchfab.com/3d-models/jabami-anime-tree-v1-1f4eef944c85475eb2be3b36be4b6e4d) | SKETCHFAB Standard | 07, 12 |
+| Jabami Anime Tree v2 | JABAMI Production | [Sketchfab](https://sketchfab.com/3d-models/jabami-anime-tree-v2-2b04272463c2451690964946210418ef) | SKETCHFAB Standard | 01, 03 |
+| Jabami Anime Tree v3 | JABAMI Production | [Sketchfab](https://sketchfab.com/3d-models/jabami-anime-tree-v3-02e0690cb6104098b47bfbbde5c6dd8a) | SKETCHFAB Standard | 02, 04 |
+| Jabami Anime Tree v4 | JABAMI Production | [Sketchfab](https://sketchfab.com/3d-models/jabami-anime-tree-v4-ebc528b9103e46358b83d576e5023064) | SKETCHFAB Standard | 05, 08, 09, 10 |
+| Jabami Anime Tree v5 | JABAMI Production | [Sketchfab](https://sketchfab.com/3d-models/jabami-anime-tree-v5-c4254f4b7d9a48a6bde87e36a836a6c6) | SKETCHFAB Standard | 06, 11 |
+
+## Vegetación y piso de la franja alrededor del lote
+
+Descargados por Camilo (zips en `eco/`, fuera de git; `Scripts/descomprimir_eco.py` los deja en `Recursos/eco/`).
+Los de licencia estándar de Sketchfab se pueden usar y renderizar, no redistribuir: `Content/Eco/` no va en git.
+El paquete tropical es CC-BY 4.0: hay que citar al autor donde se compartan las imágenes.
+
+| Modelo | Autor | Fuente | Licencia | Plantas |
+|---|---|---|---|---|
+| CoNen ( Cattail ) Low Poly | huynhvanthanhhai | [Sketchfab](https://sketchfab.com/3d-models/conen-cattail-low-poly-5445c5347ca24282b8e5b6b13940d7d8) | SKETCHFAB Standard | Juncos |
+| Green Bush | assetfactory | [Sketchfab](https://sketchfab.com/3d-models/green-bush-17222d8d3374471cb384281d45c12eda) | SKETCHFAB Standard | Arbusto_Verde |
+| Jabami Anime Bush v1 | JABAMI Production | [Sketchfab](https://sketchfab.com/3d-models/jabami-anime-bush-v1-b0847ca35fd947919bc537cef88ff991) | SKETCHFAB Standard | Arbusto_1, Arbusto_2, Arbusto_3, Arbusto_4 |
+| Simple Tree | MaxLeburo | [Sketchfab](https://sketchfab.com/3d-models/simple-tree-a3f4e00ecc384140a452abe91021aa0f) | SKETCHFAB Standard | Arbolito |
+| Tropical Plants Pack M02P | MozzarellaARC | [Sketchfab](https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0) | CC-BY-4.0 | Palma_1, Palma_2, Palma_3, Banano_1, Banano_2, Helecho_1, Helecho_2, Helecho_3, Helecho_4, Helecho_5, Helecho_6, Monstera_1, Monstera_2, Monstera_3, Monstera_4 |
+| Forest Ground 01 (`forrest_ground_01`) | Poly Haven | [Poly Haven](https://polyhaven.com/a/forrest_ground_01) | CC0 | piso (`T_PisoBosque_*`, a 2K) |
+
+## Caseta
+
+Texturas de las caras Norte y Oeste (`T_Caseta_Norte`, `T_Caseta_Oeste`): foto de la caseta real tomada por
+Camilo (`docs/referencias/caseta_foto.webp`), rectificada por `Scripts/generar_caseta.py`. El mural del tigrillo y
+los grafitis son de sus autores (sin firma legible); salen en las imágenes como parte del lugar real.
+
 ## Modelos de moto
 
 Modelos de Sketchfab descargados por Camilo (zips en `motos_glTF/`, fuera de git). Los CC-BY 4.0 exigen

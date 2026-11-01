@@ -19,6 +19,14 @@ Plugins/*/Intermediate/
 # Modelos de moto importados (~275 MB; se regeneran con descomprimir_motos.py + importar_motos.py).
 # El placeholder (Content/Motos/SM_Moto_Placeholder.uasset) sí se versiona.
 /Content/Motos/*/
+# Zips de árboles de Sketchfab (licencia estándar: no se redistribuyen) y los árboles importados
+# (se regeneran con descomprimir_arboles.py + arboles_mallas.py + importar_arboles.py).
+/trees/
+/Content/Arboles/
+# Zips de vegetación y piso (eco/) y sus assets importados (varios con licencia estándar de Sketchfab;
+# se regeneran con descomprimir_eco.py + eco_mallas.py + importar_eco.py).
+/eco/
+/Content/Eco/
 
 # --- Datos (no se versionan; solo se conserva la carpeta) ---
 /dataset/*

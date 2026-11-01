@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from entorno_parqueadero import POSTES, REFLECTOR_LUMENES  # noqa: E402
 from sol import posicion, rotacion_luz  # noqa: E402
 from unreal_mcp import ACTOR, MAT_INST, OBJECT, PREFIJO_NIVEL, Unreal  # noqa: E402
 
@@ -46,7 +47,9 @@ CLIMAS = {
 TASA_LLUVIA_MAX = 100000           # gotas por segundo con intensidad 1 (User.TasaLluvia de NS_Lluvia)
 NIEBLA_MATUTINA = dict(probabilidad=0.3, hasta_hora=8.5, extra=0.05)
 PISO_MOJADO_SIN_LLUVIA = dict(probabilidad=0.25, rango=(0.25, 0.6))   # llovió hace poco (nublado/parcial)
-MATERIALES_HUMEDOS = ("MI_Concreto", "MI_LineaAmarilla", "MI_Tope")
+MATERIALES_HUMEDOS = ("MI_Concreto", "MI_LineaAmarilla", "MI_Tope", "MI_Terreno")
+# Reflectores de los postes (50 W): con fotocelda, encendidos solo con el sol bajo (amanecer, atardecer, noche).
+REFLECTORES_SOL_MAX = 3.0          # grados de elevación del sol
 
 SOL = PREFIJO_NIVEL + "DirectionalLight_0"
 NIEBLA = PREFIJO_NIVEL + "ExponentialHeightFog_0.HeightFogComponent0"
@@ -86,7 +89,8 @@ def plan_clima(semilla, hora=None, clima=None, fecha=None):
                 tormenta=c["tormenta"], rayleigh=c["rayleigh"], mie=c["mie"], sol_factor=c["sol"],
                 sesgo_exposicion=c["sesgo"], niebla=round(niebla, 4), niebla_matutina=niebla_matutina,
                 intensidad_lluvia=round(lluvia, 3), humedad_piso=round(humedad, 3), contraste=c["contraste"],
-                saturacion=c["saturacion"], sol_elevacion=round(elev, 2), sol_azimut=round(az, 2))
+                saturacion=c["saturacion"], sol_elevacion=round(elev, 2), sol_azimut=round(az, 2),
+                reflectores=bool(elev < REFLECTORES_SOL_MAX))
 
 
 def postproceso(u):
@@ -104,10 +108,21 @@ def lluvia(u):
     raise RuntimeError("Falta el actor Lluvia: ejecuta generar_lluvia.py")
 
 
-def aplicar_clima(u, plan, pp=None, comp_lluvia=None):
+def reflectores(u):
+    """Componentes de luz de los reflectores de los postes (generar_entorno.py)."""
+    nombres = {p["reflector"] for p in POSTES}
+    out = []
+    for r in u.actores_en_carpeta("Entorno/Vigilancia"):
+        if u.herramienta(ACTOR, "get_label", actor=r) in nombres:
+            out.append(next(c for c in u.herramienta(ACTOR, "get_components", actor=r) if "LightComponent" in c["refPath"]))
+    return out
+
+
+def aplicar_clima(u, plan, pp=None, comp_lluvia=None, luces=None):
     """Aplica el plan al nivel: sol, nubes, atmósfera, niebla, postproceso, piso mojado y lluvia."""
     pp = pp or postproceso(u)
     comp_lluvia = comp_lluvia or lluvia(u)
+    luces = reflectores(u) if luces is None else luces
     u.herramienta("NiagaraToolsets.NiagaraToolset_Component", "SetVariable", component=comp_lluvia, variable={
         "name": "TasaLluvia", "type": {"classStructOrEnum": {"refPath": "/Script/Niagara.NiagaraFloat"}},
         "value": {"struct": {"refPath": "/Script/Niagara.NiagaraFloat"},
@@ -135,6 +150,10 @@ def aplicar_clima(u, plan, pp=None, comp_lluvia=None):
     for m in MATERIALES_HUMEDOS:
         llamadas.append((f"{MAT_INST}.set_scalar_parameter", {"instance": {"refPath": f"/Game/Materiales/{m}.{m}"},
                                                               "name": "Humedad", "value": plan["humedad_piso"]}))
+    encendidos = plan.get("reflectores", plan["sol_elevacion"] < REFLECTORES_SOL_MAX)
+    for c in luces:
+        llamadas.append((f"{OBJECT}.set_properties", {"instance": c, "values": json.dumps(
+            {"Intensity": REFLECTOR_LUMENES if encendidos else 0.0})}))
     u.lote(llamadas)
 
 

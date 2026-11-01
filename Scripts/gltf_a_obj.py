@@ -93,23 +93,21 @@ def descartar_pisos(trozos):
     return len(quitar)
 
 
-def convertir(gltf, obj, escala=100.0, largo_objetivo=None):
-    """Convierte `gltf` a `obj`. Devuelve {'materiales': [...], 'triangulos': n, 'slots': [...], 'caja': ...}.
-
-    Con `largo_objetivo` (cm) además normaliza: centra el modelo en planta (X, Z de glTF), lo apoya en Y = 0
-    y lo escala para que su lado horizontal más largo mida eso. Muchos modelos de Sketchfab traen
-    transformaciones o unidades arbitrarias.
-    """
-    gltf, obj = Path(gltf), Path(obj)
+def cargar_trozos(gltf, escala=100.0, solo=None):
+    """Lee `gltf` y devuelve (trozos, d): trozos = {material: [(pos, nrm, uv, idx), ...]} con las posiciones ya
+    transformadas por los nodos y en centímetros (ejes de glTF, Y arriba); d = el JSON del glTF. Con `solo` (índice
+    de nodo) toma solo las mallas de ese nodo y sus hijos (p. ej. una planta de un paquete)."""
+    gltf = Path(gltf)
     d = json.loads(gltf.read_text(encoding="utf-8"))
     bufs = _buffers(d, gltf.parent)
     escena = d["scenes"][d.get("scene", 0)]
     trozos = {}   # material -> lista de (pos, nrm, uv, idx)
 
-    def recorrer(i, padre):
+    def recorrer(i, padre, dentro):
         n = d["nodes"][i]
         m = padre @ _matriz_nodo(n)
-        if "mesh" in n:
+        dentro = dentro or solo is None or i == solo
+        if "mesh" in n and dentro:
             normal_m = np.linalg.inv(m[:3, :3]).T
             espejo = np.linalg.det(m[:3, :3]) < 0
             for p in d["meshes"][n["mesh"]]["primitives"]:
@@ -129,10 +127,22 @@ def convertir(gltf, obj, escala=100.0, largo_objetivo=None):
                     idx = idx[:, ::-1]
                 trozos.setdefault(p.get("material", -1), []).append((pos, nrm, uv, idx))
         for h in n.get("children", []):
-            recorrer(h, m)
+            recorrer(h, m, dentro)
 
     for raiz in escena["nodes"]:
-        recorrer(raiz, np.eye(4))
+        recorrer(raiz, np.eye(4), False)
+    return trozos, d
+
+
+def convertir(gltf, obj, escala=100.0, largo_objetivo=None):
+    """Convierte `gltf` a `obj`. Devuelve {'materiales': [...], 'triangulos': n, 'slots': [...], 'caja': ...}.
+
+    Con `largo_objetivo` (cm) además normaliza: centra el modelo en planta (X, Z de glTF), lo apoya en Y = 0
+    y lo escala para que su lado horizontal más largo mida eso. Muchos modelos de Sketchfab traen
+    transformaciones o unidades arbitrarias.
+    """
+    gltf, obj = Path(gltf), Path(obj)
+    trozos, d = cargar_trozos(gltf, escala)
     descartadas = descartar_pisos(trozos)
 
     todas = np.vstack([t[0] for lista in trozos.values() for t in lista])
@@ -155,12 +165,27 @@ def convertir(gltf, obj, escala=100.0, largo_objetivo=None):
     # Huella en el suelo: lo que está por debajo de ALTURA_HUELLA (ruedas, bajos), sin espejos ni manubrio.
     bajas = todas[todas[:, 2] < mn[2] + ALTURA_HUELLA]
     huella = [bajas[:, :2].min(0).round(2).tolist(), bajas[:, :2].max(0).round(2).tolist()]
+    triangulos = escribir_obj(trozos, obj, gltf.name)
+    return {"materiales": describir_materiales(d), "triangulos": triangulos, "slots": sorted(trozos),
+            "caja_cm": [mn.round(2).tolist(), mx.round(2).tolist()], "huella_suelo_cm": huella,
+            "pisos_descartados": descartadas}
 
+
+def _nombre_mat(mat):
+    """Nombre del grupo: el índice del material de glTF (-1 = sin material) o una clave de texto."""
+    if isinstance(mat, str):
+        return mat
+    return mat if mat >= 0 else "ninguno"
+
+
+def escribir_obj(trozos, obj, origen=""):
+    """Escribe los trozos (ya en ejes de Unreal, Z arriba, cm) en `obj` y su .mtl. Devuelve los triángulos."""
+    obj = Path(obj)
     lineas_v, lineas_vt, lineas_vn, caras = [], [], [], []
     nv = nvt = nvn = 0
     triangulos = 0
     for mat, lista in sorted(trozos.items()):
-        caras.append(f"usemtl mat_{mat if mat >= 0 else 'ninguno'}\n")
+        caras.append(f"usemtl mat_{_nombre_mat(mat)}\n")
         for pos, nrm, uv, idx in lista:
             lineas_v.append(pos)
             if nrm is not None:
@@ -194,9 +219,9 @@ def convertir(gltf, obj, escala=100.0, largo_objetivo=None):
     mtl = obj.with_suffix(".mtl")
     with open(mtl, "w", encoding="utf-8", newline="\n") as fh:
         for mat in sorted(trozos):
-            fh.write(f"newmtl mat_{mat if mat >= 0 else 'ninguno'}\nKd 0.8 0.8 0.8\n\n")
+            fh.write(f"newmtl mat_{_nombre_mat(mat)}\nKd 0.8 0.8 0.8\n\n")
     with open(obj, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(f"# Convertido desde {gltf.name} por Scripts/gltf_a_obj.py\nmtllib {mtl.name}\n")
+        fh.write(f"# Convertido desde {origen} por Scripts/gltf_a_obj.py\nmtllib {mtl.name}\n")
         for arr in lineas_v:
             np.savetxt(fh, arr, fmt="v %.4f %.4f %.4f")
         for arr in lineas_vt:
@@ -204,7 +229,11 @@ def convertir(gltf, obj, escala=100.0, largo_objetivo=None):
         for arr in lineas_vn:
             np.savetxt(fh, arr, fmt="vn %.5f %.5f %.5f")
         fh.writelines(caras)
+    return triangulos
 
+
+def describir_materiales(d):
+    """Materiales del glTF (texturas, factores, si es vidrio o transparente) para crear las instancias."""
     imagenes = [im.get("uri") for im in d.get("images", [])]
     texturas = [imagenes[t["source"]] if "source" in t else None for t in d.get("textures", [])]
     materiales = []
@@ -215,20 +244,21 @@ def convertir(gltf, obj, escala=100.0, largo_objetivo=None):
         def tex(info):
             return texturas[info["index"]] if info and info.get("index") is not None else None
 
+        # Modelos viejos con KHR_materials_pbrSpecularGlossiness: el color base está en diffuseTexture/Factor.
+        sg = ext.get("KHR_materials_pbrSpecularGlossiness", {})
         materiales.append(dict(
             indice=i, slot=f"mat_{i}", nombre=mt.get("name", f"mat_{i}"),
-            base_color=pbr.get("baseColorFactor", [1, 1, 1, 1]),
-            base_tex=tex(pbr.get("baseColorTexture")),
+            base_color=pbr.get("baseColorFactor", sg.get("diffuseFactor", [1, 1, 1, 1])),
+            base_tex=tex(pbr.get("baseColorTexture") or sg.get("diffuseTexture")),
             metalico=pbr.get("metallicFactor", 1.0), rugosidad=pbr.get("roughnessFactor", 1.0),
             mr_tex=tex(pbr.get("metallicRoughnessTexture")),
             normal_tex=tex(mt.get("normalTexture")),
             emisivo=mt.get("emissiveFactor", [0, 0, 0]), emisivo_tex=tex(mt.get("emissiveTexture")),
             vidrio=mt.get("alphaMode") == "BLEND" or "KHR_materials_transmission" in ext,
+            alfa=mt.get("alphaMode", "OPAQUE"), doble_cara=mt.get("doubleSided", False),
             sin_luz="KHR_materials_unlit" in ext,
         ))
-    return {"materiales": materiales, "triangulos": triangulos, "slots": sorted(trozos),
-            "caja_cm": [mn.round(2).tolist(), mx.round(2).tolist()], "huella_suelo_cm": huella,
-            "pisos_descartados": descartadas}
+    return materiales
 
 
 if __name__ == "__main__":

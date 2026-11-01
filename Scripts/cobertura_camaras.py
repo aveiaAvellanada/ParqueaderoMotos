@@ -2,9 +2,10 @@
 
 Uso: pipeline\\.venv\\Scripts\\python.exe Scripts\\cobertura_camaras.py
 
-Modelo: cámara 16:9 con FOV horizontal de 90°, en su poste a Z = 600. Un puesto está cubierto si al
-menos 3 de 5 puntos de una moto (centro y extremos, a 55 cm de altura) caen dentro del cuadro (con 2 %
-de margen) y la línea de visión no la cortan las copas, los troncos ni la caseta.
+Modelo: cámara 16:9 con FOV horizontal de 90°, en su poste a la altura de entorno_parqueadero.POSTES. Un puesto
+está cubierto si al menos 3 de 5 puntos de una moto (centro y extremos, a 55 cm de altura) caen dentro del cuadro
+(con 2 % de margen) y la línea de visión no la cortan las copas (elipsoides medidos en las mallas de
+arboles_mallas.py, con el radio al 85 % porque el follaje deja huecos), los troncos ni la caseta.
 Para cada cámara se prueban yaw inicial ±60° y pitch de -70° a -5° (paso 1°); gana la pose con más
 puestos y, a igualdad, la más cercana a la inicial.
 
@@ -21,14 +22,28 @@ import numpy as np
 
 RAIZ = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ))
-from entorno_parqueadero import (CAMARA_ADELANTE, CAMARA_ASPECTO, CAMARA_HFOV, CAMARA_Z, CASETA,  # noqa: E402
-                                 POSTES, RUTA_CAMARAS_AJUSTADAS, arboles)
+from arboles_mallas import RUTA_DATOS as RUTA_ARBOLES  # noqa: E402
+from entorno_parqueadero import (CAMARA_ADELANTE, CAMARA_ASPECTO, CAMARA_HFOV, CASETA,  # noqa: E402
+                                 POSTES, RUTA_CAMARAS_AJUSTADAS, caseta_caja)
 from layout_parqueadero import build_layout  # noqa: E402
 
 Z_MOTO = 55
 MARGEN = 0.02
 MIN_PUNTOS = 3
 YAW_RANGO, PITCH_RANGO = 60, (-70, -5)
+FACTOR_COPA = 0.85
+
+
+def obstaculos_arboles():
+    """Copas como elipsoides [cx, cy, cz, r_horizontal, r_vertical] y troncos [x, y, radio, alto], de las mallas."""
+    datos = json.loads(RUTA_ARBOLES.read_text(encoding="utf-8"))
+    copas, troncos, nombres = [], [], []
+    for n, a in datos.items():
+        c = a["copa"]
+        copas.append([c["cx"], c["cy"], (c["z0"] + c["z1"]) / 2, c["r"] * FACTOR_COPA, (c["z1"] - c["z0"]) / 2])
+        troncos.append([a["x"], a["y"], a["radio_tronco"] * 0.8, a["hojas_desde"]])
+        nombres.append(n)
+    return np.array(copas, float), np.array(troncos, float), nombres
 
 
 def puntos_moto(s):
@@ -38,8 +53,9 @@ def puntos_moto(s):
             for a, b in ((0, 0), (80, 0), (-80, 0), (0, 30), (0, -30))]
 
 
-def copas_que_contienen(cam, esferas):
-    return np.linalg.norm(esferas[:, :3] - cam, axis=1) < esferas[:, 3]
+def copas_que_contienen(cam, copas):
+    d = (copas[:, :3] - cam) / copas[:, [3, 3, 4]]
+    return np.linalg.norm(d, axis=1) < 1
 
 
 def tapados_por_troncos(cam, P, troncos):
@@ -54,19 +70,21 @@ def tapados_por_troncos(cam, P, troncos):
     return (((cerca ** 2).sum(-1) < troncos[None, :, 2] ** 2) & (z >= 0) & (z <= troncos[None, :, 3])).any(1)
 
 
-def ocultos(cam, P, esferas, caja, troncos=None):
-    """Máscara de puntos cuya línea de visión desde `cam` corta alguna copa, tronco o la caja (caseta).
+def ocultos(cam, P, copas, caja, troncos=None):
+    """Máscara de puntos cuya línea de visión desde `cam` corta alguna copa (elipsoide), tronco o la caja (caseta).
 
-    Las copas que contienen a la cámara no cuentan: el material es de una cara y desde dentro no se dibujan.
+    Las copas que contienen a la cámara no cuentan (desde dentro del follaje se sigue viendo entre las hojas).
     """
     tapa_troncos = tapados_por_troncos(cam, P, troncos) if troncos is not None else np.zeros(len(P), bool)
-    esferas = esferas[~copas_que_contienen(cam, esferas)]
-    D = P - cam                                       # (N, 3)
-    L2 = (D ** 2).sum(1)
-    C = esferas[:, :3] - cam                          # (M, 3)
-    t = np.clip((D @ C.T) / L2[:, None], 0, 1)        # (N, M)
-    cerca = D[:, None, :] * t[..., None] - C[None]
-    tapa = ((cerca ** 2).sum(-1) < esferas[None, :, 3] ** 2).any(1)
+    copas = copas[~copas_que_contienen(cam, copas)]
+    tapa = np.zeros(len(P), bool)
+    for cx, cy, cz, rh, rv in copas:
+        # Escalar Z para que el elipsoide sea una esfera de radio rh (la intersección con el segmento no cambia).
+        k = np.array([1.0, 1.0, rh / rv])
+        D = (P - cam) * k
+        C = (np.array([cx, cy, cz]) - cam) * k
+        t = np.clip((D @ C) / (D ** 2).sum(1), 0, 1)
+        tapa |= ((D * t[:, None] - C) ** 2).sum(1) < rh ** 2
     # Caja: método de las placas.
     with np.errstate(divide="ignore", invalid="ignore"):
         t0 = (caja[0] - cam) / D
@@ -90,7 +108,7 @@ def en_cuadro(cam, yaw, pitch, P):
 
 def pos_camara(p, yaw):
     return np.array([p["x"] + CAMARA_ADELANTE * math.cos(math.radians(yaw)),
-                     p["y"] + CAMARA_ADELANTE * math.sin(math.radians(yaw)), CAMARA_Z])
+                     p["y"] + CAMARA_ADELANTE * math.sin(math.radians(yaw)), p["z_camara"]])
 
 
 def rangos(ids):
@@ -109,10 +127,8 @@ def main():
     d = build_layout()
     puestos = d["puestos"]
     P = np.array([pt for s in puestos for pt in puntos_moto(s)], float)       # (5N, 3)
-    arbs = arboles()
-    esferas = np.array([[a["cx"], a["cy"], a["zc"], a["r"]] for a in arbs], float)
-    troncos = np.array([[a["tx"], a["ty"], a["tronco_d"] / 2, a["zc"]] for a in arbs], float)
-    caja = (np.array([CASETA["x0"], CASETA["y0"], 0.0]), np.array([CASETA["x1"], CASETA["y1"], CASETA["alto"]]))
+    esferas, troncos, nombres = obstaculos_arboles()
+    caja = tuple(np.array(v, float) for v in caseta_caja())
 
     resultados = {}
     for p in POSTES:
@@ -134,13 +150,13 @@ def main():
         _, _, yaw, pitch = mejor
         fin = cubiertos(yaw, pitch)
         ids = [s["id"] for s, c in zip(puestos, fin) if c]
-        dentro = [a["nombre"] for a, c in zip(arbs, copas_que_contienen(pos_camara(p, p["yaw0"]), esferas)) if c]
+        dentro = [n for n, c in zip(nombres, copas_que_contienen(pos_camara(p, p["yaw0"]), esferas)) if c]
         lente = pos_camara(p, yaw)
-        troncos_cerca = sorted((round(math.hypot(a["tx"] - lente[0], a["ty"] - lente[1])), a["nombre"]) for a in arbs
-                               if math.hypot(a["tx"] - lente[0], a["ty"] - lente[1]) < 500
-                               and en_cuadro(lente, yaw, pitch, np.array([[a["tx"], a["ty"], 300.0]]))[0])
+        troncos_cerca = sorted((round(math.hypot(t[0] - lente[0], t[1] - lente[1])), n) for n, t in zip(nombres, troncos)
+                               if math.hypot(t[0] - lente[0], t[1] - lente[1]) < 500
+                               and en_cuadro(lente, yaw, pitch, np.array([[t[0], t[1], 200.0]]))[0])
         resultados[p["camara"]] = dict(
-            poste=p["poste"], dentro_de_copas=dentro,
+            poste=p["poste"], poste_xyz=[p["x"], p["y"], p["z_camara"]], dentro_de_copas=dentro,
             troncos_en_cuadro_a_menos_de_5m=[f"{n} ({dist} cm)" for dist, n in troncos_cerca],
             yaw0=p["yaw0"], pitch0=p["pitch0"], yaw=round(((yaw + 180) % 360) - 180, 1),
             pitch=round(pitch, 1), cubiertos_inicial=int(ini.sum()), cubiertos=len(ids),
@@ -159,26 +175,19 @@ def main():
 
 def escribir_reporte(d, res, union):
     puestos = d["puestos"]
-    subidas = {}
-    for a in arboles():
-        if a["subida_por"]:
-            subidas.setdefault(a["subida_por"], []).append(a["nombre"])
     modulos = list(dict.fromkeys(s["modulo"] for s in puestos))
     lineas = [
         "# Cobertura de las cámaras de vigilancia",
         "",
-        "Generado por `Scripts/cobertura_camaras.py`. Modelo: 16:9, FOV horizontal 90°, cámara a 6 m; un puesto",
-        "cuenta como cubierto si ≥ 3 de 5 puntos de una moto a 55 cm de altura están en el cuadro y no los tapan",
-        "copas, troncos ni caseta. Las posiciones salen de la foto satelital (±30 cm) y las alturas de los árboles",
-        "son estimadas, así que es una aproximación.",
-        "",
-        "Las copas que envolvían una cámara o quedaban a menos de 1 m se subieron hasta que su base quedara a",
-        "6,5 m (sección 10.1 de la especificación): " + ", ".join(
-            f"{cam[-1]}: {', '.join(n[-3:] for n in nombres)}" for cam, nombres in subidas.items()) + ".",
+        "Generado por `Scripts/cobertura_camaras.py`. Modelo: 16:9, FOV horizontal 90°, cámaras a la altura de su",
+        "poste (A y C a 5,5 m, B a 7,5 m); un puesto cuenta como cubierto si ≥ 3 de 5 puntos de una moto a 55 cm",
+        "de altura están en el cuadro y no los tapan copas (elipsoides al 85 % del radio medido en las mallas),",
+        "troncos ni la caseta. Postes y árboles: los que marcó Camilo el 2026-11-01. Es una aproximación: el",
+        "follaje real deja ver entre las hojas.",
         *([] if not any(r["dentro_de_copas"] for r in res.values()) else [
             "",
-            "**Aviso:** todavía hay cámaras dentro de copas (no se dibujan desde dentro, así que no cuentan como",
-            "obstáculo): " + "; ".join(f"{cam}: {', '.join(r['dentro_de_copas'])}"
+            "**Aviso:** hay cámaras dentro de copas (no cuentan como obstáculo): " + "; ".join(
+                f"{cam}: {', '.join(r['dentro_de_copas'])}"
                                      for cam, r in res.items() if r["dentro_de_copas"]) + "."]),
         "",
         "| Cámara | Yaw / pitch inicial | Puestos (inicial) | Yaw / pitch ajustado | Puestos (ajustado) |",
@@ -217,7 +226,7 @@ def dibujar(d, res, esferas, s=0.2):
 
     capa = img.copy()
     for e in esferas:
-        cv2.circle(capa, p(e[0], e[1]), int(e[3] * s), (90, 160, 90), -1)
+        cv2.circle(capa, p(e[0], e[1]), int(e[3] / FACTOR_COPA * s), (90, 160, 90), -1)
     img = cv2.addWeighted(capa, 0.35, img, 0.65, 0)
     lx, ly = d["lote"]
     cv2.rectangle(img, p(0, 0), p(lx, ly), (150, 150, 150), -1)

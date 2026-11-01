@@ -251,7 +251,9 @@ def crear_ism(u, etiqueta, carpeta, malla, material, instancias, sombra=True, co
     ism = u.herramienta(ACTOR, "add_component", owner=actor,
                         component_type={"refPath": "/Script/Engine.InstancedStaticMeshComponent"},
                         name="ISM_" + etiqueta)
-    props = {"StaticMesh": {"refPath": malla}, "OverrideMaterials": [material], "CastShadow": sombra}
+    props = {"StaticMesh": {"refPath": malla}, "CastShadow": sombra}
+    if material is not None:            # None: los materiales propios de la malla
+        props["OverrideMaterials"] = [material]
     if not colision:
         props["BodyInstance"] = SIN_COLISION
     u.herramienta(OBJECT, "set_properties", instance=ism, values=json.dumps(props))
