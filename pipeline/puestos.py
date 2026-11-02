@@ -318,11 +318,21 @@ def luz_puestos(vistas, grises):
     return np.max([np.where(v.cubre, luz_cajas(v, g), 0.0) for v, g in zip(vistas, grises)], axis=0)
 
 
-def leer_puestos(vistas, detecciones, grises, pesos):
-    """(probabilidad de ocupación, luz) de cada puesto. Las tres listas van en el mismo orden de cámaras."""
+def rasgos_camaras(vistas, detecciones, grises):
+    """Alinea cada cámara con lo que ve y devuelve sus rasgos. Las tres listas van en el mismo orden de cámaras."""
     for vista, det in zip(vistas, detecciones):
         vista.alinear(det)
-    lista = [rasgos(v, d[d[:, 4] >= CONF_MIN], g) for v, d, g in zip(vistas, detecciones, grises)]
+    return [rasgos(v, d[d[:, 4] >= CONF_MIN], g) for v, d, g in zip(vistas, detecciones, grises)]
+
+
+def votos(lista_rasgos, pesos, k):
+    """El voto de cada cámara sobre el puesto de índice k: positivo apunta a ocupado y negativo a libre."""
+    return [float(x[k] @ pesos["votos"][1:]) for x in lista_rasgos]
+
+
+def leer_puestos(vistas, detecciones, grises, pesos):
+    """(probabilidad de ocupación, luz) de cada puesto. Las tres listas van en el mismo orden de cámaras."""
+    lista = rasgos_camaras(vistas, detecciones, grises)
     return probabilidad(lista, pesos, vistas[0].puestos), luz_puestos(vistas, grises)
 
 

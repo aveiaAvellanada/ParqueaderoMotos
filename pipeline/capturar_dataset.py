@@ -26,6 +26,7 @@ import math
 import random
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 import cv2
@@ -129,6 +130,63 @@ def preparar_visor(u, pp_mascara, poses):
     return fov
 
 
+@dataclass
+class Recursos:
+    """Referencias de Unreal y datos que no cambian entre escenas."""
+    u: Unreal
+    catalogo: dict
+    refs: object
+    refs_gente: object
+    refs_capas: object
+    pp: object
+    pp_mascara: object
+    comp_lluvia: object
+    luces: object
+    poses: dict
+    lentes: dict
+
+
+def cargar_recursos(u, camaras):
+    return Recursos(u=u, catalogo=modelos(), refs=refs_motos(u), refs_gente=refs_personas(u), refs_capas=refs_hojas(u),
+                    pp=postproceso(u), pp_mascara=actor(u, "Clima", ETIQUETA_PP), comp_lluvia=lluvia(u),
+                    luces=reflectores(u), poses={c: pose_camara(u, c) for c in camaras},
+                    lentes=aspecto.lentes(camaras))
+
+
+def variar_camaras(semilla, camaras, poses):
+    """Variaciones por cámara, deterministas por semilla. aspecto.degradar sigue usando el mismo rng."""
+    var = {}
+    for c in camaras:
+        rng = random.Random(f"camara-{semilla}-{c}")
+        (loc, (pitch, yaw, roll)) = poses[c]
+        dp, dy = rng.uniform(-JITTER_GRADOS, JITTER_GRADOS), rng.uniform(-JITTER_GRADOS, JITTER_GRADOS)
+        var[c] = dict(rng=rng, pose=(loc, (pitch + dp, yaw + dy, roll)), dpitch=round(dp, 3), dyaw=round(dy, 3),
+                      exposicion_ev=round(rng.uniform(-EXPOSICION_EV, EXPOSICION_EV), 3))
+    return var
+
+
+def capturar_imagenes(u, pp, clima, var):
+    """Imagen de cada cámara (BGR, 1280 x 720, con antialiasing). Deja la exposición en la del clima."""
+    imagenes = {}
+    for c, v in var.items():
+        poner(u, pp, {"Settings": {"bOverride_AutoExposureBias": True,
+                                   "autoExposureBias": clima["sesgo_exposicion"] + v["exposicion_ev"]}})
+        mover_visor(u, *v["pose"])
+        time.sleep(ESPERA_CAMARA)
+        img, fov_c = capturar(u, *v["pose"])
+        imagenes[c] = an.recortar_captura(img, fov_c)
+    poner(u, pp, {"Settings": {"bOverride_AutoExposureBias": True, "autoExposureBias": clima["sesgo_exposicion"]}})
+    return imagenes
+
+
+def restaurar_visor(u):
+    """Devuelve el visor y los marcadores de los puestos a como los usa el editor."""
+    visor.cerrar_menus(u)
+    visor.consola(u, "ShowFlag.AntiAliasing 2")     # vuelve a lo del visor
+    visor.vista_juego(u, False)
+    marcadores_visibles(u, True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("salida")
@@ -144,51 +202,33 @@ def main():
     u = Unreal()
     if u.herramienta(SCENE, "get_current_level") != NIVEL:
         sys.exit(f"Abre {NIVEL} en el editor")
-    catalogo = modelos()
-    refs, refs_gente, refs_capas = refs_motos(u), refs_personas(u), refs_hojas(u)
-    pp, pp_mascara, comp_lluvia = postproceso(u), actor(u, "Clima", ETIQUETA_PP), lluvia(u)
-    luces = reflectores(u)
-    poses = {c: pose_camara(u, c) for c in args.camaras}
-    lentes = aspecto.lentes(args.camaras)
+    r = cargar_recursos(u, args.camaras)
+    catalogo, pp, pp_mascara = r.catalogo, r.pp, r.pp_mascara
     marcadores_visibles(u, False)
     total_img = total_motos = 0
     t0 = time.time()
     try:
-        fov = preparar_visor(u, pp_mascara, poses)
+        fov = preparar_visor(u, pp_mascara, r.poses)
 
         def una_escena(semilla, nombres):
             """Captura, anota y guarda las imágenes de una escena. Devuelve (imágenes, motos anotadas)."""
             n_img = n_motos = 0
             t = time.time()
             escena, gente = plan_completo(semilla, catalogo=catalogo)
-            poblar(u, escena, refs, catalogo)
-            poblar_personas(u, gente, refs_gente)
+            poblar(u, escena, r.refs, catalogo)
+            poblar_personas(u, gente, r.refs_gente)
             hojas = capas_hojas(semilla)
-            poblar_hojas(u, hojas, refs_capas)
+            poblar_hojas(u, hojas, r.refs_capas)
             clima = plan_clima(semilla)
-            aplicar_clima(u, clima, pp, comp_lluvia, luces)
+            aplicar_clima(u, clima, pp, r.comp_lluvia, r.luces)
             stencils = {an.stencil(m["id"]) for m in escena["motos"]}
             time.sleep(ESPERA_ESCENA)
 
-            # Variaciones por cámara, deterministas por semilla.
-            var, capt = {}, {}
-            for c in args.camaras:
-                rng = random.Random(f"camara-{semilla}-{c}")
-                (loc, (pitch, yaw, roll)) = poses[c]
-                dp, dy = rng.uniform(-JITTER_GRADOS, JITTER_GRADOS), rng.uniform(-JITTER_GRADOS, JITTER_GRADOS)
-                var[c] = dict(rng=rng, pose=(loc, (pitch + dp, yaw + dy, roll)), dpitch=round(dp, 3), dyaw=round(dy, 3),
-                              exposicion_ev=round(rng.uniform(-EXPOSICION_EV, EXPOSICION_EV), 3))
+            var = variar_camaras(semilla, args.camaras, r.poses)
             # 1. Imágenes (con antialiasing).
-            for c in args.camaras:
-                v = var[c]
-                poner(u, pp, {"Settings": {"bOverride_AutoExposureBias": True,
-                                           "autoExposureBias": clima["sesgo_exposicion"] + v["exposicion_ev"]}})
-                mover_visor(u, *v["pose"])
-                time.sleep(ESPERA_CAMARA)
-                img, fov_c = capturar(u, *v["pose"])
-                capt[c] = {"rgb": an.recortar_captura(img, fov_c)}
-            poner(u, pp, {"Settings": {"bOverride_AutoExposureBias": True, "autoExposureBias": clima["sesgo_exposicion"]}})
+            imagenes = capturar_imagenes(u, pp, clima, var)
             # 2. Máscaras (sin antialiasing).
+            mascaras = {}
             visor.antialiasing(u, False)
             poner(u, pp_mascara, {"bEnabled": True})
             try:
@@ -197,7 +237,7 @@ def main():
                     problema = revisar_mascara(img, stencils)
                     if problema:
                         raise visor.ErrorVisor(f"Máscara de la cámara {c} (semilla {semilla}) con problema: {problema}")
-                    capt[c]["mascara"] = an.recortar_captura(img, fov_c, cv2.INTER_NEAREST)
+                    mascaras[c] = an.recortar_captura(img, fov_c, cv2.INTER_NEAREST)
             finally:
                 poner(u, pp_mascara, {"bEnabled": False})
                 visor.antialiasing(u, True)
@@ -207,11 +247,11 @@ def main():
             for c in args.camaras:
                 v, nombre = var[c], nombres[c]
                 cam = an.Camara(*v["pose"])
-                msk = capt[c]["mascara"]
-                lente, mancha = lentes[c]
+                msk = mascaras[c]
+                lente, mancha = r.lentes[c]
                 anotadas, descartadas = an.anotar(cam, escena["motos"], catalogo, msk[..., 2], msk[..., 1], lente,
-                                                  cv2.cvtColor(capt[c]["rgb"], cv2.COLOR_BGR2GRAY))
-                jpg, deg = aspecto.degradar(capt[c]["rgb"], v["rng"], c, clima, lente, mancha)
+                                                  cv2.cvtColor(imagenes[c], cv2.COLOR_BGR2GRAY))
+                jpg, deg = aspecto.degradar(imagenes[c], v["rng"], c, clima, lente, mancha)
                 (salida / "images" / f"{nombre}.jpg").write_bytes(jpg)
                 (salida / "labels" / f"{nombre}.txt").write_text(an.lineas_yolo(anotadas), encoding="utf-8")
                 if args.mascaras:
@@ -255,10 +295,7 @@ def main():
             total_img += n_img
             total_motos += n_motos
     finally:
-        visor.cerrar_menus(u)
-        visor.consola(u, "ShowFlag.AntiAliasing 2")     # vuelve a lo del visor
-        visor.vista_juego(u, False)
-        marcadores_visibles(u, True)
+        restaurar_visor(u)
     print(f"{total_img} imágenes, {total_motos} motos anotadas, {time.time() - t0:.0f} s")
 
 
