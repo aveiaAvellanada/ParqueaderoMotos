@@ -21,7 +21,7 @@ automáticas. El profesor exige OpenCV (se usa para verificar las cajas).
   nombres en español; todo regenerable con scripts en `Scripts/` y `pipeline/`; verificar con números, no solo a ojo.
 - Cada fase se cerraba con: capturas en `docs/capturas/`, nivel guardado, commit (cuando Camilo lo pide) y reporte corto.
 
-## 2. Estado actual (2026-11-01)
+## 2. Estado actual (2026-11-02)
 
 | Fase (sección 9 de la especificación) | Estado | Commit |
 |---|---|---|
@@ -34,14 +34,22 @@ automáticas. El profesor exige OpenCV (se usa para verificar las cajas).
 | 5. Captura y anotación automática | hecha (51 imágenes revisadas) | `4f692b8` |
 | Entorno de Camilo (caseta, postes, 12 árboles, vegetación) | hecho | `cec1cc2` |
 | Realismo (charcos, manchas, fondo) | hecho | `e0f98ad` |
-| Personas, motos en desorden, flechas, entrada, hojas por todo el lote | hecho (2026-11-01) | sin commit |
-| **6. Dataset completo** | **EN CURSO** | — |
+| Personas, motos en desorden, flechas, entrada, hojas por todo el lote | hecho (2026-11-01) | `77be69a` |
+| 6. Dataset completo y modelo final | hecha (2026-11-02): 3000 imágenes y `runs/motos/final/weights/best.pt` | posterior a `77be69a` |
 
 ### Fase 6: estado al cerrar la sesión
 
-- El script de generación está listo y probado con el entorno nuevo (`dataset/prueba_camara/` y
-  `dataset/prueba_transicion/`, de día, de noche y en la transición); falta lanzar la generación final. `dataset/crudo` no existe: el generador **salta las escenas que ya existen**, así que
-  **después de cualquier cambio del entorno hay que borrar `dataset/crudo`** antes de volver a generar.
+- Dataset terminado el 2026-11-02: `dataset/crudo` tiene 1000 escenas (semillas 1-1000), 3000 imágenes y 341.661
+  cajas; 1725 de día, 915 de noche y 360 en la transición. `dataset/motos_yolo` tiene train 2097, val 603 y test 300,
+  repartidas por escena: ninguna escena aparece en dos conjuntos. Revisión numérica de las 3000: 0 ilegibles, 0 sin
+  etiqueta, 0 duplicadas y 0 cajas fuera de rango. La captura terminó sin errores ni reintentos.
+- Modelo final: `runs/motos/final/weights/best.pt`. Métricas en la sección "Entrenamiento" de `CLAUDE.md` y en
+  `runs/motos/final/evaluacion.json`. Miden imágenes sintéticas, no las cámaras reales.
+- 41 de las 3000 imágenes (1,4 %) quedaron muy oscuras (brillo medio < 55): 37 de día, todas con lluvia o nublado.
+  Son tardes cerradas en las que el sol sigue a más de 3° y los reflectores no encienden (p. ej. `e00740_B`, 17:39
+  con lluvia fuerte). Se dejaron en el dataset.
+- El generador **salta las escenas que ya existen**, así que **después de cualquier cambio del entorno hay que
+  borrar `dataset/crudo`** antes de volver a generar.
 - Para generar (con el editor abierto, **visible y no minimizado**; ~25-35 s por escena de 3 imágenes):
   ```
   pipeline\.venv\Scripts\python.exe -I -X utf8 pipeline\capturar_dataset.py dataset\crudo --escenas 334 --semilla-inicial 1 > dataset\crudo_log.txt 2>&1
@@ -63,8 +71,8 @@ automáticas. El profesor exige OpenCV (se usa para verificar las cajas).
 - Junto a la generación, correr también `pipeline\vigilar_editor.ps1 dataset\crudo_restauraciones.txt`: mantiene
   despierto el equipo y restaura Unreal si se minimiza, anotando la hora. Las escenas de esas horas hay que revisarlas.
   Al restaurar, la ventana deja de estar maximizada y el visor queda más chico (1293 × 720): no afecta las cajas.
-- **Tamaño final (Camilo, 2026-11-01)**: primero 1002 imágenes (semillas 1-334) y luego, cuando él avise, otras 2000
-  sobre la misma carpeta: `--semilla-inicial 335 --escenas 666`, y volver a correr `armar_dataset.py`.
+- **Tamaño final (Camilo, 2026-11-01)**: 1002 imágenes (semillas 1-334) y otras 1998 sobre la misma carpeta, con
+  `pipeline/cadena_final.ps1`. Para ampliar, seguir desde la semilla 1001 y volver a correr `armar_dataset.py`.
 - Archivos sueltos que **no son nuestros** y nunca se han commiteado: `parkinglot.dxf` y `parkinglot.dxf~`
   (de Camilo). No borrarlos ni commitearlos sin preguntar.
 
@@ -387,7 +395,10 @@ citar al autor; Adrian y Jason son CC-BY-NC-SA: sin uso comercial y compartir ig
 ### Otros cambios posibles ya conversados
 - Más vegetación más allá de 3 m, carros, bicicletas, basura, cables entre postes.
 - Juntas y grietas del concreto: la foto de los pasillos las muestra cada pocos metros y el piso aún no las tiene.
-- Validar con fotos reales (`fotos_reales/`, vacío hasta ahora).
+- Reflectores por luz real y no solo por la altura del sol, para las tardes muy cerradas de lluvia. Charcos: con
+  lluvia se ven como manchas oscuras grandes.
+- No habrá validación con fotos reales: Camilo confirmó el 2026-11-01 que no es posible. Las métricas miden el
+  desempeño en imágenes sintéticas, no en las cámaras reales.
 
 ## 12. Pendientes y riesgos conocidos
 
