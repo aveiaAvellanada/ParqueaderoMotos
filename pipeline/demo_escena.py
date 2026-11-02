@@ -12,14 +12,17 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
+
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "Scripts"))
 sys.path.insert(0, str(RAIZ / "pipeline"))
 from clima import CLIMAS, plan_clima  # noqa: E402
-from evaluar_puestos import EN_PUESTO  # noqa: E402
+from evaluar_puestos import CERCA_FUERA, EN_PUESTO  # noqa: E402
 from generar_hojas import capas_hojas  # noqa: E402
-from layout_parqueadero import build_layout  # noqa: E402
-from motos import ACTORES_LIBRES, INCLINACION, SEPARACION, color_moto, modelos, poligono_moto, separados  # noqa: E402
+from layout_parqueadero import L, W, build_layout  # noqa: E402
+from motos import (ACTORES_LIBRES, INCLINACION, SEPARACION, color_moto, huella, modelos, poligono_moto,  # noqa: E402
+                   separados)
 from personas import cuadro, plan_completo  # noqa: E402
 
 SEMILLA_INICIAL = 1001          # las semillas 1 a 1000 son el dataset
@@ -30,6 +33,9 @@ X_FRANJA_OESTE = 215.0          # cm: a la izquierda, una moto en el piso queda 
 PASO_TOPE, CORRIDA_TOPE = 5.0, 30.0     # cm que se corre hacia el pasillo una moto que toca su tope
 CERCA = 300.0                   # cm: dos motos más lejos que esto no se pueden tocar
 HOLGURA_TOPE = 2.0              # cm, la de motos.agregar_desorden
+REFERENCIA = (195.0, 65.0)      # cm, largo y ancho de la moto con la que se decide si un puesto quedó invadido
+HOLGURA_ANCHO, HOLGURA_LARGO = 5.0, 10.0    # cm, las de motos.cabe
+RADIO_REFERENCIA = 450.0        # cm: un polígono más lejos que esto no estorba a la moto de referencia
 
 
 class ErrorEscena(ValueError):
@@ -230,3 +236,38 @@ def armar_plan(pedido, catalogo=None):
             _pasillo(a, cambio, k, pedido.semilla, catalogo)
     a["escena"]["motos"].sort(key=lambda m: m["id"])
     return a
+
+
+def cabe_referencia(puesto, polys, referencia=REFERENCIA):
+    """True si la moto de referencia cabe en el puesto sin tocar ninguno de los polígonos."""
+    largo, ancho = referencia
+    cerca = [q for q in polys if abs(q[0][0] - puesto["cx"]) < RADIO_REFERENCIA and abs(q[0][1] - puesto["cy"]) < RADIO_REFERENCIA]
+    c, s = math.cos(math.radians(puesto["yaw"])), math.sin(math.radians(puesto["yaw"]))
+    rango_a = max(0.0, (L - largo) / 2 + HOLGURA_LARGO)
+    rango_b = max(0.0, (W - ancho) / 2 + HOLGURA_ANCHO)
+    caja = ((-largo / 2, -ancho / 2), (largo / 2, ancho / 2))
+    for da in np.linspace(-rango_a, rango_a, 5):
+        for db in np.linspace(-rango_b, rango_b, 7):
+            poly = huella(caja, puesto["cx"] + da * c - db * s, puesto["cy"] + da * s + db * c, puesto["yaw"])
+            if all(separados(poly, q) for q in cerca):
+                return True
+    return False
+
+
+def verdad_puestos(escena, mapa, catalogo):
+    """Por puesto: "ocupado" si tiene su moto, "invadido" si no la tiene pero ya no cabe otra, y si no "libre"."""
+    polys = [poligono_moto(catalogo[m["modelo"]], m["x"], m["y"], m["yaw"]) for m in escena["motos"]]
+    ids = {m["id"] for m in escena["motos"] if m["estado"] in EN_PUESTO}
+    return np.array(["ocupado" if p["id"] in ids else "libre" if cabe_referencia(p, polys) else "invadido" for p in mapa])
+
+
+def calificar(verdad, estado):
+    """Compara lo que hay en un puesto con lo que dijo el modelo. Sin confirmar es duda, no falla."""
+    if estado == "sin_confirmar":
+        return "duda"
+    return "acierto" if (verdad == "libre") == (estado == "libre") else "falla"
+
+
+def calificar_pasillo(moto, fuera):
+    """Acierto si alguna moto fuera de puesto leída queda a menos de CERCA_FUERA de la moto puesta en el pasillo."""
+    return "acierto" if any(math.dist((moto["x"], moto["y"]), f) <= CERCA_FUERA for f in fuera) else "falla"

@@ -307,5 +307,34 @@ class PruebasMotos(unittest.TestCase):
             ds.validar_pedido(ds.Pedido(semilla=1001, **pedido))
 
 
+class PruebasVerdad(unittest.TestCase):
+    def test_reproduce_la_medicion_de_validacion(self):
+        invadidos = propias = 0
+        for s in ev.escenas_de("val"):
+            escena, _ = plan_completo(s, catalogo=catalogo)
+            invadidos += int((ds.verdad_puestos(escena, mapa, catalogo) == "invadido").sum())
+            polys = [poligono_moto(catalogo[m["modelo"]], m["x"], m["y"], m["yaw"]) for m in escena["motos"]]
+            propias += sum(not ds.cabe_referencia(puesto(m["id"]), polys) for m in escena["motos"]
+                           if m["estado"] == "mal_puesta")
+        self.assertEqual(invadidos, 234)
+        self.assertEqual(propias, 1858)
+
+    def test_lote_vacio_todo_libre(self):
+        self.assertEqual(set(ds.verdad_puestos({"motos": []}, mapa, catalogo)), {"libre"})
+
+    def test_calificar(self):
+        for verdad, estado, esperado in (("ocupado", "ocupado", "acierto"), ("invadido", "ocupado", "acierto"),
+                                         ("ocupado", "libre", "falla"), ("invadido", "libre", "falla"),
+                                         ("libre", "libre", "acierto"), ("libre", "ocupado", "falla"),
+                                         ("ocupado", "sin_confirmar", "duda"), ("libre", "sin_confirmar", "duda")):
+            self.assertEqual(ds.calificar(verdad, estado), esperado)
+
+    def test_pasillo_a_tres_metros(self):
+        moto = dict(x=1000.0, y=1000.0)
+        self.assertEqual(ds.calificar_pasillo(moto, [(1299.0, 1000.0)]), "acierto")
+        self.assertEqual(ds.calificar_pasillo(moto, [(1301.0, 1000.0)]), "falla")
+        self.assertEqual(ds.calificar_pasillo(moto, []), "falla")
+
+
 if __name__ == "__main__":
     unittest.main()
