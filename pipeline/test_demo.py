@@ -5,6 +5,7 @@ Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\test_demo.py [Cla
 import json
 import math
 import sys
+import tempfile
 import unittest
 from functools import lru_cache
 from pathlib import Path
@@ -334,6 +335,140 @@ class PruebasVerdad(unittest.TestCase):
         self.assertEqual(ds.calificar_pasillo(moto, [(1299.0, 1000.0)]), "acierto")
         self.assertEqual(ds.calificar_pasillo(moto, [(1301.0, 1000.0)]), "falla")
         self.assertEqual(ds.calificar_pasillo(moto, []), "falla")
+
+
+@lru_cache(maxsize=None)
+def lector_guardado():
+    return dr.Lector(detector_guardado)
+
+
+def lectura_val():
+    lector = lector_guardado()
+    imagenes = dict(zip(lector.camaras, escena_val()[0]))
+    return imagenes, lector.leer(imagenes)
+
+
+def resultado_de_prueba(cambios=(), elegidos=(), semilla=1001):
+    """El resultado de un pedido, con las imágenes guardadas de validación: sirve para la forma, no para los aciertos."""
+    pedido = ds.Pedido(semilla=semilla, cambios=list(cambios))
+    armado = ds.armar_plan(pedido, catalogo)
+    lector = lector_guardado()
+    _, lectura = lectura_val()
+    return dr.armar_resultado(pedido, armado, lectura, mapa, catalogo, lector.vistas, lector.pesos, elegidos)
+
+
+def guardar_prueba(carpeta, **campos):
+    r = resultado_de_prueba(**campos)
+    imagenes, lectura = lectura_val()
+    dr.guardar_ronda(carpeta, r, imagenes, lectura, mapa, lector_guardado().vistas)
+    return r
+
+
+class PruebasResultado(unittest.TestCase):
+    def setUp(self):
+        temporal = tempfile.TemporaryDirectory()
+        self.addCleanup(temporal.cleanup)
+        self.carpeta = Path(temporal.name)
+
+    def test_resultado_de_una_escena(self):
+        r = resultado_de_prueba(cambios=[poner(124, "sobre_linea", 1)])
+        self.assertEqual(sum(r["conteo"].values()), 340)
+        self.assertEqual(len(r["puestos"]), 340)
+        self.assertEqual(r["respuestas"][0]["puesto"], 124)
+        self.assertEqual(r["respuestas"][0]["verdad"], "ocupado")
+        self.assertEqual(set(r["respuestas"][0]["camaras"]), {"A", "B", "C"})
+        json.dumps(r)       # todo debe poder guardarse en JSON
+
+    def test_el_conteo_coincide_con_los_puestos(self):
+        r = resultado_de_prueba()
+        for clave, calificacion in (("aciertos", "acierto"), ("fallas", "falla"), ("dudas", "duda")):
+            self.assertEqual(r["conteo"][clave], sum(p["calificacion"] == calificacion for p in r["puestos"]))
+
+    def test_respuestas_sin_repetir_cambios_y_elegidos(self):
+        r = resultado_de_prueba(cambios=[poner(124, "bien")], elegidos=(124, 30))
+        self.assertEqual([a["puesto"] for a in r["respuestas"]], [124, 30])
+
+    def test_quitar_tambien_se_responde(self):
+        r = resultado_de_prueba(cambios=[{"tipo": "quitar", "puesto": 124}])
+        self.assertEqual(r["respuestas"][0]["puesto"], 124)
+        self.assertNotEqual(r["respuestas"][0]["verdad"], "ocupado")
+
+    def test_vecino_invadido(self):
+        p = puesto(124)
+        vecino = next(q for q in mapa if q["cx"] == p["cx"] - 100 and q["cy"] == p["cy"])["id"]
+        cambios = [{"tipo": "quitar", "puesto": vecino}, poner(124, "sobre_linea", 1)]
+
+        def invadido(semilla):      # solo una moto ancha deja al vecino sin lugar: depende del modelo que toque
+            escena = ds.armar_plan(ds.Pedido(semilla=semilla, cambios=cambios), catalogo)["escena"]
+            return ds.verdad_puestos(escena, [puesto(vecino)], catalogo)[0] == "invadido"
+
+        r = resultado_de_prueba(cambios=cambios, semilla=next(s for s in range(1001, 1041) if invadido(s)))
+        fila = next(v for v in r["vecinos"] if v["puesto"] == vecino)
+        self.assertEqual(fila["verdad"], "invadido")
+        self.assertNotIn("camaras", fila)
+        self.assertEqual(r["lote"]["verdad"]["invadidos"], len(r["vecinos"]))
+
+    def test_moto_en_el_pasillo(self):
+        r = resultado_de_prueba(cambios=[{"tipo": "pasillo", "x": 1000, "y": 356}])
+        self.assertEqual(len(r["pasillo"]), 1)
+        self.assertEqual((r["pasillo"][0]["x_m"], r["pasillo"][0]["y_m"]), (10.0, 3.56))
+        self.assertIn(r["pasillo"][0]["calificacion"], ("acierto", "falla"))
+
+    def test_lote_sin_listas_y_con_verdad(self):
+        r = resultado_de_prueba()
+        self.assertNotIn("puestos", r["lote"])
+        self.assertNotIn("fuera_de_puesto", r["lote"])
+        verdad = r["lote"]["verdad"]
+        self.assertEqual(verdad["libres"] + verdad["ocupados"] + verdad["invadidos"], 340)
+        escena = ds.armado_base(1001, catalogo=catalogo)["escena"]
+        self.assertEqual(verdad["motos"], len(escena["motos"]))
+        self.assertEqual(verdad["fuera_de_puesto"], verdad["motos"] - verdad["ocupados"])
+
+    def test_dibujar_lectura_no_toca_la_imagen(self):
+        imagenes, lectura = lectura_val()
+        lector = lector_guardado()
+        original = imagenes["A"].copy()
+        comun = pu.dibujar_vista(lector.vistas[0], original, lectura["estados"])
+        salida = dr.dibujar_lectura(lector.vistas[0], original, lectura["estados"], lectura["detecciones"][0])
+        resaltada = dr.dibujar_lectura(lector.vistas[0], original, lectura["estados"], lectura["detecciones"][0], {124})
+        np.testing.assert_array_equal(original, imagenes["A"])
+        self.assertEqual(salida.shape, original.shape)
+        self.assertTrue((salida != comun).any())
+        self.assertTrue((salida != resaltada).any())
+
+    def test_guardar_y_listar(self):
+        r = guardar_prueba(self.carpeta)
+        for nombre in ("A.jpg", "B.jpg", "C.jpg", "A_lectura.jpg", "B_lectura.jpg", "C_lectura.jpg", "mapa.png", "ronda.json"):
+            self.assertTrue((self.carpeta / r["id"] / nombre).exists(), nombre)
+        self.assertEqual(dr.listar_rondas(self.carpeta)[0]["id"], r["id"])
+        self.assertEqual(dr.leer_ronda(self.carpeta, r["id"])["semilla"], r["semilla"])
+
+    def test_historial_ignora_rondas_a_medias_o_danadas(self):
+        r = guardar_prueba(self.carpeta)
+        (self.carpeta / "20261102-120000_s1001").mkdir()         # sin ronda.json
+        (self.carpeta / "20261102-120100_s1002").mkdir()
+        (self.carpeta / "20261102-120100_s1002" / "ronda.json").write_text("{roto", encoding="utf-8")
+        (self.carpeta / "regresion").mkdir()
+        self.assertEqual([x["id"] for x in dr.listar_rondas(self.carpeta)], [r["id"]])
+
+    def test_historial_mas_reciente_primero(self):
+        for ident in ("20261102-120000_s1001", "20261102-130000_s1002"):
+            (self.carpeta / ident).mkdir()
+            (self.carpeta / ident / "ronda.json").write_text(json.dumps({"id": ident}), encoding="utf-8")
+        self.assertEqual([x["id"] for x in dr.listar_rondas(self.carpeta)], ["20261102-130000_s1002", "20261102-120000_s1001"])
+
+    def test_leer_ronda_que_no_existe_o_sale_de_la_carpeta(self):
+        self.assertIsNone(dr.leer_ronda(self.carpeta, "20261102-120000_s1001"))
+        self.assertIsNone(dr.leer_ronda(self.carpeta, "../../CLAUDE.md"))
+
+    def test_historial_de_carpeta_que_no_existe(self):
+        self.assertEqual(dr.listar_rondas(self.carpeta / "nada"), [])
+        self.assertEqual(dr.siguiente_semilla(self.carpeta / "nada"), 1001)
+
+    def test_siguiente_semilla(self):
+        self.assertEqual(dr.siguiente_semilla(self.carpeta), 1001)
+        (self.carpeta / "20261102-120000_s1004").mkdir()
+        self.assertEqual(dr.siguiente_semilla(self.carpeta), 1005)
 
 
 if __name__ == "__main__":
