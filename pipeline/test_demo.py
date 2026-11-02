@@ -4,6 +4,7 @@ Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\test_demo.py [Cla
 """
 import json
 import math
+import socket
 import sys
 import tempfile
 import threading
@@ -397,6 +398,10 @@ class PruebasResultado(unittest.TestCase):
         r = resultado_de_prueba(cambios=[poner(124, "bien")], elegidos=(124, 30))
         self.assertEqual([a["puesto"] for a in r["respuestas"]], [124, 30])
 
+    def test_el_puesto_elegido_va_primero(self):
+        r = resultado_de_prueba(cambios=[poner(124, "bien"), poner(200, "bien")], elegidos=(200,))
+        self.assertEqual([a["puesto"] for a in r["respuestas"]], [200, 124])
+
     def test_quitar_tambien_se_responde(self):
         r = resultado_de_prueba(cambios=[{"tipo": "quitar", "puesto": 124}])
         self.assertEqual(r["respuestas"][0]["puesto"], 124)
@@ -505,6 +510,22 @@ class PruebasSesion(unittest.TestCase):
         self.s = dr.Sesion(lector=lector_guardado(), fabrica_unreal=self.fabrica, carpeta=self.carpeta)
         self.s.conectar()
         self.pedido = ds.Pedido(semilla=1001)
+
+    def test_comprobar_sigue_conectada_con_el_puerto_abierto(self):
+        with mock.patch.object(dr, "puerto_abierto", return_value=True):
+            self.assertTrue(self.s.comprobar())
+        self.assertTrue(self.s.conectada)
+
+    def test_comprobar_nota_que_unreal_se_cerro(self):
+        with mock.patch.object(dr, "puerto_abierto", return_value=False):
+            self.assertFalse(self.s.comprobar())
+        self.assertFalse(self.s.conectada)
+
+    def test_puerto_abierto_mira_quien_escucha(self):
+        with socket.create_server(("127.0.0.1", 0)) as escucha:
+            url = f"http://127.0.0.1:{escucha.getsockname()[1]}/mcp"
+            self.assertTrue(dr.puerto_abierto(url))
+        self.assertFalse(dr.puerto_abierto(url, espera=0.2))
 
     def _anotar(self, nombre):
         def funcion(*args, **campos):
@@ -955,6 +976,35 @@ class PruebasPanel(unittest.TestCase):
         self.sesion.fallar_en = "conectar"
         self.mantener(espera=0)
         self.esperar(lambda: "Restaurar paquetes" in (self.panel.mensaje or ""))
+
+    def test_mantener_conexion_nota_que_unreal_se_cerro_en_reposo(self):
+        self.sesion.cerrada = True
+        self.sesion.fallar_en = "conectar"
+        self.mantener()
+        self.esperar(lambda: self.get("/api/estado")["unreal"] == "sin_conexion")
+        self.sesion.cerrada, self.sesion.fallar_en = False, None
+        self.esperar(lambda: self.get("/api/estado")["unreal"] == "listo")
+        self.assertIn("aplicar", self.sesion.operaciones)
+
+    def test_comprobar_espera_a_la_operacion_en_curso(self):
+        self.sesion.cerrada = True
+        with self.panel.candado:
+            self.panel.comprobar()
+        self.assertTrue(self.sesion.conectada)
+
+    def test_no_admite_otro_servidor_en_el_mismo_puerto(self):
+        with self.assertRaises(OSError):
+            pd.crear_servidor(self.panel, self.servidor.server_address[1])
+
+    def test_el_puerto_se_puede_reabrir_al_terminar(self):
+        otro = pd.crear_servidor(self.panel, 0)
+        puerto = otro.server_address[1]
+        threading.Thread(target=otro.serve_forever, daemon=True).start()
+        self.base = f"http://127.0.0.1:{puerto}"
+        self.get("/api/estado")
+        otro.shutdown()
+        otro.server_close()
+        pd.crear_servidor(self.panel, puerto).server_close()
 
 
 class PruebasVentanas(unittest.TestCase):

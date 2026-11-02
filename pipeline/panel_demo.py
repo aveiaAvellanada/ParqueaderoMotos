@@ -115,6 +115,16 @@ class Panel:
             self.operacion = self.paso = None
             self.candado.release()
 
+    def comprobar(self):
+        """Con el panel en reposo nadie llama a Unreal: sin esto diría que está listo aunque se haya cerrado."""
+        if self.terminando or not self.candado.acquire(blocking=False):
+            return
+        try:
+            if not self.sesion.comprobar():
+                self.conexion, self.mensaje = "sin_conexion", "Unreal no responde"
+        finally:
+            self.candado.release()
+
     def lanzar(self, nombre, funcion):
         """Corre la operación en un hilo. False si ya hay otra."""
         if not self.candado.acquire(blocking=False):
@@ -261,9 +271,14 @@ class Manejador(BaseHTTPRequestHandler):
             self._json(409, dict(error=str(e)))
 
 
+class Servidor(ThreadingHTTPServer):
+    """Sin reutilizar la dirección: en Windows dejaría abrir un segundo panel en el mismo puerto, con otra escena."""
+    allow_reuse_address = False
+
+
 def crear_servidor(panel, puerto=PUERTO):
     """Solo escucha en este equipo: al panel se llega por el escritorio remoto, no por la red."""
-    servidor = ThreadingHTTPServer(("127.0.0.1", puerto), Manejador)
+    servidor = Servidor(("127.0.0.1", puerto), Manejador)
     servidor.daemon_threads = True
     servidor.panel = panel
     panel.servidor = servidor
@@ -274,7 +289,9 @@ def mantener_conexion(panel, detener, cada=REINTENTO, espera=ESPERA_AVISO):
     """Hasta que detener se active, conecta cuando no hay Unreal: al arrancar o si se cae a mitad de la demostración."""
     limite = time.monotonic() + espera
     while not detener.is_set():
-        if not panel.sesion.conectada:
+        if panel.sesion.conectada:
+            panel.comprobar()
+        else:
             panel.conectar(limite)
         detener.wait(cada)
 

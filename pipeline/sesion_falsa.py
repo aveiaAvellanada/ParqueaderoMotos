@@ -40,6 +40,7 @@ class SesionFalsa:
         self.operaciones = []
         self.avance = lambda paso: None
         self.conectada = True
+        self.cerrada = False        # Unreal se cerró sin que ninguna operación se enterara
         self.vista = "general"
         self.catalogo = modelos()
 
@@ -59,6 +60,10 @@ class SesionFalsa:
     def conectar(self):
         self.conectada = True
         self._operar("conectar")
+
+    def comprobar(self):
+        self.conectada = self.conectada and not self.cerrada
+        return self.conectada
 
     def aplicar(self, pedido):
         self._operar("aplicar")

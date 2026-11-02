@@ -729,8 +729,8 @@ async function abrirHistorial() {
   for (const t of ["Ronda", "Escena", "Pregunta", "Respuesta", "En los 340 puestos"]) cabeza.append(html("th", t));
   tabla.append(cabeza);
   for (const r of rondas) {
-    const preguntas = [...r.respuestas, ...r.pasillo];
-    if (r.id >= inicio) for (const p of preguntas) suma[p.calificacion]++;
+    const pregunta = r.respuestas[0] ?? r.pasillo.at(-1);
+    if (r.id >= inicio && pregunta) suma[pregunta.calificacion]++;
     const tr = html("tr");
     const abrir = html("button", `${r.id.slice(9, 11)}:${r.id.slice(11, 13)}`);
     abrir.addEventListener("click", () => abrirRonda(r.id));

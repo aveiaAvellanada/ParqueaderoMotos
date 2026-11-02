@@ -5,6 +5,7 @@ import argparse
 import json
 import math
 import re
+import socket
 import sys
 import time
 from collections import Counter
@@ -13,6 +14,7 @@ from dataclasses import asdict
 from datetime import datetime
 from http.client import HTTPException
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import cv2
 import numpy as np
@@ -32,7 +34,7 @@ from evaluar_puestos import CONF_GUARDADA, IMGSZ, MAX_DET, PESOS  # noqa: E402
 from generar_hojas import poblar_hojas  # noqa: E402
 from poblar_motos import poblar  # noqa: E402
 from poblar_personas import poblar_personas  # noqa: E402
-from unreal_mcp import NIVEL, SCENE, ErrorUnreal, Unreal, rotacion_hacia  # noqa: E402
+from unreal_mcp import NIVEL, SCENE, URL, ErrorUnreal, Unreal, rotacion_hacia  # noqa: E402
 from vigilar_puestos import guardar_atomico  # noqa: E402
 
 CARPETA = RAIZ / "runs" / "demo"
@@ -135,7 +137,7 @@ def armar_resultado(pedido, armado, lectura, mapa, catalogo, vistas, pesos, pues
              for p, e, q, v in zip(mapa, lectura["estados"], lectura["prob"], verdad)]
     indice = {p["id"]: k for k, p in enumerate(mapa)}
     respuestas = []
-    for ident in dict.fromkeys([c["puesto"] for c in pedido.cambios if "puesto" in c] + list(puestos_elegidos)):
+    for ident in dict.fromkeys(list(puestos_elegidos) + [c["puesto"] for c in pedido.cambios if "puesto" in c]):
         k = indice[ident]
         votos = pu.votos(lectura["rasgos"], pesos, k)
         respuestas.append(dict(filas[k], camaras={v.nombre: dict(cubre=bool(v.cubre[k]), voto=round(voto, 2))
@@ -233,6 +235,16 @@ class SinUnreal(RuntimeError):
     """Unreal no responde. Su mensaje se muestra en el panel."""
 
 
+def puerto_abierto(url=URL, espera=1.0):
+    """True si hay quien escuche en el puerto del servidor MCP."""
+    partes = urlsplit(url)
+    try:
+        with socket.create_connection((partes.hostname, partes.port), espera):
+            return True
+    except OSError:
+        return False
+
+
 class Sesion:
     """El editor abierto y listo para rondas. Todo lo que le pasa a Unreal se vuelve SinUnreal: basta con conectar otra vez."""
 
@@ -250,6 +262,12 @@ class Sesion:
     def _perder(self):
         self.r = self.aplicado = self.armado = None
         visor._ref_consola.clear()
+
+    def comprobar(self):
+        """False si Unreal se cerró. Solo mira el puerto: una llamada se quedaría esperando detrás de un cuadro modal."""
+        if self.conectada and not puerto_abierto():
+            self._perder()
+        return self.conectada
 
     def _con_unreal(self, funcion):
         if self.r is None:
