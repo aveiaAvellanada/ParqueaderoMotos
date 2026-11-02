@@ -1,9 +1,14 @@
-"""Muestra en vivo el avance de la generación del dataset. Solo lee archivos: no toca Unreal ni la captura.
+"""Muestra en vivo el avance de la generación del dataset o del entrenamiento. Solo lee archivos: no toca Unreal,
+la captura ni el entrenamiento.
 
 Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\progreso.py [--total 1002] [--carpeta dataset\\crudo]
-Se actualiza cada 10 s; se cierra con Ctrl+C sin afectar la generación.
+     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\progreso.py --entreno prueba
+     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\progreso.py --total 3000 --despues final
+Con --despues muestra la generación y, cuando llega al total, pasa al entrenamiento de ese nombre.
+Se actualiza cada 10 s; se cierra con Ctrl+C sin afectar lo que esté corriendo.
 """
 import argparse
+import csv
 import re
 import time
 from datetime import datetime, timedelta
@@ -44,19 +49,51 @@ def medir(carpeta, log, total):
         print(f"\nATENCIÓN, el registro tiene errores: {errores[-1][:110]}")
 
 
+def medir_entreno(nombre):
+    """Avance de pipeline/entrenar.py: una línea por época y, al final, la evaluación por franja de luz."""
+    log = RAIZ / "dataset" / f"entreno_{nombre}_log.txt"
+    lineas = log.read_text(encoding="utf-8", errors="replace").splitlines() if log.exists() else []
+    epocas = [ln for ln in lineas if ln.startswith("Época ")]
+    for ln in epocas[-12:]:
+        print(ln)
+    if not epocas:
+        print("Todavía no termina la primera época.")
+        return
+    evaluacion = [ln for ln in lineas if re.match(r"\w+: \d+ imágenes", ln)]
+    if evaluacion:
+        print("\nTerminó. Evaluación con el conjunto de prueba:")
+        print("\n".join(evaluacion))
+        return
+    hecha, total = map(int, re.match(r"Época (\d+)/(\d+)", epocas[-1]).groups())
+    with open(RAIZ / "runs" / "motos" / nombre / "results.csv", encoding="utf-8") as f:
+        tiempos = [float(fila["time"]) for fila in csv.DictReader(f)]
+    por_epoca = tiempos[-1] / len(tiempos)
+    faltan = (total - hecha) * por_epoca
+    print(f"\n{por_epoca / 60:.1f} min por época. Falta como máximo {duracion(faltan)}, "
+          f"hasta las {(datetime.now() + timedelta(seconds=faltan)).strftime('%H:%M')}; puede parar antes si deja de mejorar.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--total", type=int, default=1002)
     ap.add_argument("--carpeta", default="dataset/crudo")
+    ap.add_argument("--entreno", help="nombre del entrenamiento, en vez de la generación")
+    ap.add_argument("--despues", help="entrenamiento que sigue a la generación")
     args = ap.parse_args()
     carpeta = RAIZ / args.carpeta
     log = carpeta.with_name(f"{carpeta.name}_log.txt")
     try:
         while True:
             print("\033[2J\033[H", end="")
-            print(f"Generación del dataset, {datetime.now().strftime('%H:%M:%S')}\n")
-            medir(carpeta, log, args.total)
-            print("\nSe actualiza cada 10 s. Ctrl+C cierra esto sin afectar la generación.")
+            entreno = args.entreno
+            if args.despues and len(list((carpeta / "images").glob("*.jpg"))) >= args.total:
+                entreno = args.despues
+            print(f"{'Entrenamiento' if entreno else 'Generación del dataset'}, {datetime.now().strftime('%H:%M:%S')}\n")
+            if entreno:
+                medir_entreno(entreno)
+            else:
+                medir(carpeta, log, args.total)
+            print("\nSe actualiza cada 10 s. Ctrl+C cierra esto sin afectar lo que esté corriendo.")
             time.sleep(10)
     except KeyboardInterrupt:
         pass

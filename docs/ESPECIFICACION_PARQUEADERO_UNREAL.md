@@ -192,7 +192,7 @@ Hay 3 postes. Cada uno lleva una cámara de seguridad a 6 m de altura (Z = 600).
 - Altura de la caseta (2,80 m), alto de los topes (12 cm), Ø de los postes (20 cm) y alturas de los árboles: estimaciones, sin medir.
 - Posiciones de caseta, postes y árboles: ±30 cm (medidas sobre foto satelital).
 - La noche se simula con los reflectores (Camilo, 2026-11-01). Falta saber si las cámaras reales tienen iluminación infrarroja.
-- Idealmente, el equipo validará el modelo con fotos reales del parqueadero. Si eso se concreta, las vistas de las cámaras deben parecerse a las fotos reales; Camilo puede pasarte fotos de referencia.
+- El modelo no se validará con fotos reales del parqueadero: Camilo confirmó el 2026-11-01 que no es posible. La evaluación se hace solo con el conjunto de prueba sintético.
 
 ### 10.1 Anotado durante la construcción (fases 0–2, 2026-10-30)
 

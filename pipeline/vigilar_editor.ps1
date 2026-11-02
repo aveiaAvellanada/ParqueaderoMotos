@@ -1,9 +1,9 @@
 # Vigila el editor mientras corre capturar_dataset.py: mantiene despierto el equipo y, si Unreal se minimiza, lo restaura
-# sin quitar el foco y anota la hora.
+# sin quitar el foco y anota la hora. Cada 5 minutos anota la temperatura de la GPU y la velocidad del ventilador.
 # Con el editor minimizado las capturas salen con la exposición desajustada, así que las escenas de esas horas hay que
 # revisarlas (compararlas con el log de la generación).
-# Uso: pwsh -File pipeline\vigilar_editor.ps1 dataset\crudo_restauraciones.txt
-param([string]$registro)
+# Uso: pwsh -File pipeline\vigilar_editor.ps1 dataset\crudo_restauraciones.txt [dataset\crudo_temperaturas.txt]
+param([string]$registro, [string]$temperaturas = 'dataset\crudo_temperaturas.txt')
 
 Add-Type -Namespace Vigilancia -Name Ventanas -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n);
@@ -20,7 +20,11 @@ function Capturando {
 }
 
 Start-Sleep -Seconds 30
+$vueltas = 0
 while (Capturando) {
+    if ($vueltas++ % 30 -eq 0) {
+        Add-Content -Path $temperaturas -Value "$(Get-Date -Format 'yyyy-MM-dd HH:mm') $(nvidia-smi --query-gpu=temperature.gpu,fan.speed --format=csv,noheader)"
+    }
     $editor = Get-Process UnrealEditor -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like 'ParqueaderoMotos*' }
     if ($editor -and [Vigilancia.Ventanas]::IsIconic($editor.MainWindowHandle)) {
         [void][Vigilancia.Ventanas]::ShowWindow($editor.MainWindowHandle, 4)    # SW_SHOWNOACTIVATE

@@ -21,7 +21,8 @@ Con 8 GB de VRAM y 16 GB de RAM, evita tener el editor de Unreal y un entrenamie
 | `pipeline/` | Scripts de Python (captura, conversión a formato YOLO, entrenamiento) | sí |
 | `pipeline/.venv/` | Entorno virtual de Python 3.11 | no |
 | `dataset/` | Dataset sintético generado | no (solo `.gitkeep`) |
-| `fotos_reales/` | Fotos reales para validar | no (solo `.gitkeep`) |
+| `fotos_reales/` | Sin uso: no habrá fotos reales, se evalúa solo con datos sintéticos (decisión de Camilo, 2026-11-01) | no (solo `.gitkeep`) |
+| `runs/`, `weights/` | Salidas de entrenamiento y pesos de Ultralytics | no |
 | `personas/` | Zips de los modelos de personas (Sketchfab) | no |
 
 Nada de datos ni del pipeline va dentro de `Content/`.
@@ -76,6 +77,16 @@ Nada de datos ni del pipeline va dentro de `Content/`.
 - `aspecto_camara.py`: lo que le hace una cámara real a la imagen (lente gran angular con distorsión fija por cámara, tono y color pobres, viñeta, ruido, definición reducida, gotas con lluvia, fecha y hora, compresión). `anotacion.anotar` calcula las cajas con esa misma distorsión; las máscaras guardadas no la tienen.
 - El visor debe estar en vista de juego, FOV 102° (lo necesario para recortar 16:9 a los 98° que se capturan; el lente los deja en ~90°), porcentaje de pantalla 100 y en tiempo real; `capturar_dataset.py` lo comprueba y lo ajusta al empezar en los menús de la barra del visor (si otra ventana flotante la tapa, solo avisa: esos ajustes se quedan puestos mientras el editor siga abierto). La imagen se captura con antialiasing y la máscara sin él (`ShowFlag.AntiAliasing` por la consola del editor). Detalle en la sección 10.1 de la especificación.
 - Unas 3 escenas por minuto (3 imágenes por escena). No hace falta que el editor tenga el foco ("Usar menos CPU en segundo plano" está desactivado), pero no debe estar minimizado ni tocarse el visor mientras captura.
+
+## Entrenamiento (pipeline/)
+
+- `pipeline/entrenar.py [--nombre prueba] [--epocas 40] [--imgsz 960] [--batch 4]`: YOLO26s preentrenado sobre `dataset/motos_yolo`; al terminar evalúa el conjunto de prueba por franja y lluvia (`--solo-evaluar <pesos>` repite solo eso). Salida en `runs/motos/<nombre>/`: `weights/best.pt`, gráficas y `evaluacion.json`. Lanzarlo con la salida en `dataset/entreno_<nombre>_log.txt` para verlo en vivo con `pipeline/progreso.py --entreno <nombre>`.
+- Con el editor abierto y el tiempo real del visor apagado caben `--imgsz 960 --batch 4`: la GPU va a 62-69 °C, 1,2 min por época con 705 imágenes. No usar el editor mientras tanto: la VRAM queda casi llena. Al terminar una captura hay que apagar ese tiempo real a mano (`visor._poner_casilla(u, 2, "Visor en tiempo real", False)`) porque la GPU sigue al 97 % sin capturar; `capturar_dataset.py` lo reactiva al empezar.
+- `pipeline/cadena_final.ps1 [-Escenas 1000] [-Epocas 40] [-Imgsz 1280]`: cadena sin supervisión (captura con `vigilar_editor.ps1`, armado, cierre forzado del editor y entrenamiento `final` con batch 3, o 2 si falla). `capturar_dataset.py` salta las escenas hechas, así que relanzarla continúa donde iba; los pasos quedan en `dataset/cadena_log.txt` y las temperaturas de la GPU en `dataset/crudo_temperaturas.txt`. Avance: `progreso.py --total 3000 --despues final`. Tras el cierre forzado, el editor puede abrir con "Restaurar paquetes": omitirlo. `pipeline/cerrar_al_terminar.ps1`, lanzado aparte, espera a que acabe la cadena (bien o mal) y cierra todo lo de Unreal y el avance en vivo, para que la GPU no siga cargada; con `-Apagar` además apaga el equipo 15 minutos después (se cancela con `shutdown /a`).
+- Prueba del 2026-11-01 (1002 imágenes, 40 épocas, datos sintéticos): mAP50 0,973 y mAP50-95 0,761 en prueba. Día 0,979, transición 0,979, noche 0,947. Las pérdidas se concentran en las motos lejanas de noche (recall del 86 % entre 24 y 40 px) y en la fila apretada del fondo. Unos 40-55 % de los falsos positivos caen sobre motos que existen pero se descartaron a propósito.
+- Modelo final del 2026-11-02: `runs/motos/final/weights/best.pt` (3000 imágenes de 1000 escenas, semillas 1-1000; 40 épocas a `--imgsz 1280 --batch 3`, 2 h, 3 min por época, GPU a 72 °C como máximo). En prueba (300 imágenes sintéticas): mAP50 0,987, mAP50-95 0,843, precisión 0,955, recall 0,954. mAP50 / mAP50-95: día 0,990 / 0,855, transición 0,989 / 0,846, lluvia 0,982 / 0,813, noche 0,980 / 0,811, cámara A 0,984 / 0,812, B 0,992 / 0,864, C 0,984 / 0,849. Detalle en `runs/motos/final/evaluacion.json`.
+- Copia en GitHub: Release `modelo-final-v1` con `best.pt` y `motos_yolo.tar` (`dataset/motos_yolo` sin los `.cache`, hecho con `tar -cf dataset/motos_yolo.tar --exclude='*.cache' -C dataset motos_yolo`). Para recuperarlos: `gh release download modelo-final-v1 --repo aveiaAvellanada/ParqueaderoMotos --dir descarga` y `tar -xf descarga/motos_yolo.tar -C dataset`. `dataset/crudo` no está en la Release: tiene las mismas imágenes con otra estructura.
+- La GPU tiene objetivo de 83 °C (`nvidia-smi -q -d TEMPERATURE`). La captura la lleva a 76-87 °C y por encima del objetivo baja un poco la frecuencia: 10,6 min acumulados de `SW Thermal Slowdown` en `nvidia-smi -q -d PERFORMANCE` tras la captura de las 3000 imágenes, 0 de `HW Thermal Slowdown`.
 
 ## Python (pipeline/.venv)
 

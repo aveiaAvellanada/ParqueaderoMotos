@@ -42,7 +42,8 @@ Plugins/*/Intermediate/
 /pipeline/.venv/
 __pycache__/
 *.pyc
-# Salidas de entrenamiento de ultralytics
+# Salidas de entrenamiento de ultralytics y pesos que descarga
+weights/
 runs/
 
 # --- Claude Code (ajustes personales) ---
