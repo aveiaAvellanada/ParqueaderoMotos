@@ -21,6 +21,8 @@ La universidad no les da acceso a los videos de sus cámaras de seguridad, así 
 
 Objetivo final: un dataset de imágenes (vista de esas cámaras) con anotaciones en formato YOLO, de la clase `moto`. Debe parecerse lo más posible a lo que verían las cámaras reales, porque el modelo entrenado con esto tiene que funcionar con video real.
 
+Sobre ese detector, el trabajo debe decir en todo momento cuántos puestos hay libres, dónde están y cuántas motos hay, juntando las 3 cámaras (Camilo, 2026-11-02; fase 7).
+
 ## 2. Entorno técnico (ya configurado)
 
 - Windows. Proyecto: `C:\Users\camil\Documents\ParqueaderoMotos`. Unreal Engine 5.8.
@@ -183,6 +185,9 @@ Hay 3 postes. Cada uno lleva una cámara de seguridad a 6 m de altura (Z = 600).
 - Aceptación: 50 imágenes revisadas con cajas dibujadas por OpenCV, con las cajas bien puestas.
 
 **Fase 6: dataset completo.** Generación en lote, separación 70/20/10 por escena, un `data.yaml` listo para entrenar (por ejemplo con YOLO) y un README corto del dataset.
+
+**Fase 7: puestos libres.** Lectura de los 340 puestos juntando las 3 cámaras, en imágenes y en video, con conteo de libres, ocupados y motos, y la ubicación en metros de cada puesto.
+- Aceptación: medir contra la verdad de cada escena de prueba, por franja y por ocupación. Resultado en la sección "Puestos libres" de `CLAUDE.md`.
 
 ## 10. Supuestos y por confirmar con Camilo
 
