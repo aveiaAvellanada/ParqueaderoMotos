@@ -7,9 +7,11 @@ import math
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 from unittest import mock
+from urllib.error import URLError
 
 import cv2
 import numpy as np
@@ -469,6 +471,173 @@ class PruebasResultado(unittest.TestCase):
         self.assertEqual(dr.siguiente_semilla(self.carpeta), 1001)
         (self.carpeta / "20261102-120000_s1004").mkdir()
         self.assertEqual(dr.siguiente_semilla(self.carpeta), 1005)
+
+
+class PruebasSesion(unittest.TestCase):
+    def setUp(self):
+        temporal = tempfile.TemporaryDirectory()
+        self.addCleanup(temporal.cleanup)
+        self.carpeta = Path(temporal.name)
+        self.orden = []
+        self.m = {}
+        for dueno, nombres in ((dr, ("aplicar_escena", "capturar_escena", "preparar_visor", "cargar_recursos", "mover_visor",
+                                     "restaurar_visor", "ajustar_fov", "marcadores_visibles")),
+                               (dr.visor, ("inmersivo", "fijar_fov", "_poner_casilla"))):
+            for nombre in nombres:
+                parche = mock.patch.object(dueno, nombre)
+                self.m[nombre] = parche.start()
+                self.addCleanup(parche.stop)
+                self.m[nombre].side_effect = self._anotar(nombre)
+        self.m["capturar_escena"].return_value = lectura_val()[0]
+        self.m["capturar_escena"].side_effect = None
+        poses = {c: ((float(i), 0.0, 0.0), (0.0, 0.0, 0.0)) for i, c in enumerate("ABC")}
+        self.m["cargar_recursos"].side_effect = None
+        self.m["cargar_recursos"].return_value = mock.Mock(catalogo=catalogo, poses=poses)
+        self.fabrica = mock.Mock()
+        self.fabrica.return_value.herramienta.return_value = dr.NIVEL
+        self.s = dr.Sesion(lector=lector_guardado(), fabrica_unreal=self.fabrica, carpeta=self.carpeta)
+        self.s.conectar()
+        self.pedido = ds.Pedido(semilla=1001)
+
+    def _anotar(self, nombre):
+        def funcion(*args, **campos):
+            self.orden.append((nombre, args[1]) if nombre == "inmersivo" else nombre)
+            return mock.DEFAULT
+        return funcion
+
+    def test_no_reaplica_si_el_pedido_no_cambio(self):
+        self.s.aplicar(self.pedido)
+        self.s.preguntar(self.pedido)
+        self.assertEqual(self.m["aplicar_escena"].call_count, 1)
+
+    def test_reaplica_si_el_pedido_cambio(self):
+        self.s.aplicar(self.pedido)
+        self.s.preguntar(replace(self.pedido, hora="20:30"))
+        self.assertEqual(self.m["aplicar_escena"].call_count, 2)
+
+    def test_reaplica_si_cambio_la_lista_de_cambios_del_mismo_pedido(self):
+        pedido = ds.Pedido(semilla=1001, cambios=[])
+        self.s.aplicar(pedido)
+        pedido.cambios.append(poner(124, "bien"))
+        self.s.preguntar(pedido)
+        self.assertEqual(self.m["aplicar_escena"].call_count, 2)
+
+    def test_preguntar_sin_aplicar_antes(self):
+        r = self.s.preguntar(self.pedido)
+        self.assertEqual(self.m["aplicar_escena"].call_count, 1)
+        self.assertEqual(dr.listar_rondas(self.carpeta)[0]["id"], r["id"])
+
+    def test_pedido_imposible_no_toca_unreal(self):
+        with self.assertRaises(ds.ErrorEscena):
+            self.s.aplicar(ds.Pedido(semilla=1))
+        self.m["aplicar_escena"].assert_not_called()
+        self.assertTrue(self.s.conectada)
+
+    def test_avisa_los_pasos_y_guarda_los_tiempos(self):
+        pasos = []
+        self.s.avance = pasos.append
+        r = self.s.preguntar(self.pedido)
+        self.assertEqual(pasos, ["escena", "camaras", "yolo", "puestos", "listo"])
+        self.assertEqual(set(r["tiempos"]), {"escena", "camaras", "yolo", "puestos"})
+
+    def test_aviso_del_detector_llega_al_resultado(self):
+        def detector(imagenes):
+            return escena_val()[1]
+        detector.aviso = dr.AVISO_PROCESADOR
+        s = dr.Sesion(lector=dr.Lector(detector), fabrica_unreal=self.fabrica, carpeta=self.carpeta)
+        s.conectar()
+        self.assertIn(dr.AVISO_PROCESADOR, s.preguntar(self.pedido)["avisos"])
+
+    def test_se_cae_unreal_y_vuelve(self):
+        dr.visor._ref_consola["ref"] = "tb1"
+        self.m["capturar_escena"].side_effect = URLError("refused")
+        with self.assertRaises(dr.SinUnreal):
+            self.s.preguntar(self.pedido)
+        self.assertFalse(self.s.conectada)
+        self.assertEqual(dr.visor._ref_consola, {})
+        self.m["capturar_escena"].side_effect = None
+        self.s.conectar()
+        self.assertTrue(self.s.conectada)
+        self.assertEqual(self.fabrica.call_count, 2)        # sesión MCP y recursos nuevos
+
+    def test_tras_reconectar_vuelve_a_aplicar(self):
+        self.s.aplicar(self.pedido)
+        self.m["capturar_escena"].side_effect = URLError("refused")
+        with self.assertRaises(dr.SinUnreal):
+            self.s.preguntar(self.pedido)
+        self.m["capturar_escena"].side_effect = None
+        self.s.conectar()
+        self.s.preguntar(self.pedido)
+        self.assertEqual(self.m["aplicar_escena"].call_count, 2)
+
+    def test_no_guarda_ronda_si_falla(self):
+        self.m["capturar_escena"].side_effect = dr.ErrorUnreal("se cayó")
+        with self.assertRaises(dr.SinUnreal):
+            self.s.preguntar(self.pedido)
+        self.assertEqual(dr.listar_rondas(self.carpeta), [])
+
+    def test_sin_conectar(self):
+        s = dr.Sesion(lector=lector_guardado(), fabrica_unreal=self.fabrica, carpeta=self.carpeta)
+        self.assertFalse(s.conectada)
+        for llamada in (lambda: s.aplicar(self.pedido), lambda: s.preguntar(self.pedido), lambda: s.ir_a("general")):
+            with self.assertRaises(dr.SinUnreal):
+                llamada()
+
+    def test_conectar_sin_unreal(self):
+        self.fabrica.return_value.herramienta.side_effect = URLError("refused")
+        s = dr.Sesion(lector=lector_guardado(), fabrica_unreal=self.fabrica, carpeta=self.carpeta)
+        with self.assertRaises(dr.SinUnreal):
+            s.conectar()
+        self.assertFalse(s.conectada)
+
+    def test_conectar_con_otro_nivel(self):
+        self.fabrica.return_value.herramienta.return_value = "/Game/Otro"
+        s = dr.Sesion(lector=lector_guardado(), fabrica_unreal=self.fabrica, carpeta=self.carpeta)
+        with self.assertRaises(dr.SinUnreal):
+            s.conectar()
+        self.m["preparar_visor"].reset_mock()
+        self.assertFalse(s.conectada)
+
+    def test_conectar_sale_de_inmersivo_antes_de_preparar_el_visor(self):
+        self.assertEqual(self.orden[:6], [("inmersivo", False), "marcadores_visibles", "preparar_visor", ("inmersivo", dr.INMERSIVO),
+                                          "ajustar_fov", "mover_visor"])
+
+    def test_cerrar_devuelve_el_editor(self):
+        del self.orden[:]
+        self.s.cerrar()
+        self.assertEqual(self.orden, [("inmersivo", False), "fijar_fov", "restaurar_visor", "_poner_casilla"])
+        self.assertEqual(self.m["_poner_casilla"].call_args.args[1:], (2, "Visor en tiempo real", False))
+        self.assertFalse(self.s.conectada)
+
+    def test_cerrar_sin_unreal_no_falla(self):
+        self.m["restaurar_visor"].side_effect = URLError("refused")
+        self.s.cerrar()
+        self.assertFalse(self.s.conectada)
+        self.s.cerrar()
+
+    def test_vuelve_a_la_ultima_vista(self):
+        self.s.ir_a("puesto:124")
+        pose = self.m["mover_visor"].call_args
+        self.m["mover_visor"].reset_mock()
+        self.s.preguntar(self.pedido)
+        self.assertEqual(self.m["mover_visor"].call_args, pose)
+
+    def test_vistas(self):
+        self.s.ir_a("general")
+        self.assertEqual(self.m["mover_visor"].call_args.args[1:], dr.vista_general())
+        self.s.ir_a("B")
+        self.assertEqual(self.m["mover_visor"].call_args.args[1:], self.s.r.poses["B"])
+        self.s.ir_a("puesto:124")
+        origen, rotacion = self.m["mover_visor"].call_args.args[1:]
+        np.testing.assert_allclose(origen, (370.0, 1838.0 - 600.0, 260.0), atol=1e-6)
+        self.assertLess(rotacion[0], 0)
+
+    def test_vista_invalida(self):
+        for vista in ("puesto:999", "D", "puesto:", "", None):
+            with self.assertRaises(ds.ErrorEscena):
+                self.s.ir_a(vista)
+
+
 
 
 if __name__ == "__main__":

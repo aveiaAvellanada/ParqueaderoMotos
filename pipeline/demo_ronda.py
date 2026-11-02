@@ -1,13 +1,17 @@
 """Una ronda de la demostración: aplica la escena en Unreal, captura las 3 cámaras por la misma ruta del dataset y lee
 los puestos con YOLO y la etapa de puestos, sin tocar nada de lo entrenado.
 """
+import argparse
 import json
+import math
 import re
 import sys
 import time
 from collections import Counter
+from copy import deepcopy
 from dataclasses import asdict
 from datetime import datetime
+from http.client import HTTPException
 from pathlib import Path
 
 import cv2
@@ -19,13 +23,16 @@ sys.path.insert(0, str(RAIZ / "pipeline"))
 import aspecto_camara as aspecto  # noqa: E402
 import demo_escena as ds  # noqa: E402
 import puestos as pu  # noqa: E402
-from capturar_dataset import ESPERA_ESCENA, capturar_imagenes, mover_visor, variar_camaras  # noqa: E402
+import visor  # noqa: E402
+from capturar_dataset import (ESPERA_ESCENA, ajustar_fov, capturar_imagenes, cargar_recursos, mover_visor,  # noqa: E402
+                              preparar_visor, restaurar_visor, variar_camaras)
+from capturar_vistas import marcadores_visibles  # noqa: E402
 from clima import aplicar_clima  # noqa: E402
 from evaluar_puestos import CONF_GUARDADA, IMGSZ, MAX_DET, PESOS  # noqa: E402
 from generar_hojas import poblar_hojas  # noqa: E402
 from poblar_motos import poblar  # noqa: E402
 from poblar_personas import poblar_personas  # noqa: E402
-from unreal_mcp import rotacion_hacia  # noqa: E402
+from unreal_mcp import NIVEL, SCENE, ErrorUnreal, Unreal, rotacion_hacia  # noqa: E402
 from vigilar_puestos import guardar_atomico  # noqa: E402
 
 CARPETA = RAIZ / "runs" / "demo"
@@ -39,6 +46,8 @@ CENTRO_LOTE = (1320.0, 2264.0, 0.0)
 CONF_CAJA = 0.25            # las cajas de YOLO con menos confianza casi no pesan y ensucian la imagen
 COLOR_CAJA, COLOR_ELEGIDO = (255, 255, 255), (255, 0, 255)
 PATRON_RONDA = r"\d{8}-\d{6}_s(\d+)"
+DISTANCIA_PUESTO, ALTURA_PUESTO, ALTURA_MIRADA = 600.0, 260.0, 60.0     # cm: la vista de un puesto, desde su pasillo
+FALLOS_UNREAL = (OSError, HTTPException, ErrorUnreal, visor.ErrorVisor)
 
 
 def vista_general():
@@ -207,3 +216,169 @@ def siguiente_semilla(carpeta):
     nombres = [d.name for d in carpeta.iterdir()] if carpeta.is_dir() else []
     usadas = [int(m[1]) for m in map(lambda n: re.fullmatch(PATRON_RONDA, n), nombres) if m]
     return max([ds.SEMILLA_INICIAL - 1, *usadas]) + 1
+
+
+class SinUnreal(RuntimeError):
+    """Unreal no responde. Su mensaje se muestra en el panel."""
+
+
+class Sesion:
+    """El editor abierto y listo para rondas. Todo lo que le pasa a Unreal se vuelve SinUnreal: basta con conectar otra vez."""
+
+    def __init__(self, lector=None, fabrica_unreal=None, carpeta=CARPETA):
+        self.lector, self.carpeta = lector, carpeta
+        self.fabrica = fabrica_unreal or (lambda: Unreal(timeout=TIMEOUT_UNREAL))
+        self.avance = lambda paso: None
+        self.r = self.aplicado = self.armado = None
+        self.vista = "general"
+
+    @property
+    def conectada(self):
+        return self.r is not None
+
+    def _perder(self):
+        self.r = self.aplicado = self.armado = None
+        visor._ref_consola.clear()
+
+    def _con_unreal(self, funcion):
+        if self.r is None:
+            raise SinUnreal("Unreal no está conectado")
+        try:
+            return funcion()
+        except FALLOS_UNREAL as e:
+            self._perder()
+            raise SinUnreal(f"Unreal dejó de responder: {str(e)[:200]}") from e
+
+    def conectar(self):
+        u = self.fabrica()
+        try:
+            if u.herramienta(SCENE, "get_current_level") != NIVEL:
+                raise SinUnreal(f"Abre {NIVEL} en Unreal")
+            r = cargar_recursos(u, CAMARAS)
+            visor.inmersivo(u, False)       # la consola que usa preparar_visor no se ve en inmersivo
+            marcadores_visibles(u, False)
+            preparar_visor(u, r.pp_mascara, r.poses)
+            if INMERSIVO:
+                visor.inmersivo(u, True)
+            ajustar_fov(u, r.poses)
+        except FALLOS_UNREAL as e:
+            self._perder()
+            raise SinUnreal(f"Unreal no responde: {str(e)[:200]}") from e
+        self.lector = self.lector or Lector(detector_yolo())
+        self.r = r
+        self._con_unreal(lambda: mover_visor(u, *self._pose(self.vista)))
+
+    def _aplicar(self, pedido):
+        """Armar el plan puede rechazar el pedido: entonces no se toca Unreal."""
+        if self.r is None:
+            raise SinUnreal("Unreal no está conectado")
+        armado = ds.armar_plan(pedido, self.r.catalogo)
+        self.aplicado = None
+        self._con_unreal(lambda: aplicar_escena(self.r, armado))
+        self.aplicado, self.armado = deepcopy(pedido), armado
+        return armado
+
+    def aplicar(self, pedido):
+        self.avance("escena")
+        return self._aplicar(pedido)
+
+    def preguntar(self, pedido, puestos_elegidos=()):
+        """Una ronda completa. Solo se guarda si llega al final: si falla, en el historial no queda nada."""
+        marcas = []
+
+        def paso(nombre):
+            marcas.append((nombre, time.perf_counter()))
+            self.avance(nombre)
+
+        def camaras():
+            ajustar_fov(self.r.u, self.r.poses)     # el escritorio pudo cambiar de tamaño con la conexión remota
+            return capturar_escena(self.r, self.armado)
+
+        paso("escena")
+        if self.r is None or pedido != self.aplicado:
+            self._aplicar(pedido)
+        paso("camaras")
+        imagenes = self._con_unreal(camaras)
+        lectura = self.lector.leer(imagenes, paso)
+        resultado = armar_resultado(pedido, self.armado, lectura, self.lector.mapa, self.r.catalogo, self.lector.vistas,
+                                    self.lector.pesos, puestos_elegidos)
+        paso("listo")
+        resultado["tiempos"] = {a[0]: round(b[1] - a[1], 2) for a, b in zip(marcas, marcas[1:])}
+        aviso = getattr(self.lector.detector, "aviso", None)
+        if aviso:
+            resultado["avisos"].append(aviso)
+        guardar_ronda(self.carpeta, resultado, imagenes, lectura, self.lector.mapa, self.lector.vistas)
+        try:
+            self._ir(self.vista)
+        except SinUnreal:
+            pass                                    # la ronda ya terminó: el panel verá que se perdió Unreal
+        return resultado
+
+    def _pose(self, vista):
+        if vista == "general":
+            return vista_general()
+        if vista in CAMARAS:
+            return self.r.poses[vista]
+        m = re.fullmatch(r"puesto:(\d+)", str(vista))
+        p = ds._por_id().get(int(m[1])) if m else None
+        if p is None:
+            raise ds.ErrorEscena(f"Vista desconocida: {vista!r}")
+        c, s = math.cos(math.radians(p["yaw"])), math.sin(math.radians(p["yaw"]))
+        origen = (p["cx"] - DISTANCIA_PUESTO * c, p["cy"] - DISTANCIA_PUESTO * s, ALTURA_PUESTO)
+        return origen, rotacion_hacia(origen, (p["cx"], p["cy"], ALTURA_MIRADA))
+
+    def _ir(self, vista):
+        pose = self._pose(vista) if self.r else None
+        self._con_unreal(lambda: mover_visor(self.r.u, *pose))
+
+    def ir_a(self, vista):
+        """Lleva el visor a "general", "A", "B", "C" o "puesto:124". Una ronda termina volviendo a esta vista."""
+        self._ir(vista)
+        self.vista = vista
+
+    def cerrar(self):
+        """Devuelve el editor a como estaba y apaga el tiempo real del visor, para no dejar la GPU cargada."""
+        def devolver():
+            u = self.r.u
+            visor.inmersivo(u, False)
+            visor.fijar_fov(u, FOV_NORMAL)
+            restaurar_visor(u)
+            visor._poner_casilla(u, 2, "Visor en tiempo real", False)
+
+        if self.r is None:
+            return
+        try:
+            self._con_unreal(devolver)
+        except SinUnreal:
+            pass
+        self._perder()
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Una ronda de la demostración por línea de comandos. Unreal debe estar abierto.")
+    ap.add_argument("--semilla", type=int, required=True)
+    ap.add_argument("--hora")
+    ap.add_argument("--clima")
+    ap.add_argument("--ocupacion", type=float)
+    ap.add_argument("--poner", action="append", default=[], metavar="P:COLOCACION:LADO")
+    ap.add_argument("--quitar", action="append", type=int, default=[], metavar="P")
+    args = ap.parse_args()
+    cambios = [dict(tipo="quitar", puesto=p) for p in args.quitar]
+    for texto in args.poner:
+        p, colocacion, lado = texto.split(":")
+        cambios.append(dict(tipo="poner", puesto=int(p), colocacion=colocacion, lado=int(lado)))
+    pedido = ds.Pedido(semilla=args.semilla, ocupacion=args.ocupacion, hora=args.hora, clima=args.clima, cambios=cambios)
+    sesion = Sesion()
+    sesion.avance = lambda paso: print(f"[{paso}]", flush=True)
+    sesion.conectar()
+    try:
+        r = sesion.preguntar(pedido)
+    finally:
+        sesion.cerrar()
+    for a in r["respuestas"]:
+        print(f"Puesto {a['puesto']}: dice {a['estado']} (prob {a['prob']}), verdad {a['verdad']}: {a['calificacion']}\n  {a['camaras']}")
+    print(f"Lote: {r['lote']}\nConteo: {r['conteo']}\nTiempos: {r['tiempos']}\nAvisos: {r['avisos']}\nCarpeta: {sesion.carpeta / r['id']}")
+
+
+if __name__ == "__main__":
+    main()
