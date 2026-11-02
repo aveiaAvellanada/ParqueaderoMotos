@@ -754,13 +754,16 @@ class PruebasPanel(unittest.TestCase):
     def test_muestra_el_paso_en_curso(self):
         self.sesion.pausa = 0.1
         self.post("/api/preguntar", {"puestos": []})
-        pasos = set()
+        pasos, operaciones = set(), set()
         while True:
             e = self.get("/api/estado")
             if not e["ocupado"]:
                 break
             pasos.add(e["paso"])
+            operaciones.add(e["operacion"])
         self.assertLessEqual({"camaras", "yolo", "puestos"}, pasos)
+        self.assertEqual(operaciones, {"preguntar"})
+        self.assertIsNone(e["operacion"])
 
     def test_pregunta_deja_la_ronda_en_el_historial(self):
         ident = self.ronda([124])
@@ -808,7 +811,7 @@ class PruebasPanel(unittest.TestCase):
         m = self.get("/api/mapa")
         self.assertEqual(m["lote"], [2640, 4528])
         self.assertEqual(len(m["puestos"]), 340)
-        self.assertEqual(set(m["puestos"][0]), {"id", "rect", "cx", "cy", "modulo", "camaras"})
+        self.assertEqual(set(m["puestos"][0]), {"id", "rect", "cx", "cy", "yaw", "modulo", "camaras"})
         self.assertEqual(sum(p["camaras"] == 1 for p in m["puestos"]), 55)
 
     def test_ventana(self):

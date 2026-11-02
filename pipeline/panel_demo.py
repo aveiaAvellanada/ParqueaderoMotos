@@ -10,6 +10,7 @@ import sys
 import threading
 import traceback
 from dataclasses import asdict, replace
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -48,7 +49,8 @@ class Panel:
         self.pedido = ds.Pedido(semilla=dr.siguiente_semilla(carpeta))
         self.candado = threading.Lock()         # una operación a la vez: Unreal no atiende dos
         self.conexion = "conectando"
-        self.mensaje = self.paso = self.error = self.ultima_ronda = self.servidor = None
+        self.inicio = f"{datetime.now():%Y%m%d-%H%M%S}"     # las rondas desde aquí son las de esta demostración
+        self.mensaje = self.operacion = self.paso = self.error = self.ultima_ronda = self.servidor = None
         self.sesion.avance = self._avance
         self._candado_plan = threading.Lock()
         self._plan_de = self._plan_cache = self._camaras = None
@@ -74,22 +76,23 @@ class Panel:
     def estado(self):
         plan = self._plan()
         return dict(unreal="listo" if self.sesion.conectada else self.conexion, mensaje=self.mensaje, ocupado=self.candado.locked(),
-                    paso=self.paso, error=self.error, avisos=plan["avisos"], pedido=asdict(self.pedido),
+                    operacion=self.operacion, paso=self.paso, error=self.error, avisos=plan["avisos"], pedido=asdict(self.pedido),
                     opciones=dict(climas=list(CLIMAS), hora_min=ds.HORA_MIN, hora_max=ds.HORA_MAX), verdad=plan["verdad"],
-                    manuales=plan["manuales"], motos_pasillo=plan["motos_pasillo"], clima=plan["clima"], ultima_ronda=self.ultima_ronda)
+                    manuales=plan["manuales"], motos_pasillo=plan["motos_pasillo"], clima=plan["clima"], ultima_ronda=self.ultima_ronda,
+                    inicio=self.inicio)
 
     def plano(self):
         """El lote y sus puestos, con cuántas cámaras ven cada uno. No cambia en toda la demostración."""
         if self._camaras is None:
             self._camaras = sum(v.cubre.astype(int) for v in pu.vistas_fijas(self.mapa).values())
-        return dict(lote=ds._layout()["lote"], puestos=[dict(id=p["id"], rect=p["rect"], cx=p["cx"], cy=p["cy"], modulo=p["modulo"], camaras=int(n))
-                                                        for p, n in zip(self.mapa, self._camaras)])
+        return dict(lote=ds._layout()["lote"], puestos=[dict(id=p["id"], rect=p["rect"], cx=p["cx"], cy=p["cy"], yaw=p["yaw"], modulo=p["modulo"],
+                                                             camaras=int(n)) for p, n in zip(self.mapa, self._camaras)])
 
     def lanzar(self, nombre, funcion):
         """Corre la operación en un hilo. False si ya hay otra."""
         if not self.candado.acquire(blocking=False):
             return False
-        self.error = None
+        self.error, self.operacion = None, nombre
         threading.Thread(target=self._correr, args=(nombre, funcion), daemon=True).start()
         return True
 
@@ -103,7 +106,7 @@ class Panel:
             traceback.print_exc()
             self.error = f"{prefijo}Falló {nombre}: {str(e)[:200]}"
         finally:
-            self.paso = None
+            self.operacion = self.paso = None
             self.candado.release()
 
     def _exigir(self, nombre, funcion):

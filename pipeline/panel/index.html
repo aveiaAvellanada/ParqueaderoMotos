@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del parqueadero</title>
+<style>
+:root {
+  --asfalto: #2e3235;
+  --asfalto-claro: #3b4044;
+  --borde: #5a6166;
+  --concreto: #ebebeb;
+  --pintura: #f5f6f3;
+  --niebla: #b7bdc0;
+  --senal: #1f6fb2;
+  --senal-viva: #2f8bd8;
+  --libre: #46be5a;
+  --ocupado: #d73c3c;
+  --duda: #f0be00;
+  --tinta: #16191b;
+  --con-moto: #6d7479;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--asfalto);
+  color: var(--pintura);
+  font: 400 15px/1.3 Bahnschrift, "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font-feature-settings: "tnum";
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 15px; font-weight: 600; color: var(--niebla); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+button {
+  background: var(--asfalto-claro);
+  border: 1.5px solid var(--borde);
+  border-radius: 5px;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--pintura); }
+button:disabled { opacity: .45; cursor: default; }
+button.principal { background: var(--senal); border-color: var(--senal); color: #fff; font-weight: 600; }
+button.principal:hover:not(:disabled) { background: var(--senal-viva); border-color: var(--senal-viva); }
+button.activo { background: var(--pintura); border-color: var(--pintura); color: var(--tinta); }
+input, select {
+  background: var(--asfalto-claro);
+  border: 1.5px solid var(--borde);
+  border-radius: 5px;
+  padding: 4px 6px;
+  width: 100%;
+  min-width: 0;
+}
+input[type=range] { margin: 0; padding: 0; border: 0; background: none; accent-color: var(--senal-viva); }
+input[type=time]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .7; }
+option { background: var(--asfalto-claro); }
+label { display: grid; gap: 2px; color: var(--niebla); font-size: 13px; }
+
+footer { font-size: 12px; color: var(--niebla); text-align: center; padding: 3px 6px; }
+
+/* Preparación: el mapa como hoja de concreto y los controles a su lado */
+#escena {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 212px;
+  gap: 10px;
+  padding: 8px 10px 0;
+}
+#plano { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 4px; position: relative; }
+#plano-nota { font-size: 13px; color: var(--niebla); }
+#hoja { min-height: 0; display: flex; justify-content: center; align-items: flex-start; }
+.mapa { height: 100%; max-width: 100%; aspect-ratio: 2640 / 4528; background: var(--concreto); border-radius: 3px; display: block; touch-action: manipulation; }
+.mapa rect { stroke: #4b5156; stroke-width: 5; cursor: pointer; }
+.mapa text { font-size: 60px; text-anchor: middle; dominant-baseline: central; pointer-events: none; fill: var(--tinta); font-family: inherit; }
+.mapa .vacio { fill: #fbfbf9; }
+.mapa .con_moto { fill: var(--con-moto); }
+.mapa .con_moto + text, .mapa .manual + text { fill: #fff; }
+.mapa .invadido { fill: url(#rayas); }
+.mapa .manual { fill: var(--senal); }
+.mapa .elegido { stroke: var(--tinta); stroke-width: 22; }
+.mapa .libre { fill: var(--libre); }
+.mapa .ocupado { fill: var(--ocupado); }
+.mapa .ocupado + text { fill: #fff; }
+.mapa .sin_confirmar { fill: var(--duda); }
+.mapa .falla { stroke: var(--tinta); stroke-width: 26; }
+.mapa .moto-fuera { fill: var(--tinta); stroke: #fff; stroke-width: 8; }
+.mapa .moto-mano { fill: var(--senal); stroke: #fff; stroke-width: 8; }
+.mapa .aguja { fill: none; stroke: var(--senal); stroke-width: 16; }
+#leyenda { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; color: var(--niebla); justify-content: center; }
+#leyenda span::before { content: ""; display: inline-block; width: 10px; height: 14px; margin-right: 4px; vertical-align: -2px; border: 1px solid #4b5156; background: var(--color); }
+#aqui { position: absolute; z-index: 3; }
+
+#mando { min-height: 0; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; padding-bottom: 4px; }
+#mando section { display: grid; gap: 5px; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.cuatro button { padding: 4px 0; }
+#conexion { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+#conexion-texto { font-size: 13px; }
+#conexion-texto::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; background: var(--color, var(--niebla)); }
+.coloc { padding: 3px 0 1px; }
+.coloc svg { display: block; margin: auto; width: 26px; height: 40px; }
+.coloc .linea { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.coloc .moto { fill: currentColor; }
+#coloc-nombre { font-size: 13px; color: var(--niebla); min-height: 17px; }
+#preguntar { padding: 11px 6px; font-size: 18px; }
+#avisos, #error { font-size: 13px; }
+#error { color: #ffb4a8; font-weight: 600; }
+#avisos p + p { margin-top: 2px; }
+#avisos { color: var(--niebla); max-height: 56px; overflow-y: auto; }
+
+/* El avance de una ronda: los trazos de una línea de carril */
+#avance { display: grid; gap: 5px; }
+#avance-texto { font-size: 16px; font-weight: 600; }
+#trazos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+#trazos i { height: 7px; background: var(--borde); }
+#trazos i.hecho { background: var(--pintura); }
+#trazos i.ahora { background: var(--pintura); animation: latido 1s ease-in-out infinite alternate; }
+@keyframes latido { from { opacity: 1; } to { opacity: .35; } }
+
+/* Mapa pequeño: solo el mapa, para mirar Unreal */
+body[data-tamano=mapa] #escena { grid-template-columns: minmax(0, 1fr); padding: 6px 6px 0; }
+body[data-tamano=mapa] #mando, body[data-tamano=mapa] #leyenda { display: none; }
+body[data-tamano=mapa] .mapa text { display: none; }
+#abrir-controles { display: none; }
+body[data-tamano=mapa] #abrir-controles { display: block; width: 100%; }
+body[data-tamano=resultado] #escena { display: none; }
+
+/* Resultado */
+#resultado { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 8px 14px 0; }
+#cabeza { display: flex; gap: 10px; align-items: center; }
+#cabeza h1 { font-size: 20px; font-weight: 600; flex: 1; min-width: 0; }
+#ronda { min-height: 0; display: grid; grid-template-columns: 310px minmax(0, 1fr) auto; gap: 16px; }
+#izquierda { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; }
+#derecha { min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+#derecha .mapa { flex: 1; min-height: 0; height: auto; width: auto; max-width: none; }
+#derecha p { font-size: 13px; color: var(--niebla); max-width: 400px; }
+
+/* La señal: la respuesta del modelo, como un aviso de parqueadero */
+.senal { --fondo: var(--senal); --letra: #fff; background: var(--fondo); color: var(--letra); border-radius: 20px; padding: 6px; }
+.senal[data-estado=libre] { --fondo: var(--libre); --letra: var(--tinta); }
+.senal[data-estado=ocupado] { --fondo: var(--ocupado); --letra: #fff; }
+.senal[data-estado=sin_confirmar] { --fondo: var(--duda); --letra: var(--tinta); }
+.senal > div { border: 4px solid var(--letra); border-radius: 15px; padding: 8px 16px 12px; }
+#senal-rotulo { font-size: 17px; }
+#senal-numero { font-size: 92px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+#senal-dice { font-size: 24px; font-weight: 600; line-height: 1.15; }
+#senal-prob { font-size: 15px; margin-top: 2px; }
+#veredicto { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 17px; }
+.marca { font-weight: 700; padding: 3px 10px; border-radius: 4px; color: var(--tinta); background: var(--niebla); }
+.marca.acierto { background: var(--libre); }
+.marca.falla { background: var(--ocupado); color: #fff; }
+.marca.duda { background: var(--duda); }
+.filas { display: grid; gap: 3px; font-size: 14px; }
+.filas button, .filas .fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; text-align: left; align-items: center; padding: 3px 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th { font-weight: 400; color: var(--niebla); text-align: right; padding: 2px 0 2px 10px; }
+th:first-child { text-align: left; padding-left: 0; }
+td { text-align: right; padding: 3px 0 3px 10px; border-top: 1.5px dashed var(--borde); }
+td:first-child { text-align: left; padding-left: 0; }
+
+#centro { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 8px; }
+#grande { min-height: 0; display: flex; justify-content: center; align-items: center; }
+#grande img { max-width: 100%; max-height: 100%; display: block; border-radius: 3px; }
+#camaras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#camaras button { padding: 3px; text-align: left; display: grid; gap: 3px; font-size: 14px; line-height: 1.2; }
+#camaras img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+#camaras button.activo { background: var(--asfalto-claro); color: var(--pintura); border-color: var(--pintura); }
+#camaras small { font-size: 13px; color: var(--niebla); }
+#camaras small.a-favor { color: #ffb4a8; }
+#camaras small.en-contra { color: #9be3a9; }
+#bajo-camaras { display: flex; gap: 14px; align-items: center; font-size: 14px; color: var(--niebla); }
+#aviso-fijo { color: var(--pintura); flex: 1; }
+#barra { display: flex; height: 8px; gap: 2px; }
+#barra i { display: block; }
+
+/* Historial */
+#historial { min-height: 0; overflow-y: auto; }
+#historial h2 { font-size: 17px; color: var(--pintura); margin-bottom: 8px; }
+#historial th, #historial td { text-align: left; padding: 3px 24px 3px 0; }
+#historial table button { background: none; border: 0; padding: 0; text-decoration: underline; text-align: left; }
+
+dialog { background: var(--asfalto-claro); color: var(--pintura); border: 2px solid var(--pintura); border-radius: 8px; max-width: 360px; }
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+dialog p { margin-bottom: 12px; }
+dialog form { display: flex; gap: 8px; justify-content: flex-end; }
+
+#rotulo { position: fixed; z-index: 9; pointer-events: none; background: var(--tinta); color: #fff; padding: 3px 7px; border-radius: 4px; font-size: 14px; }
+#fin { position: fixed; inset: 0; z-index: 10; background: var(--asfalto); display: grid; place-content: center; text-align: center; padding: 24px; font-size: 18px; }
+
+@media (prefers-reduced-motion: reduce) { #trazos i.ahora { animation: none; } }
+@media (max-width: 560px) {
+  body[data-tamano=preparacion] #escena { grid-template-columns: minmax(0, 1fr) 190px; }
+}
+</style>
+</head>
+<body data-tamano="preparacion">
+
+<main id="escena">
+  <div id="plano">
+    <p id="plano-nota">Plan de la escena: todavía no es lo que dijo el modelo</p>
+    <div id="hoja"><svg id="mapa" class="mapa" role="img" aria-label="Mapa del parqueadero, con el norte arriba"></svg></div>
+    <div id="leyenda">
+      <span style="--color:#fbfbf9">Vacío</span>
+      <span style="--color:var(--con-moto)">Con moto</span>
+      <span style="--color:var(--senal)">Puesta a mano</span>
+      <span style="--color:repeating-linear-gradient(45deg,#fbfbf9 0 3px,#6d7479 3px 6px)">Ya no cabe otra</span>
+    </div>
+    <button id="aqui" class="principal" hidden data-accion>Poner moto aquí</button>
+    <button id="abrir-controles">Abrir controles</button>
+  </div>
+
+  <aside id="mando">
+    <section id="conexion">
+      <span id="conexion-texto" role="status">Conectando con Unreal</span>
+      <button id="ver-unreal" title="Deja solo un mapa pequeño, para mirar Unreal">Ver Unreal</button>
+    </section>
+
+    <section aria-label="Escena">
+      <h2 id="escena-nombre">Escena</h2>
+      <div class="dos">
+        <label>Hora <input id="hora" type="time" step="60"></label>
+        <label>Ocupación <span id="ocupacion-valor"></span></label>
+      </div>
+      <input id="ocupacion" type="range" min="0" max="100" step="5" aria-label="Ocupación del lote">
+      <label>Clima <select id="clima"></select></label>
+      <div class="dos">
+        <button id="aplicar" class="principal" data-accion>Aplicar escena</button>
+        <button id="nueva" data-accion>Nueva escena</button>
+      </div>
+    </section>
+
+    <section aria-label="Moto en un puesto">
+      <div class="dos">
+        <label>Puesto <input id="puesto" type="number" min="1" max="340" placeholder="1 a 340"></label>
+        <label>Mover hacia
+          <span class="dos"><button id="hacia-izq" class="activo" aria-label="Hacia la izquierda del mapa" data-lado>←</button><button id="hacia-der" aria-label="Hacia la derecha del mapa" data-lado>→</button></span>
+        </label>
+      </div>
+      <div class="cuatro" id="colocaciones" role="group" aria-label="Colocación de la moto">
+        <button class="coloc activo" data-coloc="bien" aria-label="Bien puesta"><svg viewBox="0 0 26 40"><rect class="linea" x="3" y="3" width="20" height="34"/><rect class="moto" x="9.5" y="8" width="7" height="24" rx="3.5"/></svg></button>
+        <button class="coloc" data-coloc="torcida" aria-label="Torcida"><svg viewBox="0 0 26 40"><rect class="linea" x="3" y="3" width="20" height="34"/><rect class="moto" x="9.5" y="8" width="7" height="24" rx="3.5" transform="rotate(22 13 20)"/></svg></button>
+        <button class="coloc" data-coloc="afuera" aria-label="Salida hacia el pasillo"><svg viewBox="0 0 26 40"><rect class="linea" x="3" y="3" width="20" height="26"/><rect class="moto" x="9.5" y="15" width="7" height="24" rx="3.5"/></svg></button>
+        <button class="coloc" data-coloc="sobre_linea" aria-label="Sobre la línea"><svg viewBox="0 0 26 40"><rect class="linea" x="8" y="3" width="17" height="34"/><rect class="moto" x="4.5" y="8" width="7" height="24" rx="3.5"/></svg></button>
+      </div>
+      <p id="coloc-nombre">Bien puesta</p>
+      <div class="dos">
+        <button id="poner" class="principal" data-accion data-requiere-puesto>Poner moto</button>
+        <button id="quitar" data-accion data-requiere-puesto>Quitar moto</button>
+      </div>
+    </section>
+
+    <section aria-label="Vista de Unreal">
+      <h2>Vista de Unreal</h2>
+      <div class="cuatro" id="vistas">
+        <button data-vista="general" data-accion>Todo</button>
+        <button data-vista="A" data-accion>A</button>
+        <button data-vista="B" data-accion>B</button>
+        <button data-vista="C" data-accion>C</button>
+      </div>
+    </section>
+
+    <section>
+      <div id="avance" hidden>
+        <span id="avance-texto" role="status"></span>
+        <div id="trazos"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <button id="preguntar" class="principal" data-accion>Preguntar al modelo</button>
+      <p id="error" role="alert"></p>
+      <div id="avisos"></div>
+    </section>
+
+    <section class="dos" style="margin-top:auto">
+      <button id="ver-historial">Historial</button>
+      <button id="terminar" data-accion-libre>Terminar demostración</button>
+    </section>
+  </aside>
+</main>
+
+<section id="resultado" hidden>
+  <header id="cabeza">
+    <h1 id="titulo"></h1>
+    <button id="ver-marcas">Tal como la vio el modelo</button>
+    <button id="ver-historial-2">Historial</button>
+    <button id="volver" class="principal">Volver a la escena</button>
+  </header>
+  <div id="ronda" hidden>
+    <div id="izquierda">
+      <div class="senal" id="senal"><div>
+        <p id="senal-rotulo"></p>
+        <p id="senal-numero"></p>
+        <p id="senal-dice"></p>
+        <p id="senal-prob"></p>
+      </div></div>
+      <div id="veredicto"></div>
+      <div id="otras" class="filas"></div>
+      <div id="lote"></div>
+      <div id="pasillo" class="filas"></div>
+      <div id="vecinos" class="filas"></div>
+      <div id="avisos-ronda"></div>
+    </div>
+    <div id="centro">
+      <div id="grande"><img id="foto" alt=""></div>
+      <div id="camaras"></div>
+      <div id="bajo-camaras">
+        <span id="aviso-fijo">imágenes sintéticas; escena nueva, nunca usada para entrenar</span>
+        <span id="conteo"></span>
+      </div>
+    </div>
+    <div id="derecha">
+      <svg id="mapa-ronda" class="mapa" role="img" aria-label="Lectura del modelo sobre el mapa del parqueadero"></svg>
+      <p>Verde libre, rojo ocupado, amarillo sin confirmar. Con borde negro, donde se equivocó. Los puntos son motos fuera de puesto.</p>
+    </div>
+  </div>
+  <div id="historial" hidden></div>
+</section>
+
+<footer>imágenes sintéticas, medido solo en simulación</footer>
+
+<div id="rotulo" hidden></div>
+<dialog id="confirmar"><p id="confirmar-texto"></p><form method="dialog"><button value="no">Cancelar</button><button value="si" class="principal" id="confirmar-si"></button></form></dialog>
+<div id="fin" hidden></div>
+
+<script>
+"use strict";
+const $ = selector => document.querySelector(selector);
+const SVG = "http://www.w3.org/2000/svg";
+const PASOS = { escena: "Armando la escena", camaras: "Capturando las cámaras", yolo: "Buscando motos con YOLO", puestos: "Leyendo los puestos", listo: "Guardando la ronda" };
+const ORDEN = ["escena", "camaras", "yolo", "puestos"];
+const OPERACIONES = { aplicar: "Aplicando la escena en Unreal", vista: "Moviendo la vista", terminar: "Devolviendo Unreal a la vista normal" };
+const CLIMAS = { despejado: "Despejado", parcialmente_nublado: "Parcialmente nublado", nublado: "Nublado", lluvia_ligera: "Lluvia ligera", lluvia_fuerte: "Lluvia fuerte" };
+const COLOCACIONES = { bien: "Bien puesta", torcida: "Torcida", afuera: "Salida hacia el pasillo", sobre_linea: "Sobre la línea" };
+const ESTADOS = { libre: "Libre", ocupado: "Ocupado", sin_confirmar: "Sin confirmar" };
+const VERDADES = { libre: "libre", ocupado: "ocupado", invadido: "invadido: ya no cabe otra moto" };
+const CALIFICACIONES = { acierto: "Acierto", falla: "Falla", duda: "Duda" };
+const CONEXION = { listo: ["Unreal listo", "var(--libre)"], conectando: ["Conectando con Unreal", "var(--duda)"], sin_conexion: ["Sin Unreal", "var(--ocupado)"] };
+
+const app = {
+  plano: null, estado: null, firma: "", elegido: null, colocacion: "bien", hacia: "izq", vista: "general",
+  cambiados: new Set(), avisos: [], errorLocal: null, aguja: null, ultima: undefined,
+  ronda: null, fila: null, camara: "A", marcas: true, terminado: false,
+};
+const rectos = { mapa: new Map(), "mapa-ronda": new Map() };
+
+const numero = (v, d = 0) => Number(v).toLocaleString("es-CO", { minimumFractionDigits: d, maximumFractionDigits: d });
+const plural = (n, uno, varios) => `${numero(n)} ${n === 1 ? uno : varios}`;
+const puestoDe = id => app.plano.puestos.find(p => p.id === id);
+const nombreClima = c => (CLIMAS[c] || c).toLowerCase();
+
+function nuevo(etiqueta, atributos, padre) {
+  const n = document.createElementNS(SVG, etiqueta);
+  for (const [k, v] of Object.entries(atributos)) n.setAttribute(k, v);
+  if (padre) padre.appendChild(n);
+  return n;
+}
+
+function html(etiqueta, texto, clase) {
+  const n = document.createElement(etiqueta);
+  if (texto !== undefined) n.textContent = texto;
+  if (clase) n.className = clase;
+  return n;
+}
+
+async function pedir(ruta) {
+  const r = await fetch(ruta, { cache: "no-store" });
+  if (!r.ok) throw new Error(`${ruta}: ${r.status}`);
+  return r.json();
+}
+
+/* Devuelve la respuesta, o null si el servidor la rechazó: el motivo queda en pantalla. */
+async function enviar(ruta, datos = {}) {
+  app.errorLocal = null;
+  try {
+    const r = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
+    const cuerpo = await r.json();
+    if (!r.ok) {
+      app.errorLocal = cuerpo.error || "El panel rechazó el pedido";
+      pintarAvisos();
+      return null;
+    }
+    consultar();
+    return cuerpo;
+  } catch {
+    app.errorLocal = "El panel no responde: revisa la ventana del servidor";
+    pintarAvisos();
+    return null;
+  }
+}
+
+/* ---- Mapa ---- */
+
+function armarMapa(svg) {
+  const [ancho, alto] = app.plano.lote;
+  svg.setAttribute("viewBox", `0 0 ${ancho} ${alto}`);
+  const defs = nuevo("defs", {}, svg);
+  const rayas = nuevo("pattern", { id: "rayas", width: 30, height: 30, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  nuevo("rect", { width: 30, height: 30, fill: "#fbfbf9" }, rayas);
+  nuevo("rect", { width: 15, height: 30, fill: "#6d7479" }, rayas);
+  for (const p of app.plano.puestos) {
+    const [x0, y0, x1, y1] = p.rect;
+    const r = nuevo("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0, "data-id": p.id }, svg);
+    const texto = nuevo("text", { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, svg);
+    if (y1 - y0 > x1 - x0) texto.setAttribute("transform", `rotate(-90 ${(x0 + x1) / 2} ${(y0 + y1) / 2})`);
+    texto.textContent = p.id;
+    rectos[svg.id].set(p.id, r);
+  }
+  nuevo("g", { class: "encima" }, svg);
+  svg.addEventListener("mousemove", e => rotular(e, svg));
+  svg.addEventListener("mouseleave", () => { $("#rotulo").hidden = true; });
+}
+
+function rotular(e, svg) {
+  const rotulo = $("#rotulo");
+  const id = Number(e.target.dataset?.id);
+  if (!id) { rotulo.hidden = true; return; }
+  const n = puestoDe(id).camaras;
+  rotulo.textContent = `Puesto ${id}: ${n === 1 ? "lo ve 1 cámara" : `lo ven ${n} cámaras`}`;
+  if (svg.id === "mapa-ronda" && app.ronda) {
+    const f = app.ronda.puestos.find(q => q.id === id);
+    rotulo.textContent += `. Dijo ${ESTADOS[f.estado].toLowerCase()}, había ${VERDADES[f.verdad]}`;
+  }
+  rotulo.hidden = false;
+  rotulo.style.left = `${Math.min(e.clientX + 14, innerWidth - rotulo.offsetWidth - 6)}px`;
+  rotulo.style.top = `${Math.max(e.clientY - 32, 4)}px`;
+}
+
+function pintarEncima(svg, marcas) {
+  const capa = svg.querySelector(".encima");
+  capa.replaceChildren();
+  for (const m of marcas) nuevo("circle", m, capa);
+}
+
+function pintarPlan(e) {
+  const firma = JSON.stringify([e.verdad, e.manuales, e.motos_pasillo, app.elegido, app.aguja]);
+  if (firma === app.firma) return;
+  app.firma = firma;
+  e.verdad.forEach((v, k) => {
+    const id = app.plano.puestos[k].id;
+    const clases = [e.manuales.includes(id) ? "manual" : v === "ocupado" ? "con_moto" : v === "invadido" ? "invadido" : "vacio"];
+    if (id === app.elegido) clases.push("elegido");
+    rectos.mapa.get(id).setAttribute("class", clases.join(" "));
+  });
+  const marcas = e.motos_pasillo.map(m => ({ cx: m.x, cy: m.y, r: m.manual ? 46 : 34, class: m.manual ? "moto-mano" : "moto-fuera" }));
+  if (app.aguja) marcas.push({ cx: app.aguja.x, cy: app.aguja.y, r: 60, class: "aguja" });
+  pintarEncima($("#mapa"), marcas);
+}
+
+function elegir(id) {
+  app.elegido = id;
+  if ($("#puesto").value !== String(id ?? "")) $("#puesto").value = id ?? "";
+  soltarAguja();
+  if (app.estado) { pintarPlan(app.estado); pintarControles(app.estado); }
+}
+
+function irA(vista) {
+  app.vista = vista;
+  return enviar("/api/vista", { vista });
+}
+
+function soltarAguja() {
+  app.aguja = null;
+  $("#aqui").hidden = true;
+}
+
+function clicEnMapa(e) {
+  const id = Number(e.target.dataset?.id);
+  if (id) {
+    elegir(id);
+    if (app.estado?.unreal === "listo" && !app.estado.ocupado) irA(`puesto:${id}`);
+    return;
+  }
+  const svg = $("#mapa");
+  const punto = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  app.aguja = { x: Math.round(punto.x), y: Math.round(punto.y) };
+  const caja = $("#plano").getBoundingClientRect();
+  const boton = $("#aqui");
+  boton.hidden = false;
+  boton.style.left = `${Math.min(e.clientX - caja.left + 10, caja.width - boton.offsetWidth)}px`;
+  boton.style.top = `${e.clientY - caja.top - 14}px`;
+  if (app.estado) pintarPlan(app.estado);
+}
+
+/* ---- Controles ---- */
+
+function ladoElegido() {
+  /* En el mapa, con el puesto mirando hacia abajo (yaw 90) el lado 1 corre la moto hacia la izquierda. */
+  return (app.hacia === "izq") === (puestoDe(app.elegido).yaw > 0) ? 1 : -1;
+}
+
+function pintarControles(e) {
+  const bloqueado = e.ocupado || e.unreal !== "listo";
+  for (const b of document.querySelectorAll("[data-accion]")) {
+    b.disabled = bloqueado || (b.hasAttribute("data-requiere-puesto") && !app.elegido);
+  }
+  $("#terminar").disabled = e.ocupado;
+  for (const c of [$("#hora"), $("#clima"), $("#ocupacion"), $("#puesto")]) c.disabled = e.ocupado;
+  const conLado = ["torcida", "sobre_linea"].includes(app.colocacion);
+  for (const b of document.querySelectorAll("[data-lado]")) b.disabled = !conLado;
+  for (const b of document.querySelectorAll("[data-vista]")) b.classList.toggle("activo", b.dataset.vista === app.vista);
+  const [texto, color] = CONEXION[e.unreal];
+  const conexion = $("#conexion-texto");
+  conexion.textContent = texto;
+  conexion.style.setProperty("--color", color);
+  $("#escena-nombre").textContent = `Escena ${e.pedido.semilla}, ${e.clima.franja === "dia" ? "de día" : e.clima.franja === "noche" ? "de noche" : "en transición"}`;
+}
+
+function pintarAvance(e) {
+  const caja = $("#avance");
+  const preguntando = e.operacion === "preguntar";
+  caja.hidden = !e.ocupado;
+  $("#preguntar").hidden = e.ocupado;
+  if (!e.ocupado) return;
+  $("#avance-texto").textContent = preguntando ? PASOS[e.paso] || "Empezando" : OPERACIONES[e.operacion] || "Trabajando";
+  const k = e.paso === "listo" ? ORDEN.length : ORDEN.indexOf(e.paso);
+  $("#trazos").hidden = !preguntando;
+  [...$("#trazos").children].forEach((t, i) => { t.className = i < k ? "hecho" : i === k ? "ahora" : ""; });
+}
+
+function pintarAvisos() {
+  const e = app.estado;
+  const mensaje = e && e.unreal !== "listo" ? e.mensaje : null;
+  $("#error").textContent = app.errorLocal || e?.error || mensaje || "";
+  const lista = [...app.avisos, ...(e?.avisos || [])];
+  $("#avisos").replaceChildren(...[...new Set(lista)].map(a => html("p", a[0].toUpperCase() + a.slice(1))));
+}
+
+function sincronizar(e) {
+  if (!app.cambiados.has("hora")) $("#hora").value = e.clima.hora;
+  if (!app.cambiados.has("clima")) $("#clima").value = e.clima.clima;
+  if (!app.cambiados.has("ocupacion")) {
+    const ocupados = e.verdad.filter(v => v === "ocupado").length;
+    $("#ocupacion").value = e.pedido.ocupacion === null ? Math.round(100 * ocupados / e.verdad.length) : Math.round(100 * e.pedido.ocupacion);
+  }
+  $("#ocupacion-valor").textContent = `${$("#ocupacion").value} %`;
+}
+
+function preguntarAntes(texto, accion) {
+  $("#confirmar-texto").textContent = texto;
+  $("#confirmar-si").textContent = accion;
+  const dialogo = $("#confirmar");
+  dialogo.showModal();
+  /* No "close": Chromium lo entrega con el cuadro de animación y una ventana sin dibujar nunca respondería. */
+  return new Promise(resuelve => {
+    dialogo.querySelector("form").addEventListener("submit", e => resuelve(e.submitter.value === "si"), { once: true });
+    dialogo.addEventListener("cancel", () => resuelve(false), { once: true });
+  });
+}
+
+/* Lleva a Unreal lo que se cambió en los controles. False si no se pudo o se canceló. */
+async function aplicarEscena() {
+  const datos = {};
+  if (app.cambiados.has("hora")) datos.hora = $("#hora").value;
+  if (app.cambiados.has("clima")) datos.clima = $("#clima").value;
+  if (app.cambiados.has("ocupacion")) {
+    const manuales = app.estado.manuales.length;
+    if (manuales && !await preguntarAntes(`Cambiar la ocupación rehace las motos y borra ${plural(manuales, "moto puesta", "motos puestas")} a mano.`, "Cambiar ocupación")) return false;
+    datos.ocupacion = Number($("#ocupacion").value) / 100;
+  }
+  const r = await enviar("/api/escena", datos);
+  if (!r) return false;
+  app.avisos = r.avisos;
+  app.cambiados.clear();
+  return true;
+}
+
+async function esperarLibre() {
+  for (;;) {
+    const e = await pedir("/api/estado");
+    if (!e.ocupado) return;
+    await new Promise(r => setTimeout(r, 200));
+  }
+}
+
+async function preguntar() {
+  if (app.cambiados.size) {
+    if (!await aplicarEscena()) return;
+    await esperarLibre();
+  }
+  enviar("/api/preguntar", { puestos: app.elegido ? [app.elegido] : [] });
+}
+
+function cambiarTamano(tamano) {
+  document.body.dataset.tamano = tamano;
+  $("#resultado").hidden = tamano !== "resultado";
+  enviar("/api/ventana", { tamano });
+}
+
+async function terminar() {
+  if (!await preguntarAntes("Unreal vuelve a la vista normal y el panel se cierra.", "Terminar demostración")) return;
+  if (await enviar("/api/terminar")) {
+    app.terminado = true;
+    const fin = $("#fin");
+    fin.textContent = OPERACIONES.terminar;
+    fin.hidden = false;
+    try {
+      for (;;) {
+        await pedir("/api/estado");
+        await new Promise(r => setTimeout(r, 500));
+      }
+    } catch {
+      fin.textContent = "Demostración terminada. Ya puedes cerrar esta ventana.";
+    }
+  }
+}
+
+/* ---- Resultado ---- */
+
+function pintarSenal(fila) {
+  const r = app.ronda;
+  const senal = $("#senal");
+  app.fila = fila;
+  if (fila) {
+    const n = puestoDe(fila.puesto).camaras;
+    senal.dataset.estado = fila.estado;
+    $("#senal-rotulo").textContent = "Puesto";
+    $("#senal-numero").textContent = fila.puesto;
+    $("#senal-dice").textContent = `El modelo dice: ${ESTADOS[fila.estado].toLowerCase()}`;
+    $("#senal-prob").textContent = `${numero(100 * fila.prob, 1)} % de que haya moto. ${n === 1 ? "Lo ve 1 cámara" : `Lo ven ${n} cámaras`}`;
+    const veredicto = $("#veredicto");
+    veredicto.replaceChildren(html("span", `Había ${VERDADES[fila.verdad]}`), html("span", CALIFICACIONES[fila.calificacion], `marca ${fila.calificacion}`));
+  } else {
+    delete senal.dataset.estado;
+    $("#senal-rotulo").textContent = "Parqueadero";
+    $("#senal-numero").textContent = "P";
+    $("#senal-dice").textContent = `${numero(r.lote.libres_estimados)} libres estimados`;
+    $("#senal-prob").textContent = `Elige un puesto en el mapa para ver su lectura`;
+    $("#veredicto").replaceChildren();
+  }
+  const conVotos = fila?.camaras;
+  $("#camaras").replaceChildren(...["A", "B", "C"].map(c => {
+    const boton = html("button");
+    if (c === app.camara) boton.classList.add("activo");
+    const img = html("img");
+    img.src = `/rondas/${r.id}/${c}${app.marcas ? "_lectura" : ""}.jpg`;
+    img.alt = `Cámara ${c}`;
+    boton.append(img, html("span", `Cámara ${c}`));
+    if (conVotos) {
+      const voto = fila.camaras[c];
+      const texto = !voto.cubre ? "No ve este puesto" : `Apunta a ${voto.voto >= 0 ? "ocupado" : "libre"} (${voto.voto > 0 ? "+" : ""}${numero(voto.voto, 1)})`;
+      boton.append(html("small", texto, !voto.cubre ? "" : voto.voto >= 0 ? "a-favor" : "en-contra"));
+    }
+    boton.addEventListener("click", () => { app.camara = c; pintarSenal(fila); });
+    return boton;
+  }));
+  $("#foto").src = `/rondas/${r.id}/${app.camara}${app.marcas ? "_lectura" : ""}.jpg`;
+  $("#foto").alt = `Cámara ${app.camara}`;
+}
+
+function filaResumen(fila) {
+  const boton = html("button");
+  boton.append(html("span", `Puesto ${fila.puesto}: dijo ${ESTADOS[fila.estado].toLowerCase()}`), html("span", CALIFICACIONES[fila.calificacion], `marca ${fila.calificacion}`));
+  boton.addEventListener("click", () => pintarSenal(fila));
+  return boton;
+}
+
+function pintarLote(r) {
+  const l = r.lote, v = l.verdad;
+  const tabla = html("table");
+  const filas = [["", "Modelo", "Escena"],
+    ["Libres estimados", numero(l.libres_estimados), numero(v.libres)],
+    ["Libres seguros", numero(l.libres), ""],
+    ["Sin confirmar", numero(l.sin_confirmar), ""],
+    ["Ocupados", numero(l.ocupados), numero(v.ocupados)],
+    ["Ya no cabe otra", "", numero(v.invadidos)],
+    ["Motos", numero(l.motos), numero(v.motos)],
+    ["Motos fuera de puesto", numero(l.motos_fuera_de_puesto), numero(v.fuera_de_puesto)]];
+  filas.forEach((f, i) => {
+    const tr = html("tr");
+    f.forEach(c => tr.append(html(i ? "td" : "th", c)));
+    tabla.append(tr);
+  });
+  $("#lote").replaceChildren(tabla);
+}
+
+function pintarMapaRonda(r) {
+  for (const f of r.puestos) rectos["mapa-ronda"].get(f.id).setAttribute("class", `${f.estado}${f.calificacion === "falla" ? " falla" : ""}`);
+  const marcas = r.fuera_de_puesto.map(m => ({ cx: 100 * m.x_m, cy: 100 * m.y_m, r: 38, class: "moto-fuera" }));
+  pintarEncima($("#mapa-ronda"), marcas);
+}
+
+function pintarRonda(r) {
+  app.ronda = r;
+  $("#ronda").hidden = false;
+  $("#historial").hidden = true;
+  $("#ver-marcas").hidden = false;
+  $("#ver-historial-2").hidden = false;
+  $("#titulo").textContent = `Escena ${r.semilla}, ${r.clima.hora}, ${nombreClima(r.clima.clima)}`;
+  const [primera, ...otras] = r.respuestas;
+  pintarSenal(primera);
+  $("#otras").replaceChildren(...otras.map(filaResumen));
+  pintarLote(r);
+  const pasillo = r.pasillo.map(p => {
+    const texto = html("div", undefined, "fila");
+    texto.append(html("span", `Moto en el pasillo: ${p.calificacion === "acierto" ? "la encontró" : "no la encontró"}`), html("span", CALIFICACIONES[p.calificacion], `marca ${p.calificacion}`));
+    return texto;
+  });
+  $("#pasillo").replaceChildren(...pasillo);
+  $("#vecinos").replaceChildren(...(r.vecinos.length ? [html("h2", "Puestos donde ya no cabe otra moto")] : []), ...r.vecinos.map(filaResumen));
+  $("#avisos-ronda").replaceChildren(...r.avisos.map(a => html("p", a[0].toUpperCase() + a.slice(1))));
+  const c = r.conteo;
+  $("#conteo").textContent = `En los 340 puestos: ${plural(c.aciertos, "acierto", "aciertos")}, ${plural(c.fallas, "falla", "fallas")}, ${plural(c.dudas, "duda", "dudas")}`;
+  pintarMapaRonda(r);
+}
+
+async function abrirRonda(id) {
+  try {
+    const r = await pedir(`/api/rondas/${id}`);
+    pintarRonda(r);
+    cambiarTamano("resultado");
+  } catch {
+    app.errorLocal = "No pude abrir esa ronda";
+    pintarAvisos();
+  }
+}
+
+async function abrirHistorial() {
+  const rondas = await pedir("/api/rondas");
+  const inicio = app.estado?.inicio ?? "";
+  const suma = { acierto: 0, falla: 0, duda: 0 };
+  const tabla = html("table");
+  const cabeza = html("tr");
+  for (const t of ["Ronda", "Escena", "Pregunta", "Respuesta", "En los 340 puestos"]) cabeza.append(html("th", t));
+  tabla.append(cabeza);
+  for (const r of rondas) {
+    const preguntas = [...r.respuestas, ...r.pasillo];
+    if (r.id >= inicio) for (const p of preguntas) suma[p.calificacion]++;
+    const tr = html("tr");
+    const abrir = html("button", `${r.id.slice(9, 11)}:${r.id.slice(11, 13)}`);
+    abrir.addEventListener("click", () => abrirRonda(r.id));
+    const celda = html("td");
+    celda.append(abrir);
+    const a = r.respuestas[0];
+    const respuesta = html("td");
+    if (a) respuesta.append(html("span", CALIFICACIONES[a.calificacion], `marca ${a.calificacion}`));
+    tr.append(celda, html("td", `${r.semilla}, ${r.clima.hora}, ${nombreClima(r.clima.clima)}`),
+      html("td", a ? `Puesto ${a.puesto}: dijo ${ESTADOS[a.estado].toLowerCase()}` : "Solo el lote"), respuesta,
+      html("td", `${plural(r.conteo.aciertos, "acierto", "aciertos")}, ${plural(r.conteo.fallas, "falla", "fallas")}, ${plural(r.conteo.dudas, "duda", "dudas")}`));
+    tabla.append(tr);
+  }
+  const titulo = `En esta demostración: ${plural(suma.acierto, "acierto", "aciertos")}, ${plural(suma.falla, "falla", "fallas")}, ${plural(suma.duda, "duda", "dudas")}`;
+  const vacio = "Todavía no hay rondas guardadas. Pregúntale al modelo para crear la primera.";
+  const h = $("#historial");
+  h.replaceChildren(html("h2", titulo), rondas.length ? tabla : html("p", vacio));
+  h.hidden = false;
+  $("#ronda").hidden = true;
+  $("#ver-marcas").hidden = true;
+  $("#ver-historial-2").hidden = true;
+  $("#titulo").textContent = "Historial de rondas";
+  cambiarTamano("resultado");
+}
+
+/* ---- Consulta del estado ---- */
+
+async function consultar() {
+  if (app.terminado) return;
+  try {
+    const e = await pedir("/api/estado");
+    app.estado = e;
+    if (app.ultima !== undefined && e.ultima_ronda && e.ultima_ronda !== app.ultima) abrirRonda(e.ultima_ronda);
+    app.ultima = e.ultima_ronda;
+    sincronizar(e);
+    pintarPlan(e);
+    pintarControles(e);
+    pintarAvance(e);
+    pintarAvisos();
+  } catch {
+    if (app.terminado) return;
+    const conexion = $("#conexion-texto");
+    conexion.textContent = "El panel no responde";
+    conexion.style.setProperty("--color", "var(--ocupado)");
+  }
+}
+
+function vigilar() {
+  consultar().finally(() => setTimeout(vigilar, 700));
+}
+
+/* ---- Arranque ---- */
+
+function conectarControles() {
+  $("#mapa").addEventListener("click", clicEnMapa);
+  $("#mapa-ronda").addEventListener("click", e => {
+    const id = Number(e.target.dataset?.id);
+    if (!id || !app.ronda) return;
+    const fila = app.ronda.respuestas.find(a => a.puesto === id) || app.ronda.puestos.map(({ id: puesto, ...f }) => ({ puesto, ...f })).find(f => f.puesto === id);
+    pintarSenal(fila);
+  });
+  $("#aplicar").addEventListener("click", aplicarEscena);
+  $("#nueva").addEventListener("click", async () => {
+    const r = await enviar("/api/escena", { nueva: true });
+    if (r) { app.avisos = r.avisos; app.cambiados.clear(); elegir(null); }
+  });
+  for (const [id, clave] of [["hora", "hora"], ["clima", "clima"], ["ocupacion", "ocupacion"]]) {
+    $(`#${id}`).addEventListener("input", () => {
+      app.cambiados.add(clave);
+      $("#ocupacion-valor").textContent = `${$("#ocupacion").value} %`;
+    });
+  }
+  $("#puesto").addEventListener("change", () => {
+    const texto = $("#puesto").value;
+    const id = Number(texto);
+    if (puestoDe(id)) {
+      elegir(id);
+      if (app.estado?.unreal === "listo" && !app.estado.ocupado) irA(`puesto:${id}`);
+    } else {
+      elegir(null);
+      app.errorLocal = texto ? "El puesto debe ser un número de 1 a 340" : null;
+      pintarAvisos();
+    }
+  });
+  for (const b of document.querySelectorAll("[data-coloc]")) {
+    b.addEventListener("click", () => {
+      app.colocacion = b.dataset.coloc;
+      for (const o of document.querySelectorAll("[data-coloc]")) o.classList.toggle("activo", o === b);
+      $("#coloc-nombre").textContent = COLOCACIONES[app.colocacion];
+      if (app.estado) pintarControles(app.estado);
+    });
+  }
+  for (const [id, hacia] of [["hacia-izq", "izq"], ["hacia-der", "der"]]) {
+    $(`#${id}`).addEventListener("click", () => {
+      app.hacia = hacia;
+      $("#hacia-izq").classList.toggle("activo", hacia === "izq");
+      $("#hacia-der").classList.toggle("activo", hacia === "der");
+    });
+  }
+  $("#poner").addEventListener("click", () => enviar("/api/moto", { tipo: "poner", puesto: app.elegido, colocacion: app.colocacion, lado: ladoElegido() }));
+  $("#quitar").addEventListener("click", () => enviar("/api/moto", { tipo: "quitar", puesto: app.elegido }));
+  $("#aqui").addEventListener("click", async () => {
+    const { x, y } = app.aguja;
+    soltarAguja();
+    await enviar("/api/moto", { tipo: "pasillo", x, y });
+    if (app.estado) pintarPlan(app.estado);
+  });
+  for (const b of document.querySelectorAll("[data-vista]")) b.addEventListener("click", () => irA(b.dataset.vista));
+  $("#preguntar").addEventListener("click", preguntar);
+  $("#terminar").addEventListener("click", terminar);
+  $("#ver-historial").addEventListener("click", abrirHistorial);
+  $("#ver-historial-2").addEventListener("click", abrirHistorial);
+  $("#ver-unreal").addEventListener("click", () => cambiarTamano("mapa"));
+  $("#abrir-controles").addEventListener("click", () => cambiarTamano("preparacion"));
+  $("#volver").addEventListener("click", () => cambiarTamano("preparacion"));
+  $("#ver-marcas").addEventListener("click", () => {
+    app.marcas = !app.marcas;
+    $("#ver-marcas").textContent = app.marcas ? "Tal como la vio el modelo" : "Con cajas y puestos";
+    pintarSenal(app.fila);
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape") { soltarAguja(); if (app.estado) pintarPlan(app.estado); } });
+}
+
+async function arrancar() {
+  let e;
+  for (;;) {
+    try {
+      [app.plano, e] = await Promise.all([pedir("/api/mapa"), pedir("/api/estado")]);
+      break;
+    } catch {
+      $("#conexion-texto").textContent = "El panel no responde";
+      await new Promise(r => setTimeout(r, 1500));
+    }
+  }
+  conectarControles();
+  armarMapa($("#mapa"));
+  armarMapa($("#mapa-ronda"));
+  $("#hora").min = e.opciones.hora_min;
+  $("#hora").max = e.opciones.hora_max;
+  $("#clima").replaceChildren(...e.opciones.climas.map(c => {
+    const o = html("option", CLIMAS[c] || c);
+    o.value = c;
+    return o;
+  }));
+  vigilar();
+}
+
+arrancar();
+</script>
+</body>
+</html>
