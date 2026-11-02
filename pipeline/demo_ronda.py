@@ -261,8 +261,8 @@ class Sesion:
             raise SinUnreal(f"Unreal dejó de responder: {str(e)[:200]}") from e
 
     def conectar(self):
-        u = self.fabrica()
         try:
+            u = self.fabrica()
             if u.herramienta(SCENE, "get_current_level") != NIVEL:
                 raise SinUnreal(f"Abre {NIVEL} en Unreal")
             r = cargar_recursos(u, CAMARAS)
@@ -274,7 +274,7 @@ class Sesion:
             ajustar_fov(u, r.poses)
         except FALLOS_UNREAL as e:
             self._perder()
-            raise SinUnreal(f"Unreal no responde: {str(e)[:200]}") from e
+            raise SinUnreal("Unreal no responde") from e
         self.lector = self.lector or Lector(detector_yolo())
         self.r = r
         self._con_unreal(lambda: mover_visor(u, *self._pose(self.vista)))

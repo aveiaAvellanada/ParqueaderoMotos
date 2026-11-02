@@ -333,7 +333,7 @@ const $ = selector => document.querySelector(selector);
 const SVG = "http://www.w3.org/2000/svg";
 const PASOS = { escena: "Armando la escena", camaras: "Capturando las cámaras", yolo: "Buscando motos con YOLO", puestos: "Leyendo los puestos", listo: "Guardando la ronda" };
 const ORDEN = ["escena", "camaras", "yolo", "puestos"];
-const OPERACIONES = { aplicar: "Aplicando la escena en Unreal", vista: "Moviendo la vista", terminar: "Devolviendo Unreal a la vista normal" };
+const OPERACIONES = { conectar: "Preparando Unreal", aplicar: "Aplicando la escena en Unreal", vista: "Moviendo la vista", terminar: "Devolviendo Unreal a la vista normal" };
 const CLIMAS = { despejado: "Despejado", parcialmente_nublado: "Parcialmente nublado", nublado: "Nublado", lluvia_ligera: "Lluvia ligera", lluvia_fuerte: "Lluvia fuerte" };
 const COLOCACIONES = { bien: "Bien puesta", torcida: "Torcida", afuera: "Salida hacia el pasillo", sobre_linea: "Sobre la línea" };
 const ESTADOS = { libre: "Libre", ocupado: "Ocupado", sin_confirmar: "Sin confirmar" };
@@ -586,6 +586,7 @@ async function preguntar() {
 }
 
 function cambiarTamano(tamano) {
+  $("#rotulo").hidden = true;
   document.body.dataset.tamano = tamano;
   $("#resultado").hidden = tamano !== "resultado";
   enviar("/api/ventana", { tamano });
@@ -874,6 +875,7 @@ async function arrancar() {
     o.value = c;
     return o;
   }));
+  cambiarTamano(document.body.dataset.tamano);
   vigilar();
 }
 

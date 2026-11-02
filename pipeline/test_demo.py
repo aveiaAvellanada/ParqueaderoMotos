@@ -27,6 +27,7 @@ import demo_ronda as dr  # noqa: E402
 import evaluar_puestos as ev  # noqa: E402
 import panel_demo as pd  # noqa: E402
 import puestos as pu  # noqa: E402
+import ventanas_demo as vd  # noqa: E402
 from clima import plan_clima  # noqa: E402
 from generar_hojas import capas_hojas  # noqa: E402
 from motos import ACTORES_LIBRES, modelos, poligono_moto, separados  # noqa: E402
@@ -510,6 +511,14 @@ class PruebasSesion(unittest.TestCase):
             return mock.DEFAULT
         return funcion
 
+    def test_conectar_sin_editor(self):
+        self.fabrica.side_effect = URLError("conexión rechazada")
+        s = dr.Sesion(lector=self.s.lector, fabrica_unreal=self.fabrica, carpeta=self.carpeta)
+        with self.assertRaises(dr.SinUnreal) as e:
+            s.conectar()
+        self.assertEqual(str(e.exception), "Unreal no responde")
+        self.assertFalse(s.conectada)
+
     def test_no_reaplica_si_el_pedido_no_cambio(self):
         self.s.aplicar(self.pedido)
         self.s.preguntar(self.pedido)
@@ -856,6 +865,136 @@ class PruebasPanel(unittest.TestCase):
                 break
             time.sleep(0.01)
         self.assertIn("cerrar", self.sesion.operaciones)
+
+    def test_no_reconecta_al_terminar(self):
+        self.post("/api/terminar")
+        self.esperar(lambda: not self.panel.candado.locked())       # el servidor ya no contesta
+        self.panel.conectar()
+        self.assertNotIn("conectar", self.sesion.operaciones)
+
+    def test_conectar_deja_la_escena_del_plan(self):
+        self.sesion.conectada = False
+        self.panel.conectar()
+        self.assertEqual(self.sesion.operaciones, ["conectar", "aplicar"])
+        e = self.get("/api/estado")
+        self.assertEqual((e["unreal"], e["mensaje"], e["ocupado"]), ("listo", None, False))
+
+    def test_conectar_falla_y_dice_por_que(self):
+        self.sesion.fallar_en = "conectar"
+        self.panel.conectar()
+        e = self.get("/api/estado")
+        self.assertEqual((e["unreal"], e["mensaje"], e["ocupado"]), ("sin_conexion", "Unreal no está conectado", False))
+
+    def test_conectar_tarde_avisa_restaurar_paquetes(self):
+        self.sesion.fallar_en = "conectar"
+        self.panel.conectar(limite=0)
+        self.assertIn("Restaurar paquetes", self.get("/api/estado")["mensaje"])
+
+    def test_conectar_cuenta_lo_que_tardo_el_intento(self):
+        """Unreal detenido por un cuadro: el primer intento tarda el timeout, y ese mismo fallo debe traer el aviso."""
+        self.sesion.fallar_en = "conectar"
+        fallar = self.sesion.conectar
+
+        def lento():
+            time.sleep(0.1)
+            fallar()
+
+        self.sesion.conectar = lento
+        self.panel.conectar(limite=time.monotonic() + 0.05)
+        self.assertIn("Restaurar paquetes", self.panel.mensaje)
+
+    def test_conectar_no_borra_el_error_de_la_ronda(self):
+        self.sesion.fallar_en = "preguntar"
+        self.post("/api/preguntar", {"puestos": []})
+        self.esperar_libre()
+        error = self.get("/api/estado")["error"]
+        self.assertIn("La ronda no terminó", error)
+        self.sesion.fallar_en = None
+        self.panel.conectar()
+        e = self.get("/api/estado")
+        self.assertEqual((e["unreal"], e["error"]), ("listo", error))
+
+    def test_conectar_no_corre_junto_a_otra_operacion(self):
+        self.assertTrue(self.panel.candado.acquire(blocking=False))
+        self.addCleanup(self.panel.candado.release)
+        self.sesion.conectada = False
+        self.panel.conectar()
+        self.assertEqual(self.sesion.operaciones, [])
+
+    def mantener(self, **campos):
+        detener = threading.Event()
+        hilo = threading.Thread(target=pd.mantener_conexion, args=(self.panel, detener), kwargs=dict(cada=0.01, **campos), daemon=True)
+        hilo.start()
+        self.addCleanup(hilo.join, 5)
+        self.addCleanup(detener.set)
+
+    def esperar(self, condicion):
+        limite = time.monotonic() + 5
+        while not condicion() and time.monotonic() < limite:
+            time.sleep(0.01)
+        self.assertTrue(condicion())
+
+    def test_mantener_conexion_reintenta_hasta_conectar(self):
+        self.sesion.conectada = False
+        self.sesion.fallar_en = "conectar"
+        self.mantener()
+        self.esperar(lambda: self.sesion.operaciones.count("conectar") >= 2)
+        self.sesion.fallar_en = None
+        self.esperar(lambda: "aplicar" in self.sesion.operaciones)
+        self.esperar(lambda: not self.panel.candado.locked())
+        self.assertEqual(self.get("/api/estado")["unreal"], "listo")
+
+    def test_mantener_conexion_vuelve_si_se_cae_unreal(self):
+        self.mantener()
+        self.sesion.conectada = False
+        self.esperar(lambda: self.sesion.operaciones.count("conectar") == 1 and self.sesion.conectada)
+
+    def test_mantener_conexion_avisa_cuando_tarda(self):
+        self.sesion.conectada = False
+        self.sesion.fallar_en = "conectar"
+        self.mantener(espera=0)
+        self.esperar(lambda: "Restaurar paquetes" in (self.panel.mensaje or ""))
+
+
+class PruebasVentanas(unittest.TestCase):
+    def test_tamanos(self):
+        t = vd.tamanos(1536, 864)
+        self.assertLessEqual(t["preparacion"][2], 1536 * 0.42)
+        self.assertEqual(t["preparacion"][0] + t["preparacion"][2], 1536)       # pegado a la derecha
+        self.assertGreater(t["resultado"][2], 1536 * 0.9)
+        self.assertLess(t["mapa"][2], t["preparacion"][2])
+        for x, y, w, h in t.values():
+            self.assertLessEqual(y + h, 864)
+
+    def colocar(self, hwnd):
+        with (mock.patch.object(vd, "buscar_ventana", return_value=hwnd), mock.patch.object(vd, "area_de_trabajo", return_value=(1536, 864)),
+              mock.patch.object(vd, "fijar_encima") as fijar):
+            vd.colocador()("preparacion")
+        return fijar
+
+    def test_colocador_usa_el_tamano_pedido(self):
+        self.colocar(7).assert_called_once_with(7, *vd.tamanos(1536, 864)["preparacion"])
+
+    def test_colocador_sin_ventana_no_hace_nada(self):
+        self.colocar(0).assert_not_called()
+
+    def vigilar(self, ventanas, minimizada):
+        """(user32 falso, kernel32 falso, llamadas a al_frente) tras una vuelta por cada ventana hallada."""
+        detener = mock.Mock()
+        detener.is_set.side_effect = [False] * len(ventanas) + [True]
+        with (mock.patch.object(vd, "user32") as user32, mock.patch.object(vd, "kernel32") as kernel32,
+              mock.patch.object(vd, "al_frente") as frente, mock.patch.object(vd, "buscar_ventana", side_effect=ventanas)):
+            user32.IsIconic.side_effect = minimizada
+            vd.vigilar_editor(detener)
+        return user32, kernel32, frente
+
+    def test_vigilar_restaura_el_editor_minimizado(self):
+        user32, kernel32, _ = self.vigilar([7, 7], [False, True])
+        user32.ShowWindow.assert_called_once()
+        self.assertEqual([c.args[0] for c in kernel32.SetThreadExecutionState.call_args_list], [vd.DESPIERTO, vd.NORMAL])
+
+    def test_vigilar_trae_el_editor_una_sola_vez_cuando_aparece(self):
+        self.vigilar([0, 7, 7], [False, False])[2].assert_called_once_with(7)
 
 
 if __name__ == "__main__":

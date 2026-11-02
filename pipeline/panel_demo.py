@@ -1,13 +1,14 @@
 """Panel de la demostración: servidor local que recibe lo que pide el profesor y lo lleva a Unreal, una operación a la vez.
 
 Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\panel_demo.py [--falsa] [--puerto 8765]
-Con --falsa no hace falta Unreal ni GPU: sirve para ver la página.
+Con --falsa no hace falta Unreal ni GPU, ni se abre ventana: sirve para ver la página en un navegador.
 """
 import argparse
 import json
 import re
 import sys
 import threading
+import time
 import traceback
 from dataclasses import asdict, replace
 from datetime import datetime
@@ -21,6 +22,7 @@ sys.path.insert(0, str(RAIZ / "pipeline"))
 import demo_escena as ds  # noqa: E402
 import demo_ronda as dr  # noqa: E402
 import puestos as pu  # noqa: E402
+import ventanas_demo as vd  # noqa: E402
 from clima import CLIMAS  # noqa: E402
 from motos import modelos  # noqa: E402
 from sesion_falsa import SesionFalsa  # noqa: E402
@@ -28,6 +30,9 @@ from sesion_falsa import SesionFalsa  # noqa: E402
 PAGINA = RAIZ / "pipeline" / "panel" / "index.html"
 PUERTO = 8765
 TAMANOS = ("mapa", "preparacion", "resultado")
+REINTENTO = 5           # s entre intentos de conectar con Unreal
+ESPERA_AVISO = 115      # s sin Unreal antes de pensar en el cuadro "Restaurar paquetes": cabe en el primer TIMEOUT_UNREAL
+AVISO_PAQUETES = 'Si Unreal muestra "Restaurar paquetes", omite la restauración'
 ARCHIVOS = {"A.jpg": "image/jpeg", "B.jpg": "image/jpeg", "C.jpg": "image/jpeg", "A_lectura.jpg": "image/jpeg",
             "B_lectura.jpg": "image/jpeg", "C_lectura.jpg": "image/jpeg", "mapa.png": "image/png"}
 
@@ -51,6 +56,7 @@ class Panel:
         self.conexion = "conectando"
         self.inicio = f"{datetime.now():%Y%m%d-%H%M%S}"     # las rondas desde aquí son las de esta demostración
         self.mensaje = self.operacion = self.paso = self.error = self.ultima_ronda = self.servidor = None
+        self.terminando = False
         self.sesion.avance = self._avance
         self._candado_plan = threading.Lock()
         self._plan_de = self._plan_cache = self._camaras = None
@@ -87,6 +93,27 @@ class Panel:
             self._camaras = sum(v.cubre.astype(int) for v in pu.vistas_fijas(self.mapa).values())
         return dict(lote=ds._layout()["lote"], puestos=[dict(id=p["id"], rect=p["rect"], cx=p["cx"], cy=p["cy"], yaw=p["yaw"], modulo=p["modulo"],
                                                              camaras=int(n)) for p, n in zip(self.mapa, self._camaras)])
+
+    def conectar(self, limite=None):
+        """Un intento de dejar Unreal listo con la escena del plan. El motivo de un fallo va en mensaje: error sigue siendo
+        el de la última operación que pidió el profesor. Si falla después de limite (time.monotonic), avisa del cuadro que
+        detiene a Unreal: con él, el intento mismo tarda TIMEOUT_UNREAL."""
+        if self.terminando or not self.candado.acquire(blocking=False):
+            return
+        self.operacion = "conectar"
+        try:
+            self.sesion.conectar()
+            self.sesion.aplicar(self.pedido)
+            self.conexion, self.mensaje = "listo", None
+        except dr.SinUnreal as e:
+            tarde = limite is not None and time.monotonic() >= limite
+            self.conexion, self.mensaje = "sin_conexion", f"{e}. {AVISO_PAQUETES}" if tarde else str(e)
+        except Exception as e:      # igual que en _correr: el panel debe seguir vivo
+            traceback.print_exc()
+            self.conexion, self.mensaje = "sin_conexion", f"No se pudo preparar Unreal: {str(e)[:200]}"
+        finally:
+            self.operacion = self.paso = None
+            self.candado.release()
 
     def lanzar(self, nombre, funcion):
         """Corre la operación en un hilo. False si ya hay otra."""
@@ -169,6 +196,7 @@ class Panel:
                     self.servidor.shutdown()
 
         self._exigir("terminar", operacion)
+        self.terminando = True
 
 
 class Manejador(BaseHTTPRequestHandler):
@@ -242,16 +270,41 @@ def crear_servidor(panel, puerto=PUERTO):
     return servidor
 
 
+def mantener_conexion(panel, detener, cada=REINTENTO, espera=ESPERA_AVISO):
+    """Hasta que detener se active, conecta cuando no hay Unreal: al arrancar o si se cae a mitad de la demostración."""
+    limite = time.monotonic() + espera
+    while not detener.is_set():
+        if not panel.sesion.conectada:
+            panel.conectar(limite)
+        detener.wait(cada)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--falsa", action="store_true")
     ap.add_argument("--puerto", type=int, default=PUERTO)
     args = ap.parse_args()
-    carpeta = dr.CARPETA / "falsa" if args.falsa else dr.CARPETA
-    panel = Panel(SesionFalsa(carpeta=carpeta) if args.falsa else dr.Sesion(carpeta=carpeta), carpeta)
-    servidor = crear_servidor(panel, args.puerto)
-    print(f"Panel en http://127.0.0.1:{servidor.server_address[1]}", flush=True)
-    servidor.serve_forever()
+    url = f"http://127.0.0.1:{args.puerto}"
+    if args.falsa:
+        carpeta = dr.CARPETA / "falsa"
+        crear_servidor(Panel(SesionFalsa(carpeta=carpeta), carpeta), args.puerto).serve_forever()
+        return
+    panel = Panel(dr.Sesion(carpeta=dr.CARPETA), dr.CARPETA, vd.colocador())
+    try:
+        servidor = crear_servidor(panel, args.puerto)
+    except OSError:     # ya está corriendo y se cerró su ventana: basta con abrirla otra vez
+        vd.abrir_panel(url)
+        return
+    print(f"Panel en {url}", flush=True)
+    detener = threading.Event()
+    threading.Thread(target=vd.vigilar_editor, args=(detener,), daemon=True).start()
+    threading.Thread(target=mantener_conexion, args=(panel, detener), daemon=True).start()
+    ventana = vd.abrir_panel(url)
+    try:
+        servidor.serve_forever()
+    finally:
+        detener.set()
+        ventana.terminate()
 
 
 if __name__ == "__main__":
