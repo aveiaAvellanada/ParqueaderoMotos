@@ -92,6 +92,17 @@ def revisar_mascara(img, stencils):
     return None
 
 
+def ajustar_fov(u, poses):
+    """Sube el FOV del visor si no alcanza para el recorte de la cámara. Devuelve el FOV que queda."""
+    img, fov = capturar(u, *poses["A"])
+    necesario = an.fov_visor_necesario(img.shape[1], img.shape[0])
+    if fov < necesario - 0.4:
+        visor.fijar_fov(u, math.ceil(necesario))
+        img, fov = capturar(u, *poses["A"])
+    an.recortar_captura(img, fov)               # falla si el visor no alcanza
+    return fov
+
+
 def preparar_visor(u, pp_mascara, poses):
     """Deja el visor listo: tiempo real, 100 % de pantalla, FOV suficiente, antialiasing y vista de juego."""
     visor.cerrar_menus(u)
@@ -107,12 +118,7 @@ def preparar_visor(u, pp_mascara, poses):
             print(f"Aviso: no pude comprobar '{nombre}' en el menú del visor ({str(e)[:120]})")
             visor.cerrar_menus(u)
     visor.antialiasing(u, True)
-    img, fov = capturar(u, *poses["A"])
-    necesario = an.fov_visor_necesario(img.shape[1], img.shape[0])
-    if fov < necesario - 0.4:
-        visor.fijar_fov(u, math.ceil(necesario))
-        img, fov = capturar(u, *poses["A"])
-    an.recortar_captura(img, fov)               # falla si el visor no alcanza
+    fov = ajustar_fov(u, poses)
     # Vista de juego (por consola). En la máscara (tonemapper reemplazado) solo pueden quedar en azul las
     # superposiciones del editor (ejes, íconos): se comprueba que no haya.
     visor.vista_juego(u, True)

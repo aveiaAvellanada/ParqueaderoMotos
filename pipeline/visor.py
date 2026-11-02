@@ -302,13 +302,42 @@ def tiempo_real(u):
     _poner_casilla(u, 2, "Visor en tiempo real", True)
 
 
-def alternar_vista_juego(u):
-    """Pulsa G en el visor (alterna la vista de juego). El clic para darle el foco selecciona un actor: se
-    deselecciona después."""
+def _tecla_en_visor(u, tecla):
+    """Pulsa una tecla en el visor. El clic para darle el foco selecciona un actor: se deselecciona después."""
     cerrar_menus(u)
     _, visor = _barra(u)
     _h(u, "Click", ref=visor)
     time.sleep(0.3)
-    _h(u, "PressKey", key="G")
+    _h(u, "PressKey", key=tecla)
     time.sleep(0.3)
     u.herramienta(EDITOR, "SelectActors", actors=[])
+
+
+def alternar_vista_juego(u):
+    """Pulsa G en el visor (alterna la vista de juego)."""
+    _tecla_en_visor(u, "G")
+
+
+def _en_inmersivo(u):
+    _h(u, "Observe", ref="", maxDepth=60)
+    return 'text "Cmd"' not in _snap(u, _ventana(u))
+
+
+def inmersivo(u, activo):
+    """Pone o quita el modo inmersivo: el visor ocupa toda la ventana del editor y la consola queda escondida.
+    Se entra con F11; para salir se usa la casilla del extremo derecho de la barra, porque en inmersivo el visor
+    no tiene panel propio donde hacer clic para darle el foco."""
+    if _en_inmersivo(u) == activo:
+        return
+    if activo:
+        _tecla_en_visor(u, "F11")
+    else:
+        cerrar_menus(u)
+        fila = re.findall(r'checkbox \[\w+\] \[pos=(\d+),\d+[^\n]*\[ref=(cb\d+)\]', _snap(u, _ventana(u)))
+        _h(u, "Click", ref=max(fila, key=lambda c: int(c[0]))[1])
+    _ref_consola.clear()
+    for _ in range(10):
+        time.sleep(0.5)
+        if _en_inmersivo(u) == activo:
+            return
+    raise ErrorVisor(f"No pude {'entrar en' if activo else 'salir de'} el modo inmersivo")

@@ -19,11 +19,21 @@ from evaluar_puestos import CONF_GUARDADA, IMGSZ, MAX_DET, PESOS  # noqa: E402
 from generar_hojas import poblar_hojas  # noqa: E402
 from poblar_motos import poblar  # noqa: E402
 from poblar_personas import poblar_personas  # noqa: E402
+from unreal_mcp import rotacion_hacia  # noqa: E402
 
 CARPETA = RAIZ / "runs" / "demo"
 CAMARAS = ("A", "B", "C")
 TIMEOUT_UNREAL = 120            # s: una llamada al editor no tarda tanto salvo que esté detenido
 AVISO_PROCESADOR = "YOLO corre en el procesador: falta memoria de video"
+INMERSIVO = True            # solo la vista: 0,32 puntos de diferencia con el dataset, con el FOV en 104 (visor 1920x980)
+FOV_NORMAL = 102           # FOV del visor con el editor normal, como en el dataset               # lo decide la prueba de equivalencia (verificar_demo.py)
+ORIGEN_GENERAL = (1320.0, -900.0, 1500.0)
+CENTRO_LOTE = (1320.0, 2264.0, 0.0)
+
+
+def vista_general():
+    """Pose (ubicación, rotación) del visor con todo el lote a la vista."""
+    return ORIGEN_GENERAL, rotacion_hacia(ORIGEN_GENERAL, CENTRO_LOTE)
 
 
 def aplicar_escena(r, armado):

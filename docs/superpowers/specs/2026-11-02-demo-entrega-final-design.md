@@ -296,6 +296,23 @@ La prueba 4 importa porque el dataset siempre pasó de una cámara a otra, y en 
 
 La prueba 6 importa porque Chrome Remote Desktop tiene una opción para ajustar el escritorio al tamaño de la ventana remota. No encontré confirmación de si cambia la resolución en un PC con Windows. Si la cambia, también cambian el tamaño del visor y la nitidez de las capturas.
 
+### Resultados del 2026-11-02
+
+| # | Resultado | ¿Pasa? |
+|---|---|---|
+| 1 | 14,4 s de media en modo inmersivo (14,3 con el editor normal): aplicar 6,0, espera 2,5, cámaras 4,7, YOLO 0,9 y puestos 0,3 | Sí |
+| 2 | Pico de 4776 MiB de 8188 en modo inmersivo, sin sesión remota (4016 con el editor normal) | Falta repetirla con la sesión remota |
+| 3 | `d0` = 0,437 y `d1` = 0,501 | Sí |
+| 4 | Editor normal, visor 1523×808 y FOV 102: 95,53 % frente a 95,38 % del dataset, 0,15 puntos. Modo inmersivo, visor 1920×980 y FOV 104: 95,71 % frente a 95,38 %, 0,32 puntos | Sí, las dos |
+| 5 | 10 de 10 rondas en modo inmersivo, de 12 a 17 s cada una | Sí |
+| 6 | Sin medir: necesita a Camilo conectado | Pendiente |
+
+La demostración usa el modo inmersivo (`INMERSIVO = True`). Tres cosas salieron de esta prueba:
+
+- El modo inmersivo esconde la consola del editor, que `preparar_visor` y `restaurar_visor` necesitan. Por eso se entra después de preparar el visor y se sale antes de restaurarlo.
+- El visor queda en 1920×980, y con FOV 102 no cabe el recorte 16:9 de 98°. Hay que subirlo a 104 (`ajustar_fov`). Solo cambia la holgura: la imagen sigue recortada a 98°.
+- Dentro del modo inmersivo el visor no tiene un panel donde hacer clic, así que F11 no sirve para salir. Se sale con la casilla del extremo derecho de su barra.
+
 ## 8. Orden de construcción
 
 Cada paso deja algo que funciona. Si falta tiempo, se corta por lo deseable, no por el orden.
