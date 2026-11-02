@@ -27,6 +27,10 @@ Plugins/*/Intermediate/
 # se regeneran con descomprimir_eco.py + eco_mallas.py + importar_eco.py).
 /eco/
 /Content/Eco/
+# Zips de personas y sus assets importados (se regeneran con descomprimir_personas.py + personas_mallas.py +
+# importar_personas.py; Adrian y Jason son CC-BY-NC-SA, ver docs/CREDITOS.md).
+/personas/
+/Content/Personas/
 
 # --- Datos (no se versionan; solo se conserva la carpeta) ---
 /dataset/*

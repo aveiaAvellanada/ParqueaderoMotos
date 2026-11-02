@@ -5,7 +5,7 @@ Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\armar_dataset.py 
 
 - Separación entrenamiento / validación / prueba (70/20/10) por escena, no por imagen: las 3 imágenes de una escena
   (cámaras A, B y C de la misma semilla) van siempre al mismo conjunto, así no hay fugas entre conjuntos. El sorteo
-  es determinista y está estratificado por clima (cada conjunto tiene la misma mezcla de climas).
+  es determinista y está estratificado por clima y por franja del día (cada conjunto tiene la misma mezcla).
 - Estructura de Ultralytics: <salida>/images/{train,val,test}/*.jpg, <salida>/labels/{train,val,test}/*.txt y
   <salida>/meta/*.json; data.yaml con rutas relativas (path = la carpeta del dataset) y la clase 0 = moto.
 - README.md con el origen, el tamaño, la separación, las estadísticas (motos por imagen, tamaños de caja, climas,
@@ -38,11 +38,12 @@ def escenas_completas(crudo):
 
 
 def separar(escenas, metas, proporcion, semilla):
-    """{semilla_escena: conjunto}, estratificado por clima."""
+    """{semilla_escena: conjunto}, estratificado por clima y por franja (día, transición, noche)."""
     rng = random.Random(semilla)
     por_clima = defaultdict(list)
     for s in sorted(escenas):
-        por_clima[metas[escenas[s][0]]["clima"]["clima"]].append(s)
+        c = metas[escenas[s][0]]["clima"]
+        por_clima[(c["clima"], c["franja"])].append(s)
     asignacion = {}
     for clima, lista in sorted(por_clima.items()):
         rng.shuffle(lista)
@@ -55,6 +56,9 @@ def separar(escenas, metas, proporcion, semilla):
 
 
 def estadisticas(filas, metas):
+    if not filas:       # con pocas escenas un conjunto puede quedar vacío
+        return dict(imagenes=0, motos=0, motos_min=0, motos_mediana=0, motos_max=0, caja_ancho=(0, 0, 0), caja_alto=(0, 0, 0),
+                    descartadas=0)
     motos = np.array([f["motos"] for f in filas])
     cajas = [a["caja"] for m in metas.values() for a in m["anotadas"]]
     w = np.array([c[2] - c[0] for c in cajas])
@@ -70,10 +74,11 @@ def tabla(contador, total):
 
 
 def creditos():
-    """Tablas de modelos de docs/CREDITOS.md (motos, árboles, vegetación) para el README."""
+    """Tablas de modelos de docs/CREDITOS.md (motos, personas, árboles, vegetación) para el README."""
     texto = (RAIZ / "docs" / "CREDITOS.md").read_text(encoding="utf-8")
     partes = []
-    for titulo in ("## Modelos de moto", "## Modelos de árbol", "## Vegetación y piso de la franja alrededor del lote"):
+    for titulo in ("## Modelos de moto", "## Modelos de personas", "## Modelos de árbol",
+                   "## Vegetación y piso de la franja alrededor del lote"):
         if titulo in texto:
             seccion = texto[texto.index(titulo):].split("\n## ", 2)[0]
             partes.append("#" + "\n".join(l for l in seccion.splitlines() if l.startswith(("#", "|"))))
@@ -106,7 +111,7 @@ etiquetas automáticas. Una sola clase: `0 = moto`.
 ## Separación
 
 Por escena, no por imagen (las 3 cámaras de una escena van al mismo conjunto), {proporcion[0]:.0%} / {proporcion[1]:.0%} /
-{proporcion[2]:.0%}, estratificada por clima, semilla {semilla}.
+{proporcion[2]:.0%}, estratificada por clima y por franja del día, semilla {semilla}.
 
 | Conjunto | Escenas | Imágenes | Motos |
 |---|---|---|---|
@@ -115,21 +120,28 @@ Por escena, no por imagen (las 3 cámaras de una escena van al mismo conjunto), 
 ## Cómo se hicieron las etiquetas
 
 - Caja: los vértices reales del modelo 3D de cada moto proyectados con la pose exacta de la cámara (incluida su
-  variación de ±1°), recortada al borde de la imagen. Cubre la moto entera aunque una parte esté tapada.
+  variación de ±1°) y la distorsión de su lente, recortada al borde de la imagen. Cubre la moto entera aunque una
+  parte esté tapada.
 - Se anota una moto si se ve al menos el 30 % de ella (medido con una máscara por stencil: cuenta lo que tapan
-  otras motos, los árboles, la caseta y el borde de la imagen) y su caja mide al menos 12 × 12 px.
-  {t['descartadas']} motos quedaron sin anotar por verse menos; están en `meta/*.json` con el motivo.
+  otras motos, las personas, los árboles, la caseta y el borde de la imagen), si no queda en la oscuridad de noche
+  y si su caja mide al menos 12 × 12 px. Las personas no se anotan.
+  {t['descartadas']} motos quedaron sin anotar; están en `meta/*.json` con el motivo.
 - Motos por imagen: mínimo {t['motos_min']}, mediana {t['motos_mediana']}, máximo {t['motos_max']}.
   Cajas (px): ancho {t['caja_ancho'][0]} / {t['caja_ancho'][1]} / {t['caja_ancho'][2]} y alto {t['caja_alto'][0]} /
   {t['caja_alto'][1]} / {t['caja_alto'][2]} (mínimo / mediana / máximo).
 
 ## Variación
 
-- 11 modelos de moto reales (calle, trail, doble propósito, scooter, deportiva), ocupación del 0 al 100 %, ±5 cm y
-  ±5° por moto y 10-15 % estacionadas al revés.
-- Hora de 6:15 a 17:45 con el sol calculado para Florencia en un día al azar del año; climas con los pesos de la
-  especificación; niebla matutina; piso mojado y charcos con la lluvia.
-- Por imagen: pose de la cámara ±1°, exposición ±0,3 EV, desenfoque leve, ruido de sensor y JPEG de calidad 60-92.
+- 11 modelos de moto reales (calle, trail, doble propósito, scooter, deportiva) con la pintura de color variable,
+  ocupación del 0 al 100 %, ±5 cm y ±5° por moto, 10-15 % estacionadas al revés y recostadas sobre la pata lateral.
+- Desorden: 3-10 % de motos mal puestas y algunas en mitad de los pasillos, andando con piloto o empujadas; hasta 16
+  personas por escena; hojas secas que cambian de una escena a otra.
+- Día de 6:15 a 17:45 (60 % de las escenas) con el sol calculado para Florencia en un día al azar del año, amanecer de
+  5:30 a 6:15 y atardecer de 17:45 a 18:45 (12 %) y noche de 18:45 a 22:30 (28 %), con los reflectores de los postes;
+  climas con los pesos de la especificación; niebla matutina; piso mojado y charcos con la lluvia.
+- Por imagen: pose de la cámara ±1°, exposición ±0,3 EV y aspecto de cámara de seguridad (lente gran angular, tono y
+  color pobres, viñeta, ruido, definición reducida, enfoque digital, gotas en el lente con lluvia, fecha y hora
+  sobreimpresas y compresión).
 
 | Clima | Imágenes | % |
 |---|---|---|
@@ -154,6 +166,7 @@ yolo detect train data={salida.as_posix()}/data.yaml model=yolo11n.pt imgsz=1280
 
 Las imágenes muestran modelos de terceros. Los CC-BY 4.0 exigen citar al autor donde se compartan las imágenes;
 los de licencia estándar de Sketchfab se pueden usar en imágenes renderizadas pero los modelos no se redistribuyen.
+Dos modelos de personas son CC-BY-NC-SA: sin uso comercial y lo derivado se comparte con la misma licencia.
 Texturas del piso: Poly Haven y ambientCG (CC0) y fotos propias. Detalle en `docs/CREDITOS.md`.
 
 {creditos()}

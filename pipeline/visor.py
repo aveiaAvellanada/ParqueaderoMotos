@@ -38,6 +38,16 @@ def _snap(u, ref=""):
     return _h(u, "Snapshot", ref=ref, maxDepth=60, bIncludeSourceLocations=False)
 
 
+def _ventana(u):
+    """Ref de la ventana principal del editor: su número cambia de una sesión del editor a otra."""
+    m = re.search(r'window "[^"\n]*Unreal Editor"[^\n]*\[ref=(w\d+)\]', _h(u, "Snapshot", ref="", maxDepth=1,
+                                                                           bIncludeSourceLocations=False))
+    if not m:
+        raise ErrorVisor("No encuentro la ventana principal del editor: ¿está minimizado? Con el editor minimizado "
+                         "el SlateInspector no ve ninguna ventana")
+    return m.group(1)
+
+
 def _menu(u):
     """Texto de los menús emergentes abiertos (ventanas sin título), o "" si no hay. Las ventanas con título
     (el editor, un Explorador de contenido flotante, etc.) no cuentan."""
@@ -67,7 +77,7 @@ def cerrar_menus(u):
 def _barra(u):
     """Botones de la barra del visor en orden, [(x, ref del botón, texto)], y la ref del visor."""
     _h(u, "Observe", ref="", maxDepth=60)
-    s = _snap(u, "w1")
+    s = _snap(u, _ventana(u))
     combos = re.findall(r'combobox \[pos=(\d+),(\d+)[^\n]*\n\s+button[^\n]*\[ref=(b\d+)\]\n(?:\s+text(?: "([^"]*)")?)?', s)
     persp = [c for c in combos if c[3] == "Perspectiva"]
     if not persp:
@@ -237,7 +247,7 @@ def consola(u, comando):
     """Escribe un comando en la consola del editor (campo "Cmd" de la barra inferior)."""
     if "ref" not in _ref_consola:
         _h(u, "Observe", ref="", maxDepth=60)
-        m = re.search(r'text "Cmd"[^\n]*\n(?:[^\n]*\n){0,3}?\s+textbox[^\n]*\[ref=(tb\d+)\]', _snap(u, "w1"))
+        m = re.search(r'text "Cmd"[^\n]*\n(?:[^\n]*\n){0,3}?\s+textbox[^\n]*\[ref=(tb\d+)\]', _snap(u, _ventana(u)))
         if not m:
             raise ErrorVisor("No encuentro la consola del editor (campo 'Cmd' de la barra inferior)")
         _ref_consola["ref"] = m.group(1)

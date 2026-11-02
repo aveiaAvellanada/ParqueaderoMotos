@@ -14,8 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from layout_parqueadero import build_layout  # noqa: E402
-from motos import modelos, plan_escena  # noqa: E402
-from unreal_mcp import ACTOR, ASSET, NIVEL, OBJECT, Unreal  # noqa: E402
+from motos import COLORES_MOTO, modelos  # noqa: E402
+from unreal_mcp import ACTOR, ASSET, NIVEL, OBJECT, Unreal, hex_a_lineal  # noqa: E402
 
 CARPETA = "Motos"
 
@@ -31,14 +31,48 @@ def ref_malla(info):
     return {"refPath": f"{info['malla']}.{info['malla'].rsplit('/', 1)[1]}"}
 
 
+def ejes(yaw, roll):
+    """Ejes X, Y, Z locales en el mundo para un giro de Unreal sin pitch (matriz de FRotator, roll + = derecha abajo)."""
+    cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    cr, sr = math.cos(math.radians(roll)), math.sin(math.radians(roll))
+    return (cy, sy, 0.0), (-cr * sy, cr * cy, -sr), (-sr * sy, sr * cy, cr)
+
+
+def apoyo(info):
+    """Punto del mesh que no se mueve al inclinar la moto: la línea de las ruedas en el piso, bajo el centro de la caja."""
+    return ((info["min"][0] + info["max"][0]) / 2, (info["huella_min"][1] + info["huella_max"][1]) / 2, info["min"][2])
+
+
 def colocacion(moto, info):
-    """Ubicación y giro del actor para que la caja del mesh quede centrada en (x, y), con el frente hacia yaw."""
-    cx = (info["min"][0] + info["max"][0]) / 2
-    cy = (info["min"][1] + info["max"][1]) / 2
+    """Ubicación y giro del actor para que la caja del mesh quede centrada en (x, y), con el frente hacia yaw y
+    recostada a su izquierda `inclinacion` grados, girando sobre las ruedas."""
+    px, py, pz = apoyo(info)
     giro = moto["yaw"] + info["yaw_malla"]
-    c, s = math.cos(math.radians(giro)), math.sin(math.radians(giro))
-    return ({"x": moto["x"] - (cx * c - cy * s), "y": moto["y"] - (cx * s + cy * c), "z": -info["min"][2]},
-            {"pitch": 0.0, "yaw": giro, "roll": 0.0})
+    # La izquierda de la moto es la izquierda del mesh si su frente ya está en +X y la derecha si está en -X.
+    roll = -moto.get("inclinacion", 0.0) * math.cos(math.radians(info["yaw_malla"]))
+    ex, ey, ez = ejes(giro, roll)
+    desvio = py - (info["min"][1] + info["max"][1]) / 2      # las ruedas respecto del centro de la caja
+    return ({"x": moto["x"] + ey[0] * 0 - math.sin(math.radians(giro)) * desvio - (px * ex[0] + py * ey[0] + pz * ez[0]),
+             "y": moto["y"] + math.cos(math.radians(giro)) * desvio - (px * ex[1] + py * ey[1] + pz * ez[1]),
+             "z": -(px * ex[2] + py * ey[2] + pz * ez[2])},
+            {"pitch": 0.0, "yaw": giro, "roll": roll})
+
+
+def centro_caja(loc, rot, info):
+    """Inverso de colocacion: el (x, y) de la moto a partir de la ubicación y el giro reales del actor."""
+    px, py, pz = apoyo(info)
+    ex, ey, ez = ejes(rot["yaw"], rot["roll"])
+    desvio = py - (info["min"][1] + info["max"][1]) / 2
+    return (loc["x"] + px * ex[0] + py * ey[0] + pz * ez[0] + math.sin(math.radians(rot["yaw"])) * desvio,
+            loc["y"] + px * ex[1] + py * ey[1] + pz * ez[1] - math.cos(math.radians(rot["yaw"])) * desvio)
+
+
+def datos_color(color):
+    """Custom Primitive Data de una moto (M_MotoPBR): color lineal y si está activo."""
+    if not color:
+        return [0.0, 0.0, 0.0, 0.0]
+    c = hex_a_lineal(COLORES_MOTO[color][0])
+    return [c["r"], c["g"], c["b"], 1.0]
 
 
 def materiales(color, info):
@@ -68,7 +102,8 @@ def poblar(u, plan, refs=None, catalogo=None):
         info = catalogo[m["modelo"]]
         loc, rot = colocacion(m, info)
         valores = {"StaticMesh": ref_malla(info), "RelativeLocation": loc, "RelativeRotation": rot,
-                   "bVisible": visible, "OverrideMaterials": materiales(m.get("color") or "negro", info)}
+                   "bVisible": visible, "OverrideMaterials": materiales(m.get("color") or "negro", info),
+                   "CustomPrimitiveData": {"data": datos_color(m.get("color"))}}
         llamadas.append((f"{OBJECT}.set_properties", {"instance": {"refPath": ref + ".StaticMeshComponent0"},
                                                       "values": json.dumps(valores)}))
     u.lote(llamadas)
@@ -82,7 +117,8 @@ def main():
     ap.add_argument("--plan", help="ruta JSON donde guardar el plan de la escena")
     ap.add_argument("--guardar", action="store_true", help="guarda el nivel después de poblar")
     args = ap.parse_args()
-    plan = plan_escena(args.semilla, args.ocupacion)
+    from personas import plan_completo
+    plan, _ = plan_completo(args.semilla, args.ocupacion)
     u = Unreal()
     n = poblar(u, plan)
     por_modelo = {}

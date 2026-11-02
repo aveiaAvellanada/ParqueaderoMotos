@@ -1,0 +1,614 @@
+{
+ "nathan_caminando_1": {
+  "cuerpo": "nathan",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -14.6,
+    -27.9,
+    0.0
+   ],
+   [
+    28.5,
+    25.5,
+    176.0
+   ]
+  ]
+ },
+ "nathan_caminando_2": {
+  "cuerpo": "nathan",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -42.9,
+    -29.3,
+    0.0
+   ],
+   [
+    43.5,
+    25.3,
+    176.5
+   ]
+  ]
+ },
+ "nathan_caminando_3": {
+  "cuerpo": "nathan",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -26.6,
+    -29.0,
+    0.0
+   ],
+   [
+    55.6,
+    23.1,
+    174.6
+   ]
+  ]
+ },
+ "nathan_caminando_4": {
+  "cuerpo": "nathan",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -15.6,
+    -25.2,
+    0.0
+   ],
+   [
+    26.1,
+    26.7,
+    176.0
+   ]
+  ]
+ },
+ "nathan_caminando_5": {
+  "cuerpo": "nathan",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -41.9,
+    -26.5,
+    0.0
+   ],
+   [
+    47.6,
+    26.6,
+    175.7
+   ]
+  ]
+ },
+ "nathan_caminando_6": {
+  "cuerpo": "nathan",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -22.9,
+    -30.6,
+    0.0
+   ],
+   [
+    51.9,
+    22.8,
+    174.9
+   ]
+  ]
+ },
+ "nathan_de_pie_1": {
+  "cuerpo": "nathan",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -30.9,
+    -29.5,
+    0.0
+   ],
+   [
+    27.5,
+    28.8,
+    175.4
+   ]
+  ]
+ },
+ "nathan_de_pie_2": {
+  "cuerpo": "nathan",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -23.0,
+    -41.8,
+    0.0
+   ],
+   [
+    22.7,
+    24.2,
+    174.9
+   ]
+  ]
+ },
+ "nathan_de_pie_3": {
+  "cuerpo": "nathan",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -20.7,
+    -38.5,
+    0.0
+   ],
+   [
+    22.3,
+    19.7,
+    173.4
+   ]
+  ]
+ },
+ "nathan_celular": {
+  "cuerpo": "nathan",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -20.0,
+    -23.5,
+    0.0
+   ],
+   [
+    41.7,
+    28.8,
+    174.1
+   ]
+  ]
+ },
+ "nathan_montado": {
+  "cuerpo": "nathan",
+  "actividad": "montado",
+  "casco": true,
+  "triangulos": 21786,
+  "caja": [
+   [
+    -13.3,
+    -32.6,
+    23.8
+   ],
+   [
+    57.2,
+    33.0,
+    177.1
+   ]
+  ]
+ },
+ "nathan_horcajadas": {
+  "cuerpo": "nathan",
+  "actividad": "horcajadas",
+  "casco": true,
+  "triangulos": 21786,
+  "caja": [
+   [
+    -13.3,
+    -39.5,
+    -2.4
+   ],
+   [
+    59.4,
+    38.6,
+    171.1
+   ]
+  ]
+ },
+ "nathan_bajandose": {
+  "cuerpo": "nathan",
+  "actividad": "bajandose",
+  "casco": true,
+  "triangulos": 21786,
+  "caja": [
+   [
+    -43.7,
+    -32.4,
+    -1.0
+   ],
+   [
+    55.8,
+    51.0,
+    170.8
+   ]
+  ]
+ },
+ "nathan_empujando": {
+  "cuerpo": "nathan",
+  "actividad": "empujando",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -42.9,
+    -34.1,
+    0.0
+   ],
+   [
+    43.5,
+    24.3,
+    175.9
+   ]
+  ]
+ },
+ "nathan_sentado_lado": {
+  "cuerpo": "nathan",
+  "actividad": "sentado_lado",
+  "casco": false,
+  "triangulos": 21506,
+  "caja": [
+   [
+    -14.0,
+    -23.2,
+    8.4
+   ],
+   [
+    61.4,
+    22.4,
+    176.0
+   ]
+  ]
+ },
+ "sophia_caminando_1": {
+  "cuerpo": "sophia",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -14.1,
+    -18.7,
+    0.0
+   ],
+   [
+    25.3,
+    24.9,
+    166.3
+   ]
+  ]
+ },
+ "sophia_caminando_2": {
+  "cuerpo": "sophia",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -36.8,
+    -19.8,
+    0.0
+   ],
+   [
+    30.9,
+    22.6,
+    165.5
+   ]
+  ]
+ },
+ "sophia_caminando_3": {
+  "cuerpo": "sophia",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -26.6,
+    -22.2,
+    0.0
+   ],
+   [
+    50.8,
+    27.8,
+    164.0
+   ]
+  ]
+ },
+ "sophia_caminando_4": {
+  "cuerpo": "sophia",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -18.4,
+    -17.7,
+    0.0
+   ],
+   [
+    25.1,
+    27.6,
+    166.3
+   ]
+  ]
+ },
+ "sophia_caminando_5": {
+  "cuerpo": "sophia",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -36.4,
+    -17.9,
+    0.0
+   ],
+   [
+    34.7,
+    24.0,
+    165.2
+   ]
+  ]
+ },
+ "sophia_caminando_6": {
+  "cuerpo": "sophia",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -22.9,
+    -23.6,
+    0.0
+   ],
+   [
+    48.1,
+    25.4,
+    164.5
+   ]
+  ]
+ },
+ "sophia_de_pie_1": {
+  "cuerpo": "sophia",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -12.1,
+    -32.8,
+    0.0
+   ],
+   [
+    21.9,
+    26.1,
+    165.0
+   ]
+  ]
+ },
+ "sophia_de_pie_2": {
+  "cuerpo": "sophia",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -14.6,
+    -29.1,
+    0.0
+   ],
+   [
+    24.8,
+    20.8,
+    164.4
+   ]
+  ]
+ },
+ "sophia_de_pie_3": {
+  "cuerpo": "sophia",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -13.2,
+    -23.8,
+    0.0
+   ],
+   [
+    25.8,
+    16.8,
+    163.2
+   ]
+  ]
+ },
+ "sophia_celular": {
+  "cuerpo": "sophia",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -12.1,
+    -24.3,
+    0.0
+   ],
+   [
+    36.2,
+    26.1,
+    163.0
+   ]
+  ]
+ },
+ "sophia_montado": {
+  "cuerpo": "sophia",
+  "actividad": "montado",
+  "casco": true,
+  "triangulos": 16755,
+  "caja": [
+   [
+    -11.6,
+    -29.4,
+    25.0
+   ],
+   [
+    56.4,
+    31.6,
+    172.9
+   ]
+  ]
+ },
+ "sophia_horcajadas": {
+  "cuerpo": "sophia",
+  "actividad": "horcajadas",
+  "casco": true,
+  "triangulos": 16755,
+  "caja": [
+   [
+    -11.6,
+    -38.1,
+    -1.3
+   ],
+   [
+    61.0,
+    37.4,
+    160.0
+   ]
+  ]
+ },
+ "sophia_bajandose": {
+  "cuerpo": "sophia",
+  "actividad": "bajandose",
+  "casco": true,
+  "triangulos": 16755,
+  "caja": [
+   [
+    -42.7,
+    -30.1,
+    -0.9
+   ],
+   [
+    59.4,
+    50.0,
+    159.8
+   ]
+  ]
+ },
+ "sophia_empujando": {
+  "cuerpo": "sophia",
+  "actividad": "empujando",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -36.8,
+    -34.5,
+    0.0
+   ],
+   [
+    40.9,
+    20.8,
+    164.7
+   ]
+  ]
+ },
+ "sophia_sentado_lado": {
+  "cuerpo": "sophia",
+  "actividad": "sentado_lado",
+  "casco": false,
+  "triangulos": 16475,
+  "caja": [
+   [
+    -11.6,
+    -18.5,
+    14.7
+   ],
+   [
+    56.4,
+    19.4,
+    171.8
+   ]
+  ]
+ },
+ "adrian": {
+  "cuerpo": "adrian",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 5506,
+  "caja": [
+   [
+    -15.4,
+    -28.9,
+    0.0
+   ],
+   [
+    16.5,
+    30.6,
+    174.0
+   ]
+  ]
+ },
+ "jason": {
+  "cuerpo": "jason",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 7309,
+  "caja": [
+   [
+    -14.2,
+    -24.8,
+    0.0
+   ],
+   [
+    17.4,
+    23.4,
+    172.0
+   ]
+  ]
+ },
+ "ryan": {
+  "cuerpo": "ryan",
+  "actividad": "de_pie",
+  "casco": false,
+  "triangulos": 122422,
+  "caja": [
+   [
+    -24.1,
+    -36.9,
+    0.0
+   ],
+   [
+    13.0,
+    23.5,
+    177.9
+   ]
+  ]
+ },
+ "mei": {
+  "cuerpo": "mei",
+  "actividad": "caminando",
+  "casco": false,
+  "triangulos": 75631,
+  "caja": [
+   [
+    -40.9,
+    -29.2,
+    0.0
+   ],
+   [
+    19.6,
+    23.8,
+    168.0
+   ]
+  ]
+ }
+}

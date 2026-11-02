@@ -30,6 +30,24 @@ def caseta_caja():
             (c["x1"] + c["alero_este"], c["y1"] + c["alero_sur"], float(c["cumbrera"]) + 5))
 
 
+# --- Entrada (Camilo, 2026-11-01) --------------------------------------------------------------
+# "Entre los primeros 2 slots junto a la caseta [...] después del árbol a la esquina": por el borde oeste, desde el
+# árbol 1 (tronco en y = 798, radio ~30) hasta la esquina noroeste. Es una carretera de asfalto de dos carriles (imagen
+# docs/referencias/carretera.webp): un ramal corto que sale del lote hacia el Oeste y desemboca en T en una vía
+# principal Norte-Sur (asumida: Camilo solo pidió que no quedara sin llevar a ninguna parte).
+ENTRADA = dict(x0=-1400, x1=0, y0=0, y1=740)     # el ramal, hasta el borde este de la carretera
+CARRETERA = dict(x0=-2140, x1=-1400, y0=-9000, y1=16000)   # sale del cuadro de la cámara C por los dos lados
+RADIO_CRUCE = 350             # curva de las esquinas del cruce
+CARRIL_RAMAL = 185            # cm del centro del ramal al eje de cada carril
+LIBRE_VEGETACION = 120        # sin plantas ni árboles a menos de esto de la calzada
+
+
+def en_entrada(x, y, radio=0.0):
+    """True si un círculo en (x, y) toca la calzada del ramal o de la carretera, más su holgura sin plantas."""
+    m = LIBRE_VEGETACION + radio
+    return any(e["x0"] - m < x < e["x1"] + m and e["y0"] - m < y < e["y1"] + m for e in (ENTRADA, CARRETERA))
+
+
 # --- Postes, cámaras y reflectores ------------------------------------------------------------
 # Camilo: poste 1 en (-1, 12) de 10 m; poste 2 de 12 m; poste 3 igual al 1. Desde la punta: 3 m más abajo un
 # reflector y 1,5 m más abajo la cámara. Cada reflector es un LED de 50 W de luz blanca apuntando "recto" al

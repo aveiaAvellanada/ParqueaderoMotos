@@ -20,6 +20,26 @@ from sol import posicion, rotacion_luz  # noqa: E402
 from unreal_mcp import ACTOR, MAT_INST, OBJECT, PREFIJO_NIVEL, Unreal  # noqa: E402
 
 HORA_MIN, HORA_MAX = 6.25, 17.75   # 6:15–17:45: a las 6:00 y 18:00 el sol está en el horizonte (imagen casi negra)
+# Noche (Camilo, 2026-11-01: "la universidad también es de noche"): de 18:45 hasta el fin de las clases. La luz sale de
+# los reflectores de los postes; la luna (la misma luz direccional, tenue) oscurece el cielo y la niebla sin apagarlos
+# del todo, porque la luz ambiente y la atmósfera dependen de esa luz. Hay un rango de exposición propio: los reflectores
+# dan ~15 lux a 10 m, contra 100 000 del sol.
+# Transición (amanecer y atardecer): las cámaras reales también graban esas horas, las más difíciles para un detector
+# (poca luz, poco contraste, cielo mucho más claro que el piso, reflectores encendiéndose), así que pesan más de lo que
+# les tocaría por su duración. El sol sigue siendo la luz direccional hasta SOL_CREPUSCULO; bajo el horizonte la
+# atmósfera ya no deja pasar su luz directa y solo queda el resplandor del cielo.
+PROB_NOCHE = 0.28
+NOCHE_MIN, NOCHE_MAX = 18.75, 22.5
+PROB_TRANSICION = 0.12
+AMANECER = (5.5, 6.25)
+ATARDECER = (17.75, 18.75)
+SOL_CREPUSCULO = -10.0             # grados: por debajo ya es de noche y la luz direccional pasa a ser la luna
+SOL_TRANSICION = 4.0               # grados: por debajo cuenta como transición para la cámara
+LUNA_LUX = (0.02, 0.3)             # de luna nueva a luna llena
+EV_DIA = (6.0, 16.0)               # rango de la exposición automática, en EV100
+EV_TRANSICION = (-2.0, 14.0)
+EV_NOCHE = (-3.0, 7.0)
+SESGO_NOCHE = -0.7                 # EV de más: el piso bajo los reflectores no debe quemarse
 ANIO = 2026
 SOL_LUX = 100000                   # iluminancia del sol en lux (la atmósfera y las nubes la atenúan)
 
@@ -47,8 +67,9 @@ CLIMAS = {
 TASA_LLUVIA_MAX = 100000           # gotas por segundo con intensidad 1 (User.TasaLluvia de NS_Lluvia)
 NIEBLA_MATUTINA = dict(probabilidad=0.3, hasta_hora=8.5, extra=0.05)
 PISO_MOJADO_SIN_LLUVIA = dict(probabilidad=0.25, rango=(0.25, 0.6))   # llovió hace poco (nublado/parcial)
-MATERIALES_HUMEDOS = ("MI_Concreto", "MI_LineaAmarilla", "MI_Tope", "MI_Terreno")
-MATERIALES_CHARCOS = ("MI_Concreto", "MI_LineaAmarilla")
+MATERIALES_HUMEDOS = ("MI_Concreto", "MI_Asfalto", "MI_LineaAmarilla", "MI_PinturaBlanca", "MI_PinturaVial", "MI_Tope",
+                      "MI_Terreno", "MI_HojaSeca")
+MATERIALES_CHARCOS = ("MI_Concreto", "MI_Asfalto", "MI_LineaAmarilla", "MI_PinturaBlanca", "MI_PinturaVial")
 # Charcos (0..1, ~25 % del piso con 1): con lluvia crecen con la intensidad; con el piso mojado sin lluvia
 # (llovió hace poco) quedan algunos pequeños.
 CHARCOS_LLUVIA = (0.55, 1.0)       # intensidad 0 -> 0,55; intensidad 1 -> 1,0
@@ -72,8 +93,14 @@ def plan_clima(semilla, hora=None, clima=None, fecha=None):
     elif isinstance(fecha, str):
         fecha = dt.date.fromisoformat(fecha)
     if hora is None:
-        h = rng.uniform(HORA_MIN, HORA_MAX)
-        hora = f"{int(h):02d}:{int(round((h % 1) * 60)) % 60:02d}"
+        r = rng.random()
+        if r < PROB_NOCHE:
+            h = rng.uniform(NOCHE_MIN, NOCHE_MAX)
+        elif r < PROB_NOCHE + PROB_TRANSICION:
+            h = rng.uniform(*rng.choice((AMANECER, ATARDECER)))
+        else:
+            h = rng.uniform(HORA_MIN, HORA_MAX)
+        hora = f"{int(h):02d}:{int(h % 1 * 60):02d}"
     nombres = list(CLIMAS)
     clima = clima or rng.choices(nombres, weights=[CLIMAS[c]["peso"] for c in nombres])[0]
     c = CLIMAS[clima]
@@ -83,16 +110,25 @@ def plan_clima(semilla, hora=None, clima=None, fecha=None):
     niebla = c["niebla"] * rng.uniform(0.8, 1.25)
     niebla_matutina = h_dec <= NIEBLA_MATUTINA["hasta_hora"] and rng.random() < NIEBLA_MATUTINA["probabilidad"]
     if niebla_matutina:
-        niebla += NIEBLA_MATUTINA["extra"] * (1 - (h_dec - HORA_MIN) / (NIEBLA_MATUTINA["hasta_hora"] - HORA_MIN))
+        niebla += NIEBLA_MATUTINA["extra"] * min(1.0, 1 - (h_dec - HORA_MIN) / (NIEBLA_MATUTINA["hasta_hora"] - HORA_MIN))
     lluvia = rng.uniform(*c["lluvia"]) if c["lluvia"][1] > 0 else 0.0
     humedad = c["humedad"] * (0.85 + 0.15 * lluvia) if lluvia else 0.0
     if not lluvia and clima != "despejado" and rng.random() < PISO_MOJADO_SIN_LLUVIA["probabilidad"]:
         humedad = rng.uniform(*PISO_MOJADO_SIN_LLUVIA["rango"])
     elev, az = posicion(dt.datetime.combine(fecha, dt.time(hh, mm)))
-    return dict(semilla=semilla, fecha=fecha.isoformat(), hora=hora, clima=clima,
+    noche = bool(elev < SOL_CREPUSCULO)
+    franja = "noche" if noche else "transicion" if elev < SOL_TRANSICION else "dia"
+    luz = dict(luz_elevacion=round(elev, 2), luz_azimut=round(az, 2), luz_lux=SOL_LUX * c["sol"])
+    if noche:
+        luz = dict(luz_elevacion=round(rng.uniform(25, 75), 2), luz_azimut=round(rng.uniform(0, 360), 2),
+                   luz_lux=round(rng.uniform(*LUNA_LUX) * c["sol"], 4))
+    ev_min, ev_max = dict(dia=EV_DIA, transicion=EV_TRANSICION, noche=EV_NOCHE)[franja]
+    return dict(semilla=semilla, fecha=fecha.isoformat(), hora=hora, clima=clima, noche=noche, franja=franja, ev_min=ev_min,
+                ev_max=ev_max, **luz,
                 nubosidad=round(cobertura, 3), densidad_nubes=c["densidad"], escala_nubes=c["escala_nubes"],
                 tormenta=c["tormenta"], rayleigh=c["rayleigh"], mie=c["mie"], sol_factor=c["sol"],
-                sesgo_exposicion=c["sesgo"], niebla=round(niebla, 4), niebla_matutina=niebla_matutina,
+                sesgo_exposicion=c["sesgo"] + (SESGO_NOCHE if noche else 0.0), niebla=round(niebla, 4),
+                niebla_matutina=niebla_matutina,
                 intensidad_lluvia=round(lluvia, 3), humedad_piso=round(humedad, 3), contraste=c["contraste"],
                 saturacion=c["saturacion"], sol_elevacion=round(elev, 2), sol_azimut=round(az, 2),
                 reflectores=bool(elev < REFLECTORES_SOL_MAX),
@@ -134,17 +170,19 @@ def aplicar_clima(u, plan, pp=None, comp_lluvia=None, luces=None):
         "name": "TasaLluvia", "type": {"classStructOrEnum": {"refPath": "/Script/Niagara.NiagaraFloat"}},
         "value": {"struct": {"refPath": "/Script/Niagara.NiagaraFloat"},
                   "value": {"value": float(plan["intensidad_lluvia"] * TASA_LLUVIA_MAX)}}})
-    pitch, yaw, roll = rotacion_luz(plan["sol_elevacion"], plan["sol_azimut"])
+    pitch, yaw, roll = rotacion_luz(plan["luz_elevacion"], plan["luz_azimut"])
     v4 = lambda x: {"x": x, "y": x, "z": x, "w": 1.0}   # noqa: E731
     llamadas = [
         (f"{OBJECT}.set_properties", {"instance": {"refPath": SOL + ".LightComponent0"}, "values": json.dumps(
-            {"RelativeRotation": {"pitch": pitch, "yaw": yaw, "roll": roll}, "Intensity": SOL_LUX * plan["sol_factor"]})}),
+            {"RelativeRotation": {"pitch": pitch, "yaw": yaw, "roll": roll}, "Intensity": plan["luz_lux"]})}),
         (f"{OBJECT}.set_properties", {"instance": {"refPath": NIEBLA}, "values": json.dumps({"FogDensity": plan["niebla"]})}),
         (f"{OBJECT}.set_properties", {"instance": {"refPath": ATMOSFERA}, "values": json.dumps(
             {"RayleighScatteringScale": plan["rayleigh"], "MieScatteringScale": plan["mie"]})}),
         (f"{OBJECT}.set_properties", {"instance": pp, "values": json.dumps({"Settings": {
             "bOverride_ColorContrast": True, "colorContrast": v4(plan["contraste"]),
             "bOverride_ColorSaturation": True, "colorSaturation": v4(plan["saturacion"]),
+            "bOverride_AutoExposureMinBrightness": True, "autoExposureMinBrightness": plan["ev_min"],
+            "bOverride_AutoExposureMaxBrightness": True, "autoExposureMaxBrightness": plan["ev_max"],
             "bOverride_AutoExposureBias": True, "autoExposureBias": plan["sesgo_exposicion"]}})}),
         (f"{MAT_INST}.set_scalar_parameter", {"instance": NUBES, "name": "Cloud_GlobalCoverage", "value": plan["nubosidad"]}),
         (f"{MAT_INST}.set_scalar_parameter", {"instance": NUBES, "name": "Cloud_GlobalDensity", "value": plan["densidad_nubes"]}),

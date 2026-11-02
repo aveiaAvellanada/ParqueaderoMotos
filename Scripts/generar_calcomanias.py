@@ -1,13 +1,13 @@
-"""Desgaste del piso del lote con calcomanías (decals): manchas de aceite, hojas caídas y huellas de llantas.
+"""Desgaste del piso del lote con calcomanías (decals): manchas de aceite y huellas de llantas.
 
 Uso (editor abierto; antes: generar_parqueadero.py, generar_motos.py y generar_entorno.py):
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 Scripts\\generar_calcomanias.py [--solo-plan]
 
 - Aceite: en el 40 % de los puestos, una mancha donde queda el motor (cerca del centro del puesto), de 25 a 65 cm,
   oscura y algo brillante; en los pasillos, unas pocas gotas sueltas.
-- Hojas: bajo las copas de los 12 árboles, sobre el lote y la franja, más densas cerca del tronco.
-- Huellas: franjas de suciedad de llantas a lo largo del centro de los pasillos y de la franja oeste (por donde
-  circulan las motos), con huecos y opacidad variable.
+- Huellas: franjas de suciedad de llantas a lo largo del centro de los pasillos, de la franja oeste y del ramal de
+  entrada (por donde circulan las motos), con huecos y opacidad variable.
+Las hojas ya no son calcomanías: son mallas 3D (generar_hojas.py).
 Texturas procedurales (Recursos/calcomanias/, semilla fija) y un material M_Calcomania (decal diferido): color =
 textura x Tinte x color del decal, opacidad = alfa x Opacidad x alfa del color del decal (cada calcomanía varía su
 opacidad sin crear instancias nuevas). Las motos no reciben calcomanías (generar_motos.py: bReceivesDecals).
@@ -23,7 +23,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from entorno_parqueadero import arboles  # noqa: E402
+from entorno_parqueadero import CARRIL_RAMAL, ENTRADA  # noqa: E402
 from generar_materiales import Grafo  # noqa: E402
 from importar_motos import importar_textura  # noqa: E402
 from layout_parqueadero import build_layout  # noqa: E402
@@ -36,10 +36,9 @@ CARPETA_ASSETS = "/Game/Calcomanias"
 SEMILLA = 31
 PROFUNDIDAD = 15              # cm: la caja del decal llega 15 cm sobre y bajo el piso
 PROB_ACEITE = 0.40
-VARIANTES = {"Aceite": 4, "Hojas": 3, "Huellas": 2}
+VARIANTES = {"Aceite": 4, "Huellas": 2}
 MATERIALES = {   # tinte lineal, rugosidad
     "Aceite": ((0.012, 0.011, 0.010), 0.22),
-    "Hojas": ((1.0, 1.0, 1.0), 0.7),
     "Huellas": ((0.035, 0.032, 0.028), 0.65),
 }
 
@@ -66,24 +65,6 @@ def textura_aceite(rng, lado=512):
     return np.dstack([rgb, np.clip(a * 255, 0, 255).astype(np.uint8)])
 
 
-def textura_hojas(rng, lado=1024, n=260):
-    """Hojas sueltas (secas, amarillas y verdes) sobre fondo transparente, más densas al centro."""
-    img = np.zeros((lado, lado, 4), np.uint8)
-    colores = [(70, 95, 120), (40, 80, 140), (35, 110, 150), (30, 60, 90), (40, 95, 60), (30, 75, 50), (25, 60, 110)]
-    for _ in range(n):
-        r = abs(rng.normal(0, 0.22)) * lado
-        t = rng.uniform(0, 2 * np.pi)
-        cx, cy = lado / 2 + r * np.cos(t), lado / 2 + r * np.sin(t)
-        if not (25 < cx < lado - 25 and 25 < cy < lado - 25):
-            continue
-        largo, ancho = rng.uniform(14, 30), rng.uniform(6, 13)
-        c = np.array(colores[rng.integers(len(colores))], float) * rng.uniform(0.75, 1.2)
-        cv2.ellipse(img, (int(cx), int(cy)), (int(largo), int(ancho)), rng.uniform(0, 180), 0, 360,
-                    (*np.clip(c, 0, 255).astype(int).tolist(), 255), -1, cv2.LINE_AA)
-        cv2.line(img, (int(cx - largo * 0.8), int(cy)), (int(cx + largo * 0.8), int(cy)), (*(c * 0.6).astype(int).tolist(), 255), 1)
-    return img
-
-
 def textura_huellas(rng, ancho=256, largo=1024):
     """Franja de suciedad de llantas: rayas paralelas a lo largo, más marcadas en dos carriles."""
     x = np.arange(ancho) / ancho
@@ -104,7 +85,7 @@ def texturas():
     rutas = {}
     for tipo, n in VARIANTES.items():
         for k in range(1, n + 1):
-            img = {"Aceite": textura_aceite, "Hojas": textura_hojas, "Huellas": textura_huellas}[tipo](rng)
+            img = {"Aceite": textura_aceite, "Huellas": textura_huellas}[tipo](rng)
             rutas[f"{tipo}_{k}"] = TRABAJO / f"T_{tipo}_{k}.png"
             cv2.imwrite(str(rutas[f"{tipo}_{k}"]), img)
     return rutas
@@ -157,16 +138,16 @@ def plan_calcomanias(semilla=SEMILLA):
                             y=y + largo / 2, yaw=90 + rng.uniform(-3, 3), ancho=rng.uniform(80, 120), largo=largo,
                             opacidad=rng.uniform(0.3, 0.5)))
         y += largo + rng.uniform(40, 250)
-    for a in arboles():
-        n = round(a["radio"] / 100 * 3)
-        for _ in range(n):
-            r = abs(rng.gauss(0, a["radio"] * 0.55))
-            t = rng.uniform(0, 2 * math.pi)
-            x, y = a["x"] + r * math.cos(t), a["y"] + r * math.sin(t)
-            if -300 < x < lx + 300 and -300 < y < ly + 300:
-                tam = rng.uniform(90, 170)
-                out.append(dict(tipo="Hojas", variante=rng.randint(1, VARIANTES["Hojas"]), x=x, y=y, yaw=rng.uniform(0, 360),
-                                ancho=tam, largo=tam, opacidad=rng.uniform(0.6, 1.0)))
+    # Ramal de entrada: una franja de huellas por carril.
+    yc = (ENTRADA["y0"] + ENTRADA["y1"]) / 2
+    for carril in (-CARRIL_RAMAL, CARRIL_RAMAL):
+        x = float(ENTRADA["x0"]) + 200
+        while x < 0:
+            largo = rng.uniform(300, 650)
+            out.append(dict(tipo="Huellas", variante=rng.randint(1, VARIANTES["Huellas"]), x=x + largo / 2,
+                            y=yc + carril + rng.uniform(-20, 20), yaw=rng.uniform(-3, 3), ancho=rng.uniform(90, 140),
+                            largo=largo, opacidad=rng.uniform(0.35, 0.6)))
+            x += largo + rng.uniform(40, 200)
     return [{k: (round(v, 1) if isinstance(v, float) else v) for k, v in c.items()} for c in out]
 
 

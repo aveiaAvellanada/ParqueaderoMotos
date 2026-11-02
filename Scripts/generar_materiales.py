@@ -40,6 +40,9 @@ TEXTURAS = {   # asset: (archivo, tipo)
     "T_TopeConcreto_Rugosidad": (TEX_LOCAL / "Concrete046" / "rugosidad.jpg", "lineal"),
     "T_Tope_Foto": (RAIZ / "docs" / "referencias" / "tope.png", "color"),
     "T_Charcos": (TEX_LOCAL / "charcos" / "relieve.png", "lineal"),      # generar_relieve_charcos()
+    "T_Asfalto_Color": (TEX_LOCAL / "asfalto" / "color.png", "color"),   # generar_textura_asfalto()
+    "T_Asfalto_Normal": (TEX_LOCAL / "asfalto" / "normal_dx.png", "normal"),
+    "T_Asfalto_Rugosidad": (TEX_LOCAL / "asfalto" / "rugosidad.png", "lineal"),
 }
 SAMPLER = {"color": "SAMPLERTYPE_Color", "normal": "SAMPLERTYPE_Normal", "lineal": "SAMPLERTYPE_LinearColor"}
 
@@ -60,6 +63,9 @@ CHARCOS_AREA_MAX = 0.25        # fracción del piso con agua con Charcos = 1
 CHARCOS_COLOR = 0.35           # el agua oscurece el piso (casi todo lo que se ve es reflejo)
 CHARCOS_RUGOSIDAD = 0.03
 CHARCOS_ORILLA = 0.10          # ancho de la orilla mojada (en unidades del relieve)
+TAMANO_ASFALTO = 300           # cm que cubre una repetición de la textura del asfalto
+TAMANO_MACRO_ASFALTO = 4500    # variación de tono a gran escala (reutiliza T_Charcos, que se repite cada 30 m)
+MACRO_ASFALTO = (0.8, 1.15)
 
 
 def lineal(c):
@@ -193,8 +199,44 @@ def generar_relieve_charcos(lado=2048, semilla=5):
     cv2.imwrite(str(archivo), np.round(rango * 255).astype(np.uint8))
 
 
-def importar_texturas(u, forzar=False):
+def generar_textura_asfalto(lado=2048, semilla=9):
+    """Asfalto sintético y periódico: piedras claras de ~1,5 cm metidas en betún oscuro, sin variación a gran escala
+    (por eso no se le nota la repetición). Color, normal DirectX y rugosidad en Recursos/texturas/asfalto/."""
+    carpeta = TEXTURAS["T_Asfalto_Color"][0].parent
+    if (carpeta / "rugosidad.png").exists():
+        return
+    rng = np.random.default_rng(semilla)
+    f = np.fft.fftfreq(lado)
+    k = np.hypot(*np.meshgrid(f, f))
+
+    def banda(periodo_px, ancho):
+        campo = np.real(np.fft.ifft2((rng.normal(size=(lado, lado)) + 1j * rng.normal(size=(lado, lado)))
+                                     * np.exp(-((k - 1 / periodo_px) / (ancho / periodo_px)) ** 2)))
+        return campo / campo.std()
+
+    piedras = banda(13, 0.45)                      # 1,46 mm/px: piedras de ~1,5-2 cm
+    fino = banda(4, 0.5)
+    tono = banda(26, 0.6)                          # cada piedra con su gris
+    mascara = np.clip((piedras - 0.25) / 0.7, 0, 1)
+    gris = 40 + mascara * (46 + 20 * np.clip(tono, -1.2, 1.5)) + 5 * fino
+    color = np.clip(np.dstack([gris * 0.98, gris * 0.99, gris * 1.02]), 0, 255).astype(np.uint8)
+    alto = np.clip(piedras, -0.3, 2.2) + 0.25 * fino
+    dx = (np.roll(alto, -1, 1) - np.roll(alto, 1, 1)) * 1.1
+    dy = (np.roll(alto, -1, 0) - np.roll(alto, 1, 0)) * 1.1
+    n = np.dstack([-dx, -dy, np.ones_like(dx)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    normal = np.clip((n * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8)
+    rugosidad = np.clip((0.62 + 0.25 * mascara + 0.04 * fino) * 255, 0, 255).astype(np.uint8)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(carpeta / "color.png"), color)
+    cv2.imwrite(str(carpeta / "normal_dx.png"), normal[..., ::-1])
+    cv2.imwrite(str(carpeta / "rugosidad.png"), rugosidad)
+
+
+def importar_texturas(u, forzar=False, solo=None):
     for asset, (archivo, tipo) in TEXTURAS.items():
+        if solo and asset not in solo:
+            continue
         if not archivo.exists():
             sys.exit(f"Falta {archivo}: ejecuta descargar_recursos.py y calibrar_colores.py")
         ruta = f"{CARPETA_TEX}/{asset}"
@@ -215,8 +257,8 @@ def importar_texturas(u, forzar=False):
                  "lineal": {"CompressionSettings": "TC_Default", "SRGB": False}}[tipo]
         props["MipGenSettings"] = "TMGS_FromTextureGroup"
         u.herramienta(OBJECT, "set_properties", instance=ref, values=json.dumps(props))
-    u.herramienta(ASSET, "save_assets", asset_paths=[f"{CARPETA_TEX}/{a}" for a in TEXTURAS])
-    print(f"Texturas importadas: {len(TEXTURAS)}")
+    u.herramienta(ASSET, "save_assets", asset_paths=[f"{CARPETA_TEX}/{a}" for a in (solo or TEXTURAS)])
+    print(f"Texturas importadas: {len(solo or TEXTURAS)}")
 
 
 def material_concreto(u, tinte):
@@ -234,6 +276,23 @@ def material_concreto(u, tinte):
     g.unir(gris, "", var, "Alpha")
     base = g.op("Multiply", g.op("Multiply", col, g.vector("Tinte", tinte), sa="RGB"), var)
     color, rugosidad = g.humedad(base, rug, sal_rug="R")
+    color, rugosidad, normal = g.charcos(color, rugosidad, nor, sal_nor="RGB")
+    g.salida(color, "", "MP_BaseColor")
+    g.salida(rugosidad, "", "MP_Roughness")
+    g.salida(normal, "", "MP_Normal")
+    return g.terminar()
+
+
+def material_asfalto(u):
+    g = Grafo(u, "M_Asfalto")
+    uv = g.uv_mundo("TamanoTextura", TAMANO_ASFALTO)
+    col = g.textura("Color", "T_Asfalto_Color", uv)
+    rug = g.textura("Rugosidad", "T_Asfalto_Rugosidad", uv)
+    nor = g.textura("Normal", "T_Asfalto_Normal", uv)
+    macro = g.textura("TonoMacro", "T_Charcos", g.uv_mundo("TamanoMacro", TAMANO_MACRO_ASFALTO))
+    var = g.nodo("LinearInterpolate", ConstA=MACRO_ASFALTO[0], ConstB=MACRO_ASFALTO[1])
+    g.unir(macro, "R", var, "Alpha")
+    color, rugosidad = g.humedad(g.op("Multiply", col, var, sa="RGB"), rug, sal_rug="R")
     color, rugosidad, normal = g.charcos(color, rugosidad, nor, sal_nor="RGB")
     g.salida(color, "", "MP_BaseColor")
     g.salida(rugosidad, "", "MP_Roughness")

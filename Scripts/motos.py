@@ -74,6 +74,7 @@ COLORES_MOTO = {
     "verde": ("#2E6B3A", 0.05),
 }
 COLOR_PIEZAS = "#151515"      # ruedas, horquilla y manubrio del placeholder
+PROB_COLOR_FABRICA = 0.3      # motos que conservan el color de su modelo; las demás se repintan con COLORES_MOTO
 
 # --- Aleatorización por escena ----------------------------------------------------------------
 RUIDO_POS = 5.0               # cm, en el marco del puesto (a lo largo y a lo ancho)
@@ -87,6 +88,27 @@ OCUPACION_MEZCLA = [          # (peso, mínimo, máximo): incluye parqueaderos c
 HOLGURA_LINEA = 5.0           # la huella en el suelo puede invadir hasta media línea (5 cm), nunca cruzarla
 HOLGURA_LARGO_CAJA = 10.0     # la caja completa (espejos, manubrio) puede salir 10 cm por delante o por detrás
 INTENTOS_RUIDO = 50
+# Desorden (Camilo, 2026-11-01): no todas las motos quedan bien parqueadas. Por escena, una fracción de las motos en
+# puesto queda mal puesta (torcida, salida hacia el pasillo o montada sobre la línea) y hay unas pocas fuera de los
+# puestos: parqueadas en mitad de un pasillo, andando con su piloto por la derecha, o empujadas a mano.
+MAL_PUESTAS = (0.03, 0.10)    # fracción de las motos en puesto
+EN_PASILLO = (0, 4)           # parqueadas en mitad de un pasillo o de la franja oeste
+CIRCULANDO = (0, 3)           # andando, con piloto
+EMPUJADAS = (0, 1)            # a mano, con la persona al lado
+INTENTOS_DESORDEN = 40
+SEPARACION = 5.0              # cm libres entre motos
+CARRIL = 52.0                 # cm del centro del pasillo al eje de cada carril
+X_FRANJA_OESTE = 107.0        # centro de la franja oeste (0 a 215 cm)
+ENTRADA_X = (-1250.0, -60.0)  # tramo del ramal de entrada donde pueden aparecer motos andando
+# Actores que pueden salir de su puesto: su stencil es único ((id - 1) % 255 + 1 se repite de 256 en adelante), así que
+# no se confunden con otra moto aunque queden en cualquier parte del lote.
+ACTORES_LIBRES = range(86, 256)
+# Una moto parqueada queda recostada sobre la pata lateral, que siempre va a su izquierda. Las que se mueven van
+# derechas, y también las que alguien sostiene (personas.enderezar_motos) o las que están en el soporte central, que es
+# lo normal en un scooter.
+INCLINACION = (7.0, 12.0)     # grados
+PROB_SOPORTE_CENTRAL = {"scooter": 0.5}
+PROB_SOPORTE_CENTRAL_RESTO = 0.05
 
 
 def info_malla():
@@ -157,14 +179,169 @@ def cabe(info, x, y, yaw, puesto, ancho, largo):
             and dentro_del_puesto(huella(completa, x, y, giro), puesto, ancho, largo, holgura_largo=HOLGURA_LARGO_CAJA))
 
 
-def plan_escena(semilla, ocupacion=None, puestos=None, catalogo=None):
-    """Plan determinista de una escena. Devuelve {semilla, ocupacion, frac_invertidas, motos: [...]}.
+def separados(a, b):
+    """SAT: True si los polígonos convexos a y b no se solapan (tocarse no cuenta)."""
+    for poly in (a, b):
+        for i in range(len(poly)):
+            x1, y1 = poly[i]
+            x2, y2 = poly[(i + 1) % len(poly)]
+            nx, ny = y2 - y1, x1 - x2
+            pa = [nx * x + ny * y for x, y in a]
+            pb = [nx * x + ny * y for x, y in b]
+            if max(pa) <= min(pb) + 1e-6 or max(pb) <= min(pa) + 1e-6:
+                return True
+    return False
 
-    Cada moto: id (= número de puesto), puesto, modelo, x, y (centro de su caja), yaw (hacia donde mira el
-    frente, en grados), invertida, color (solo si el modelo se puede recolorear). Los puestos vacíos no aparecen.
+
+def poligono_moto(info, x, y, yaw, margen=0.0, baja=False):
+    """Esquinas en planta de una moto (caja completa o, con baja, solo la huella) con un margen alrededor."""
+    completa, abajo = cajas_locales(info)
+    (x0, y0), (x1, y1) = abajo if baja else completa
+    return huella(((x0 - margen, y0 - margen), (x1 + margen, y1 + margen)), x, y, yaw + info["yaw_malla"])
+
+
+def libre(poly, otros):
+    """True si `poly` no toca ninguno de los polígonos `otros`."""
+    cx, cy = poly[0]
+    return all(math.dist((cx, cy), q[0]) > 500 or separados(poly, q) for q in otros)
+
+
+def bandas_pasillo(puestos):
+    """Bandas libres (y0, y1) entre las filas de puestos: los pasillos Este-Oeste."""
+    filas = sorted({(p["rect"][1], p["rect"][3]) for p in puestos})
+    return [(a[1], b[0]) for a, b in zip(filas, filas[1:]) if b[0] - a[1] > 100]
+
+
+def inclinar(rng, motos):
+    """Grados de inclinación sobre la pata lateral de cada moto (0 = derecha)."""
+    for m in motos:
+        if m["estado"] in ("circulando", "empujada"):
+            m["inclinacion"] = 0.0
+            continue
+        tipo = MODELOS.get(m["modelo"], {}).get("tipo")
+        central = rng.random() < PROB_SOPORTE_CENTRAL.get(tipo, PROB_SOPORTE_CENTRAL_RESTO)
+        m["inclinacion"] = 0.0 if central else round(rng.uniform(*INCLINACION), 2)
+
+
+def poner_torcida(rng, p):
+    """Una forma de quedar mal puesta en su puesto: (tipo, a lo largo, a lo ancho, giro extra)."""
+    tipo = rng.choice(("torcida", "torcida", "afuera", "sobre_linea"))
+    signo = rng.choice((-1, 1))
+    if tipo == "torcida":
+        return tipo, rng.uniform(-15, 15), rng.uniform(-20, 20), signo * rng.uniform(12, 32)
+    if tipo == "afuera":        # hacia el pasillo: el puesto mira hacia su tope
+        return tipo, -rng.uniform(35, 115), rng.uniform(-12, 12), signo * rng.uniform(0, 14)
+    return tipo, rng.uniform(-10, 10), signo * rng.uniform(30, 50), rng.uniform(-10, 10)
+
+
+def lugar_en_pasillo(rng, bandas, lx, ly):
+    """Sitio al azar en mitad de un pasillo o de la franja oeste: (x, y, yaw)."""
+    if rng.random() < 0.25:     # franja oeste, entre las dos filas sencillas
+        yaw = rng.choice((90, -90)) + rng.uniform(-30, 30)
+        return X_FRANJA_OESTE + rng.uniform(-45, 45), rng.uniform(bandas[0][0], bandas[-1][1]), yaw
+    y0, y1 = rng.choice(bandas)
+    forma = rng.random()
+    yaw = rng.choice((0, 180)) + (rng.uniform(-25, 25) if forma < 0.7 else rng.uniform(-70, 70))
+    return rng.uniform(280, lx - 150), (y0 + y1) / 2 + rng.uniform(-45, 45), yaw
+
+
+def lugar_en_carril(rng, bandas, lx, ly, y_entrada, carril_ramal):
+    """Sitio en un carril, circulando siempre por la derecha: (x, y, yaw)."""
+    r = rng.random()
+    if r < 0.15:                # por el ramal de entrada, entrando o saliendo
+        este = rng.random() < 0.5
+        y = y_entrada + (carril_ramal if este else -carril_ramal) + rng.uniform(-30, 30)
+        return rng.uniform(*ENTRADA_X), y, (0 if este else 180) + rng.uniform(-4, 4)
+    if r < 0.35:                # franja oeste: hacia el Sur la derecha es el Oeste
+        sur = rng.random() < 0.5
+        x = X_FRANJA_OESTE + (-CARRIL if sur else CARRIL)
+        return x, rng.uniform(bandas[0][0], bandas[-1][1]), (90 if sur else -90) + rng.uniform(-4, 4)
+    y0, y1 = rng.choice(bandas)  # pasillo: hacia el Este la derecha es el Sur
+    este = rng.random() < 0.5
+    y = (y0 + y1) / 2 + (CARRIL if este else -CARRIL)
+    return rng.uniform(280, lx - 180), y, (0 if este else 180) + rng.uniform(-4, 4)
+
+
+def color_moto(rng):
+    """Nombre del color de la pintura, o None si la moto conserva el de su modelo."""
+    if rng.random() < PROB_COLOR_FABRICA:
+        return None
+    nombres, pesos = zip(*((k, v[1]) for k, v in COLORES_MOTO.items()))
+    return rng.choices(nombres, weights=pesos)[0]
+
+
+def agregar_desorden(rng, motos, puestos, catalogo, nombres_modelo, pesos_modelo, lote, topes, y_entrada, carril_ramal):
+    """Tuerce algunas motos en su puesto y agrega las que quedan fuera de los puestos. Modifica `motos`."""
+    lx, ly = lote
+    por_id = {p["id"]: p for p in puestos}
+    bandas = bandas_pasillo(puestos)
+    polys = {m["id"]: poligono_moto(catalogo[m["modelo"]], m["x"], m["y"], m["yaw"], SEPARACION / 2) for m in motos}
+    bajos_topes = [[(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])] for r in topes]
+
+    # Mal puestas: se prueba hasta que no choque con la vecina ni con el tope.
+    objetivo = round(rng.uniform(*MAL_PUESTAS) * len(motos))
+    for m in rng.sample(motos, min(objetivo, len(motos))):
+        info = catalogo[m["modelo"]]
+        p = por_id[m["id"]]
+        c, s = math.cos(math.radians(p["yaw"])), math.sin(math.radians(p["yaw"]))
+        otros = [q for k, q in polys.items() if k != m["id"]]
+        for _ in range(INTENTOS_DESORDEN):
+            tipo, da, db, dyaw = poner_torcida(rng, p)
+            x, y = p["cx"] + da * c - db * s, p["cy"] + da * s + db * c
+            yaw = m["yaw"] + dyaw
+            poly = poligono_moto(info, x, y, yaw, SEPARACION / 2)
+            if libre(poly, otros) and libre(poligono_moto(info, x, y, yaw, 2.0, baja=True), bajos_topes):
+                m.update(x=round(x, 3), y=round(y, 3), yaw=round((yaw + 180) % 360 - 180, 3), estado="mal_puesta", desorden=tipo)
+                polys[m["id"]] = poly
+                break
+
+    # Fuera de los puestos: se usan actores sin moto; si faltan, se vacía algún puesto.
+    usados = {m["id"] for m in motos}
+    libres = [i for i in ACTORES_LIBRES if i not in usados]
+    rng.shuffle(libres)
+    candidatas = [m for m in motos if m["id"] in ACTORES_LIBRES and m["estado"] == "puesto"]
+    rng.shuffle(candidatas)
+    pedidos = (["pasillo"] * rng.randint(*EN_PASILLO) + ["circulando"] * rng.randint(*CIRCULANDO)
+               + ["empujada"] * rng.randint(*EMPUJADAS))
+    for estado in pedidos:
+        if libres:
+            ident = libres.pop()
+        elif candidatas:
+            quitada = candidatas.pop()
+            motos.remove(quitada)
+            polys.pop(quitada["id"])
+            ident = quitada["id"]
+        else:
+            break
+        modelo = rng.choices(nombres_modelo, weights=pesos_modelo)[0]
+        info = catalogo[modelo]
+        color = color_moto(rng)
+        for _ in range(INTENTOS_DESORDEN):
+            if estado == "pasillo":
+                x, y, yaw = lugar_en_pasillo(rng, bandas, lx, ly)
+            else:
+                x, y, yaw = lugar_en_carril(rng, bandas, lx, ly, y_entrada, carril_ramal)
+            poly = poligono_moto(info, x, y, yaw, 15.0 if estado != "pasillo" else SEPARACION / 2)
+            if libre(poly, list(polys.values())):
+                motos.append(dict(id=ident, puesto=f"Puesto_{ident:03d}", modelo=modelo, x=round(x, 3), y=round(y, 3),
+                                  yaw=round((yaw + 180) % 360 - 180, 3), invertida=False, color=color, estado=estado))
+                polys[ident] = poly
+                break
+    motos.sort(key=lambda m: m["id"])
+
+
+def plan_escena(semilla, ocupacion=None, puestos=None, catalogo=None):
+    """Plan determinista de una escena. Devuelve {semilla, ocupacion, frac_invertidas, desorden, motos: [...]}.
+
+    Cada moto: id (el número de su actor; en puesto, también el del puesto), puesto, modelo, x, y (centro de su caja),
+    yaw (hacia donde mira el frente, en grados), inclinacion (sobre la pata lateral, en grados), invertida, color
+    (nombre en COLORES_MOTO; None = el de su modelo) y estado: puesto, mal_puesta (y desorden: torcida, afuera o
+    sobre_linea), pasillo, circulando o empujada. Los puestos vacíos no aparecen.
     """
     from layout_parqueadero import L, W, build_layout
-    puestos = puestos or build_layout()["puestos"]
+    from entorno_parqueadero import CARRIL_RAMAL, ENTRADA
+    layout = build_layout()
+    puestos = puestos or layout["puestos"]
     catalogo = catalogo or modelos()
     nombres_modelo = sorted(catalogo)
     pesos_modelo = [catalogo[k]["peso"] for k in nombres_modelo]
@@ -174,14 +351,13 @@ def plan_escena(semilla, ocupacion=None, puestos=None, catalogo=None):
     n = round(ocup * len(puestos))
     elegidos = sorted(rng.sample(range(len(puestos)), n))
     invertidas = set(rng.sample(elegidos, round(frac_inv * n)))
-    nombres, pesos = zip(*((k, v[1]) for k, v in COLORES_MOTO.items()))
     motos = []
     for idx in elegidos:
         p = puestos[idx]
         invertida = idx in invertidas
         modelo = rng.choices(nombres_modelo, weights=pesos_modelo)[0]
         info = catalogo[modelo]
-        color = rng.choices(nombres, weights=pesos)[0]
+        color = color_moto(rng)
         c, s = math.cos(math.radians(p["yaw"])), math.sin(math.radians(p["yaw"]))
         for _ in range(INTENTOS_RUIDO):
             da, db = rng.uniform(-RUIDO_POS, RUIDO_POS), rng.uniform(-RUIDO_POS, RUIDO_POS)
@@ -193,6 +369,12 @@ def plan_escena(semilla, ocupacion=None, puestos=None, catalogo=None):
         else:
             x, y, yaw = p["cx"], p["cy"], p["yaw"] + (180.0 if invertida else 0.0)
         motos.append(dict(id=p["id"], puesto=f"Puesto_{p['id']:03d}", modelo=modelo, x=round(x, 3), y=round(y, 3),
-                          yaw=round((yaw + 180) % 360 - 180, 3), invertida=invertida,
-                          color=color if info["recolorable"] else None))
-    return dict(semilla=semilla, ocupacion=round(ocup, 4), frac_invertidas=round(frac_inv, 4), motos=motos)
+                          yaw=round((yaw + 180) % 360 - 180, 3), invertida=invertida, color=color, estado="puesto"))
+    agregar_desorden(rng, motos, puestos, catalogo, nombres_modelo, pesos_modelo, layout["lote"], layout["topes"],
+                     (ENTRADA["y0"] + ENTRADA["y1"]) / 2, CARRIL_RAMAL)
+    inclinar(rng, motos)
+    desorden = {}
+    for m in motos:
+        if m["estado"] != "puesto":
+            desorden[m["estado"]] = desorden.get(m["estado"], 0) + 1
+    return dict(semilla=semilla, ocupacion=round(ocup, 4), frac_invertidas=round(frac_inv, 4), desorden=desorden, motos=motos)

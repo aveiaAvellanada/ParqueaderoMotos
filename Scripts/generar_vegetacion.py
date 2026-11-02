@@ -12,8 +12,8 @@ arbustos, plantas y follaje (modelos de eco/), "de manera orgánica que parezca 
   (grupos de una misma especie), las bajas (helechos, monsteras) hacia el lote y las altas (palmas, bananos,
   arbolitos) hacia afuera. Giro y escala (0,8-1,2) al azar; semilla fija.
 - Se dejan libres: la caseta y su placa, los postes (nada a menos de 1,2 m; hasta 2,6 m solo plantas de menos
-  de 1 m), los troncos de los árboles y todo lo que taparía, desde alguna cámara, un punto de un puesto que esa
-  cámara ve (rayos a 5 puntos por puesto a 55 cm, como cobertura_camaras.py).
+  de 1 m), los troncos de los árboles, la calzada de la entrada y todo lo que taparía, desde alguna cámara, un punto
+  de un puesto que esa cámara ve (rayos a 5 puntos por puesto a 55 cm, como cobertura_camaras.py).
 - Una instancia (ISM) por tipo de planta en la carpeta "Vegetacion" del Outliner. Es idempotente.
 """
 import json
@@ -27,7 +27,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cobertura_camaras import puntos_moto, tapados_por_troncos  # noqa: E402
 from eco_mallas import RUTA_DATOS  # noqa: E402
-from entorno_parqueadero import CASETA, POSTES, RUTA_CAMARAS_AJUSTADAS, arboles, camaras, caseta_caja  # noqa: E402
+from entorno_parqueadero import (CASETA, POSTES, RUTA_CAMARAS_AJUSTADAS, arboles, camaras, caseta_caja,  # noqa: E402
+                                 en_entrada)
 from generar_materiales import Grafo  # noqa: E402
 from layout_parqueadero import build_layout  # noqa: E402
 from unreal_mcp import (ACTOR, ASSET, MAT_INST, OBJECT, SCENE, Unreal, crear_ism, hex_a_lineal,  # noqa: E402
@@ -208,6 +209,10 @@ def plan_vegetacion(semilla=SEMILLA):
         plantas.append(dict(planta=nombre, tipo=tipo, x=round(x, 1), y=round(y, 1), yaw=round(rng.uniform(0, 360), 1),
                             escala=round(escala, 3), alto=round(alto, 1), radio=round(radio, 1)))
         cubierto += math.pi * radio ** 2
+    # La calzada de la entrada queda libre. Se filtra al final para no cambiar las plantas del resto de la franja.
+    antes = len(plantas)
+    plantas = [q for q in plantas if not en_entrada(q["x"], q["y"], q["radio"] * 0.6)]
+    rechazos["entrada"] = antes - len(plantas)
     return plantas, rechazos
 
 

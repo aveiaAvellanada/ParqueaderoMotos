@@ -26,12 +26,13 @@ import numpy as np
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "Scripts"))
 from generar_mascaras import stencil  # noqa: E402
-from poblar_motos import colocacion  # noqa: E402
+from poblar_motos import colocacion, ejes  # noqa: E402
 
 ANCHO, ALTO = 1280, 720          # imagen final (16:9)
-FOV_H = 90.0                     # grados, como las CamaraVigilancia_*
+FOV_H = 98.0                     # grados de la captura; la distorsión del lente la deja en los ~90° de las cámaras
 VISIBLE_MIN = 0.30               # fracción mínima visible para anotar una moto
 LADO_MIN_PX = 12                 # lado mínimo de la caja recortada
+LUZ_MIN = 14                     # brillo medio (0-255) de lo visible de la moto: más oscura no se distingue de noche
 REJILLA_CAJA_CM = 1.0
 REJILLA_SILUETA_CM = 3.0
 PROFUNDIDAD_MIN = 10.0           # cm delante de la cámara
@@ -90,9 +91,8 @@ def geometria(modelo):
 def al_mundo(vertices, moto, info):
     """Vértices del mesh (marco local) a coordenadas del mundo con la colocación de poblar_motos.py."""
     loc, rot = colocacion(moto, info)
-    c, s = math.cos(math.radians(rot["yaw"])), math.sin(math.radians(rot["yaw"]))
-    x, y, z = vertices[:, 0], vertices[:, 1], vertices[:, 2]
-    return np.stack([x * c - y * s + loc["x"], x * s + y * c + loc["y"], z + loc["z"]], 1)
+    ex, ey, ez = (np.array(e) for e in ejes(rot["yaw"], rot["roll"]))
+    return vertices[:, :1] * ex + vertices[:, 1:2] * ey + vertices[:, 2:3] * ez + np.array([loc["x"], loc["y"], loc["z"]])
 
 
 # --- cámara ------------------------------------------------------------------------------------
@@ -160,11 +160,19 @@ def silueta(camara, vertices, triangulos, escala=1.0):
     return lienzo, (x0 / escala, y0 / escala), escala
 
 
-def anotar(camara, motos, catalogo, visible, cercana):
+def adentro(uv, ancho, alto):
+    """Fracción de los puntos que cae dentro de la imagen."""
+    return float(((uv[:, 0] >= 0) & (uv[:, 1] >= 0) & (uv[:, 0] < ancho) & (uv[:, 1] < alto)).mean())
+
+
+def anotar(camara, motos, catalogo, visible, cercana, lente=None, gris=None):
     """Anota las motos de una imagen.
 
     motos: lista del plan de escena (motos.plan_escena); visible / cercana: canales rojo y verde de la máscara
     a ANCHO x ALTO (stencil de la moto que se ve / de la moto más cercana sin contar el escenario; 0 = ninguna).
+    lente: aspecto_camara.Lente; las cajas salen en la imagen ya distorsionada, y lo que el recorte del lente deja fuera
+    cuenta como no visible. La visibilidad se mide en la máscara, que no tiene distorsión. gris: la imagen sin distorsión
+    en grises, para descartar las motos que quedan en la oscuridad (de noche, lejos de los reflectores).
     Devuelve (anotadas, descartadas): anotadas con caja [x0, y0, x1, y1] en píxeles, caja YOLO normalizada y
     fracción visible; descartadas con el motivo. Las motos fuera del cuadro no aparecen.
     """
@@ -176,15 +184,19 @@ def anotar(camara, motos, catalogo, visible, cercana):
         uv = uv[z > PROFUNDIDAD_MIN]
         if not len(uv):
             continue
-        (x0, y0), (x1, y1) = uv.min(0), uv.max(0)
+        uvd = lente.distorsionar(uv) if lente else uv
+        (x0, y0), (x1, y1) = uvd.min(0), uvd.max(0)
         if x1 <= 0 or y1 <= 0 or x0 >= camara.ancho or y0 >= camara.alto:
             continue
         cx0, cy0 = max(x0, 0.0), max(y0, 0.0)
         cx1, cy1 = min(x1, float(camara.ancho)), min(y1, float(camara.alto))
+        # Caja en la máscara, sin distorsión, para las comprobaciones.
+        (ux0, uy0), (ux1, uy1) = np.maximum(uv.min(0), 0.0), uv.max(0)
+        ux1, uy1 = min(ux1, float(camara.ancho)), min(uy1, float(camara.alto))
         s = stencil(m["id"])
         sil = silueta(camara, al_mundo(g["silueta"], m, info), g["triangulos"])
         visibles = presentes = 0
-        coincidencia = None
+        coincidencia = luz = None
         if sil:
             # Píxeles de la silueta: los de la imagen se miran en la máscara; los de fuera cuentan como moto.
             # El stencil se repite cada 255 motos, pero las que lo comparten están en otra fila del lote.
@@ -196,7 +208,7 @@ def anotar(camara, motos, catalogo, visible, cercana):
             visibles = int((visible[yy, xx] == s).sum())
             presentes = int((cercana[yy, xx] != 0).sum() + (~dentro).sum())
             # Control: qué parte de los píxeles con su stencil (en su caja) cae en su silueta ensanchada 2 px.
-            ix0, iy0, ix1, iy1 = int(cx0), int(cy0), int(math.ceil(cx1)), int(math.ceil(cy1))
+            ix0, iy0, ix1, iy1 = int(ux0), int(uy0), int(math.ceil(ux1)), int(math.ceil(uy1))
             propios = visible[iy0:iy1, ix0:ix1] == s
             if propios.any():
                 ancha = cv2.dilate(lienzo, np.ones((5, 5), np.uint8))
@@ -204,12 +216,19 @@ def anotar(camara, motos, catalogo, visible, cercana):
                 lx, ly = px + ix0 - int(ox), py + iy0 - int(oy)
                 ok = (lx >= 0) & (ly >= 0) & (lx < ancha.shape[1]) & (ly < ancha.shape[0])
                 coincidencia = round(float(ancha[ly[ok], lx[ok]].sum()) / len(px), 3)
+                if gris is not None:
+                    luz = round(float(gris[iy0:iy1, ix0:ix1][propios].mean()), 1)
         fraccion = visibles / presentes if presentes else 0.0
+        if lente:
+            base = adentro(uv, camara.ancho, camara.alto)
+            fraccion *= min(1.0, adentro(uvd, camara.ancho, camara.alto) / base) if base else 0.0
         caja = [round(float(v), 2) for v in (cx0, cy0, cx1, cy1)]
         reg = dict(id=m["id"], modelo=m["modelo"], caja=caja, caja_completa=[round(float(v), 2) for v in (x0, y0, x1, y1)],
-                   visible=round(fraccion, 3), pixeles_visibles=visibles, coincidencia=coincidencia)
+                   visible=round(fraccion, 3), pixeles_visibles=visibles, coincidencia=coincidencia, luz=luz)
         if fraccion < VISIBLE_MIN:
             descartadas.append(dict(reg, motivo=f"se ve el {fraccion:.0%}"))
+        elif luz is not None and luz < LUZ_MIN:
+            descartadas.append(dict(reg, motivo=f"oscura, brillo {luz:.0f}"))
         elif cx1 - cx0 < LADO_MIN_PX or cy1 - cy0 < LADO_MIN_PX:
             descartadas.append(dict(reg, motivo=f"caja de {cx1 - cx0:.0f}x{cy1 - cy0:.0f} px"))
         else:

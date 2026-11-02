@@ -18,6 +18,26 @@ Texturas propias, sacadas de la foto del parqueadero real (`docs/referencias/`):
   de poros medidos en la foto.
 - `T_Tope_Foto`: recorte de la foto de un tope (cara superior de los topes).
 
+## Modelos de personas
+
+Modelos de Sketchfab descargados por Camilo (zips en `personas/`, fuera de git; se descomprimen en
+`Recursos/personas/` con `Scripts/descomprimir_personas.py`). `Content/Personas/` no va en git: se regenera con
+`Scripts/personas_mallas.py` + `Scripts/importar_personas.py`. Las poses con esqueleto de Nathan y Sophia son
+modificaciones propias de esos modelos.
+
+| Modelo | Autor | Fuente | Licencia |
+|---|---|---|---|
+| Nathan Animated 003 - Walking 3D Man | Renderpeople | [Sketchfab](https://sketchfab.com/3d-models/nathan-animated-003-walking-3d-man-143a2b1ea5eb4385ae90a73657aca3bc) | CC-BY-4.0 |
+| Sophia Animated 003 - Animated 3D Woman | Renderpeople | [Sketchfab](https://sketchfab.com/3d-models/sophia-animated-003-animated-3d-woman-dc448c3be0e74f96a55fb475a13433cf) | CC-BY-4.0 |
+| Mei Posed 001 - Female Walking Business Model | Renderpeople | [Sketchfab](https://sketchfab.com/3d-models/mei-posed-001-female-walking-business-model-07f308b81bc045c8917104a72ce2ffe4) | CC-BY-4.0 |
+| Ryan full body scan | FletchTech | [Sketchfab](https://sketchfab.com/3d-models/ryan-full-body-scan-d0b560123d06492aa7bf9e5361642811) | CC-BY-4.0 |
+| ADRIAN A | erkin.yaron | [Sketchfab](https://sketchfab.com/3d-models/adrian-a-b4ea96b507c74f349a94138d2943495c) | CC-BY-NC-SA-4.0 |
+| JASON | erkin.yaron | [Sketchfab](https://sketchfab.com/3d-models/jason-3a82cf2f82eb4047891c418652560d41) | CC-BY-NC-SA-4.0 |
+
+Adrian y Jason son CC-BY-NC-SA: sirven para este proyecto universitario, pero no para uso comercial, y lo que se
+derive de ellos debe compartirse con la misma licencia. Si el dataset o el modelo se usaran fuera de lo académico,
+hay que quitarlos (`ESTATICOS` en `personas_mallas.py`) y regenerar.
+
 ## Modelos de árbol
 
 Modelos de Sketchfab descargados por Camilo (zips en `trees/`, fuera de git; se descomprimen en

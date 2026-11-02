@@ -7,7 +7,7 @@ Uso (editor abierto con /Game/Mapas/Parqueadero):
 Arma un mosaico de capturas cenitales (pitch -90) tomadas cada pocos metros desde 150 m con el visor a FOV 10°
 (casi ortográfico): cada píxel sale de la captura cuyo centro está más cerca, así el piso queda a escala exacta y
 lo alto (árboles de 12 m, postes, caseta) se corre a lo sumo ~0,6 m en las uniones. Al terminar el FOV del visor
-vuelve a 94° (el que usa capturar_dataset.py). La escena
+vuelve a 102° (el que usa capturar_dataset.py). La escena
 se pone a las 12:00 despejado (sombras cortas) y sin motos (salvo --con-motos); al terminar vuelve a la escena
 neutra guardada (semilla 42, 40 %, 10:00 despejado).
 
@@ -40,7 +40,7 @@ from unreal_mcp import EDITOR, OBJECT, Unreal  # noqa: E402
 
 ALTURA_CM = 15000           # altura de cada captura: con FOV 10° y 1523 px de ancho da ~1,7 cm por píxel
 FOV_MOSAICO = 10.0
-FOV_VISOR = 94.0            # el de capturar_dataset.py
+FOV_VISOR = 102.0           # el de capturar_dataset.py
 PASO_CM = (800, 1000)       # separación de las capturas en X y en Y (lo que ve cada una es ~14 x 26 m)
 BORDE_PX = 70               # borde blanco para los rótulos de los ejes
 ANOTACIONES_VACIAS = {"gridSpacing": 0, "gridExtent": 0, "gridHeight": 0, "maxLabelDistance": 0,

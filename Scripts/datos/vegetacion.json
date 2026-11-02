@@ -10,26 +10,6 @@
   "radio": 40.4
  },
  {
-  "planta": "Palma_1",
-  "tipo": "palma",
-  "x": -280.3,
-  "y": 253.4,
-  "yaw": 356.5,
-  "escala": 1.042,
-  "alto": 468.9,
-  "radio": 158.8
- },
- {
-  "planta": "Monstera_3",
-  "tipo": "monstera",
-  "x": -73.5,
-  "y": -69.8,
-  "yaw": 162.3,
-  "escala": 0.946,
-  "alto": 132.4,
-  "radio": 72.7
- },
- {
   "planta": "Helecho_1",
   "tipo": "helecho",
   "x": 1207.9,
@@ -88,16 +68,6 @@
   "escala": 1.062,
   "alto": 79.6,
   "radio": 106.2
- },
- {
-  "planta": "Helecho_4",
-  "tipo": "helecho",
-  "x": -36.4,
-  "y": 133.6,
-  "yaw": 98.8,
-  "escala": 0.97,
-  "alto": 63.1,
-  "radio": 50.0
  },
  {
   "planta": "Monstera_2",
@@ -410,16 +380,6 @@
   "radio": 87.5
  },
  {
-  "planta": "Helecho_2",
-  "tipo": "helecho",
-  "x": -48.0,
-  "y": 406.2,
-  "yaw": 195.2,
-  "escala": 0.63,
-  "alto": 47.3,
-  "radio": 63.0
- },
- {
   "planta": "Helecho_5",
   "tipo": "helecho",
   "x": 2699.2,
@@ -450,16 +410,6 @@
   "radio": 112.4
  },
  {
-  "planta": "Arbusto_1",
-  "tipo": "arbusto",
-  "x": -150.8,
-  "y": 884.2,
-  "yaw": 211.6,
-  "escala": 0.949,
-  "alto": 132.8,
-  "radio": 114.6
- },
- {
   "planta": "Helecho_3",
   "tipo": "helecho",
   "x": 2672.5,
@@ -478,16 +428,6 @@
   "escala": 0.915,
   "alto": 82.3,
   "radio": 111.1
- },
- {
-  "planta": "Arbusto_4",
-  "tipo": "arbusto",
-  "x": -154.3,
-  "y": 467.0,
-  "yaw": 116.5,
-  "escala": 1.109,
-  "alto": 99.8,
-  "radio": 89.0
  },
  {
   "planta": "Helecho_2",
@@ -518,16 +458,6 @@
   "escala": 0.937,
   "alto": 70.2,
   "radio": 93.7
- },
- {
-  "planta": "Arbusto_4",
-  "tipo": "arbusto",
-  "x": -174.5,
-  "y": 717.9,
-  "yaw": 30.3,
-  "escala": 1.027,
-  "alto": 92.4,
-  "radio": 82.5
  },
  {
   "planta": "Arbusto_4",
@@ -600,16 +530,6 @@
   "radio": 45.1
  },
  {
-  "planta": "Palma_3",
-  "tipo": "palma",
-  "x": -186.9,
-  "y": -107.1,
-  "yaw": 5.6,
-  "escala": 0.954,
-  "alto": 305.1,
-  "radio": 82.4
- },
- {
   "planta": "Helecho_5",
   "tipo": "helecho",
   "x": 1224.4,
@@ -638,16 +558,6 @@
   "escala": 0.882,
   "alto": 88.2,
   "radio": 50.3
- },
- {
-  "planta": "Monstera_4",
-  "tipo": "monstera",
-  "x": -44.1,
-  "y": 729.7,
-  "yaw": 115.0,
-  "escala": 0.893,
-  "alto": 89.3,
-  "radio": 50.9
  },
  {
   "planta": "Helecho_1",
@@ -740,16 +650,6 @@
   "radio": 127.0
  },
  {
-  "planta": "Palma_3",
-  "tipo": "palma",
-  "x": -234.9,
-  "y": 587.8,
-  "yaw": 205.7,
-  "escala": 1.16,
-  "alto": 371.2,
-  "radio": 100.2
- },
- {
   "planta": "Arbusto_4",
   "tipo": "arbusto",
   "x": 1544.3,
@@ -798,16 +698,6 @@
   "escala": 0.738,
   "alto": 81.2,
   "radio": 98.8
- },
- {
-  "planta": "Monstera_3",
-  "tipo": "monstera",
-  "x": 101.8,
-  "y": -44.9,
-  "yaw": 319.5,
-  "escala": 0.779,
-  "alto": 109.0,
-  "radio": 59.9
  },
  {
   "planta": "Helecho_2",
@@ -948,16 +838,6 @@
   "escala": 0.922,
   "alto": 59.9,
   "radio": 47.5
- },
- {
-  "planta": "Monstera_3",
-  "tipo": "monstera",
-  "x": -97.4,
-  "y": 238.1,
-  "yaw": 210.4,
-  "escala": 1.048,
-  "alto": 146.7,
-  "radio": 80.6
  },
  {
   "planta": "Helecho_4",
@@ -1180,16 +1060,6 @@
   "radio": 112.2
  },
  {
-  "planta": "Palma_3",
-  "tipo": "palma",
-  "x": -292.3,
-  "y": 5.9,
-  "yaw": 224.0,
-  "escala": 1.064,
-  "alto": 340.4,
-  "radio": 91.9
- },
- {
   "planta": "Monstera_3",
   "tipo": "monstera",
   "x": 2687.0,
@@ -1208,16 +1078,6 @@
   "escala": 0.381,
   "alto": 30.5,
   "radio": 41.6
- },
- {
-  "planta": "Monstera_4",
-  "tipo": "monstera",
-  "x": -58.3,
-  "y": 540.1,
-  "yaw": 166.9,
-  "escala": 1.087,
-  "alto": 108.7,
-  "radio": 61.9
  },
  {
   "planta": "Monstera_3",
@@ -1578,16 +1438,6 @@
   "escala": 0.814,
   "alto": 52.9,
   "radio": 41.9
- },
- {
-  "planta": "Arbusto_4",
-  "tipo": "arbusto",
-  "x": -99.3,
-  "y": 60.3,
-  "yaw": 166.3,
-  "escala": 0.827,
-  "alto": 74.4,
-  "radio": 66.4
  },
  {
   "planta": "Arbusto_1",

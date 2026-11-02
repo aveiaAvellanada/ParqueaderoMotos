@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from entorno_parqueadero import CASETA, arboles  # noqa: E402
+from entorno_parqueadero import CASETA, arboles, en_entrada  # noqa: E402
 from generar_vegetacion import distancia_lote  # noqa: E402
 from layout_parqueadero import build_layout  # noqa: E402
 from unreal_mcp import MAT_INST, ASSET, Unreal, crear_ism, hex_a_lineal, matriz  # noqa: E402
@@ -70,7 +70,7 @@ def plan_fondo(semilla=SEMILLA):
                 p = rng.choice(PLANTAS_GRANDES)
                 out.append(dict(malla=f"/Game/Eco/{p}/SM_{p}", x=round(px), y=round(py), r=150,
                                 yaw=round(rng.uniform(0, 360)), escala=round(rng.uniform(0.9, 1.4), 3)))
-    return out
+    return [p for p in out if not en_entrada(p["x"], p["y"], p["r"] * 0.6)]   # la calzada de la entrada queda libre
 
 
 def main():

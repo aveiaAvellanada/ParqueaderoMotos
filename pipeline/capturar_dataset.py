@@ -4,16 +4,19 @@ Uso (editor abierto con /Game/Mapas/Parqueadero; antes Scripts/generar_mascaras.
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\capturar_dataset.py dataset\\prueba_fase5 --escenas 17
         [--semilla-inicial 1] [--camaras A B C] [--mascaras]
 
-Por escena (semilla N): pobla las motos (motos.plan_escena(N): ocupación, modelos, ruido), aplica hora y clima
-(clima.plan_clima(N)) y, por cada cámara, con la pose de su CamaraVigilancia_* movida ±1° en yaw y pitch:
+Por escena (semilla N): pobla las motos (motos.plan_escena(N): ocupación, modelos, ruido, desorden), las personas
+(personas.plan_personas) y las capas de hojas (generar_hojas.capas_hojas), aplica hora y clima (clima.plan_clima(N)) y,
+por cada cámara, con la pose de su CamaraVigilancia_* movida ±1° en yaw y pitch:
 1. Imagen: captura del visor (vista de juego, antialiasing) con la exposición movida ±0,3 EV, recortada a
-   1280 x 720 con FOV horizontal 90°; después desenfoque leve, ruido de sensor y compresión JPEG.
+   1280 x 720 con FOV horizontal 98°; después aspecto_camara.degradar (lente, sensor, sobreimpresión, compresión).
 2. Máscara: la misma vista con Postproceso_Mascara encendido y sin antialiasing (stencil exacto por píxel).
-3. Etiquetas: anotacion.anotar (vértices del mesh proyectados, filtro de visibilidad y de tamaño).
+3. Etiquetas: anotacion.anotar (vértices del mesh proyectados con la distorsión del lente, filtros de visibilidad, de
+   oscuridad y de tamaño).
 
 Salida (nombre = e<semilla:05d>_<cámara>): images/<nombre>.jpg, labels/<nombre>.txt (YOLO: "0 cx cy w h"
-normalizado), meta/<nombre>.json (cámara, pose, hora, clima, ocupación, semilla, variaciones, motos anotadas y
-descartadas) y, con --mascaras, mascaras/<nombre>.png (rojo: stencil visible; verde: sin contar el escenario).
+normalizado), meta/<nombre>.json (cámara, pose, hora, clima, ocupación, semilla, variaciones, desorden, personas,
+motos anotadas y descartadas) y, con --mascaras, mascaras/<nombre>.png (rojo: stencil visible; verde: sin contar el
+escenario). Las personas no se anotan: en la máscara son escenario, así que tapan motos como un árbol.
 Todo es reproducible con la semilla (salvo el ruido temporal del render). Las escenas ya capturadas se saltan.
 """
 import argparse
@@ -32,21 +35,22 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "Scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import anotacion as an  # noqa: E402
+import aspecto_camara as aspecto  # noqa: E402
 import visor  # noqa: E402
 from capturar_vistas import marcadores_visibles  # noqa: E402
 from capturas_clima import pose_camara  # noqa: E402
 from clima import aplicar_clima, lluvia, plan_clima, postproceso, reflectores  # noqa: E402
+from generar_hojas import capas_hojas, poblar_hojas, refs_hojas  # noqa: E402
 from generar_mascaras import ETIQUETA_PP  # noqa: E402
-from motos import modelos, plan_escena  # noqa: E402
+from motos import modelos  # noqa: E402
+from personas import plan_completo  # noqa: E402
 from poblar_motos import poblar, refs_motos  # noqa: E402
+from poblar_personas import poblar_personas, refs_personas  # noqa: E402
 from unreal_mcp import ACTOR, EDITOR, NIVEL, OBJECT, SCENE, Unreal  # noqa: E402
 
-# Variación por cámara (sección 8): pose, exposición, desenfoque, ruido y JPEG.
+# Variación por cámara (sección 8): pose y exposición. El resto de la degradación está en aspecto_camara.py.
 JITTER_GRADOS = 1.0
 EXPOSICION_EV = 0.3
-DESENFOQUE = (0.6, 0.3, 1.0)        # probabilidad, sigma mínima y máxima (px)
-RUIDO_SIGMA = (1.0, 4.0)            # desviación del ruido gaussiano (niveles de 0 a 255)
-JPEG_CALIDAD = (60, 92)
 ESPERA_ESCENA = 2.5                 # s para que se adapten exposición, nubes y lluvia tras cambiar la escena
 ESPERA_CAMARA = 0.8                 # s con el visor en la pose antes de capturar (exposición automática)
 MEZCLA_MAX = 20                     # píxeles de máscara con un stencil que no es de ninguna moto de la escena
@@ -125,19 +129,6 @@ def preparar_visor(u, pp_mascara, poses):
     return fov
 
 
-def degradar(img, rng):
-    """Desenfoque leve, ruido de sensor y JPEG; devuelve (bytes JPEG, parámetros)."""
-    p = {}
-    if rng.random() < DESENFOQUE[0]:
-        p["desenfoque_sigma"] = round(rng.uniform(*DESENFOQUE[1:]), 2)
-        img = cv2.GaussianBlur(img, (0, 0), p["desenfoque_sigma"])
-    p["ruido_sigma"] = round(rng.uniform(*RUIDO_SIGMA), 2)
-    ruido = np.random.default_rng(rng.getrandbits(32)).normal(0, p["ruido_sigma"], img.shape)
-    img = np.clip(img.astype(np.float32) + ruido, 0, 255).astype(np.uint8)
-    p["jpeg_calidad"] = rng.randint(*JPEG_CALIDAD)
-    return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, p["jpeg_calidad"]])[1].tobytes(), p
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("salida")
@@ -154,10 +145,11 @@ def main():
     if u.herramienta(SCENE, "get_current_level") != NIVEL:
         sys.exit(f"Abre {NIVEL} en el editor")
     catalogo = modelos()
-    refs = refs_motos(u)
+    refs, refs_gente, refs_capas = refs_motos(u), refs_personas(u), refs_hojas(u)
     pp, pp_mascara, comp_lluvia = postproceso(u), actor(u, "Clima", ETIQUETA_PP), lluvia(u)
     luces = reflectores(u)
     poses = {c: pose_camara(u, c) for c in args.camaras}
+    lentes = aspecto.lentes(args.camaras)
     marcadores_visibles(u, False)
     total_img = total_motos = 0
     t0 = time.time()
@@ -168,8 +160,11 @@ def main():
             """Captura, anota y guarda las imágenes de una escena. Devuelve (imágenes, motos anotadas)."""
             n_img = n_motos = 0
             t = time.time()
-            escena = plan_escena(semilla)
+            escena, gente = plan_completo(semilla, catalogo=catalogo)
             poblar(u, escena, refs, catalogo)
+            poblar_personas(u, gente, refs_gente)
+            hojas = capas_hojas(semilla)
+            poblar_hojas(u, hojas, refs_capas)
             clima = plan_clima(semilla)
             aplicar_clima(u, clima, pp, comp_lluvia, luces)
             stencils = {an.stencil(m["id"]) for m in escena["motos"]}
@@ -213,8 +208,10 @@ def main():
                 v, nombre = var[c], nombres[c]
                 cam = an.Camara(*v["pose"])
                 msk = capt[c]["mascara"]
-                anotadas, descartadas = an.anotar(cam, escena["motos"], catalogo, msk[..., 2], msk[..., 1])
-                jpg, deg = degradar(capt[c]["rgb"], v["rng"])
+                lente, mancha = lentes[c]
+                anotadas, descartadas = an.anotar(cam, escena["motos"], catalogo, msk[..., 2], msk[..., 1], lente,
+                                                  cv2.cvtColor(capt[c]["rgb"], cv2.COLOR_BGR2GRAY))
+                jpg, deg = aspecto.degradar(capt[c]["rgb"], v["rng"], c, clima, lente, mancha)
                 (salida / "images" / f"{nombre}.jpg").write_bytes(jpg)
                 (salida / "labels" / f"{nombre}.txt").write_text(an.lineas_yolo(anotadas), encoding="utf-8")
                 if args.mascaras:
@@ -222,7 +219,8 @@ def main():
                 meta = dict(
                     imagen=f"{nombre}.jpg", camara=c, semilla=semilla,
                     escena=dict(ocupacion=escena["ocupacion"], frac_invertidas=escena["frac_invertidas"],
-                                motos_en_escena=len(escena["motos"])),
+                                motos_en_escena=len(escena["motos"]), desorden=escena["desorden"], personas=gente,
+                                capas_hojas=hojas),
                     clima=clima,
                     pose=dict(ubicacion=[round(x, 2) for x in v["pose"][0]], rotacion=[round(x, 4) for x in v["pose"][1]],
                               fov_h=an.FOV_H, ancho=an.ANCHO, alto=an.ALTO, fov_visor=fov),
@@ -234,8 +232,8 @@ def main():
                 n_img += 1
                 n_motos += len(anotadas)
                 resumen.append(f"{c}:{len(anotadas)}+{len(descartadas)}d")
-            print(f"Escena {semilla}: {escena['ocupacion']:.0%} ({len(escena['motos'])} motos), {clima['hora']} "
-                  f"{clima['clima']}; {' '.join(resumen)} ({time.time() - t:.0f} s)", flush=True)
+            print(f"Escena {semilla}: {escena['ocupacion']:.0%} ({len(escena['motos'])} motos, {len(gente)} personas), "
+                  f"{clima['hora']} {clima['clima']}; {' '.join(resumen)} ({time.time() - t:.0f} s)", flush=True)
             return n_img, n_motos
 
         for semilla in range(args.semilla_inicial, args.semilla_inicial + args.escenas):

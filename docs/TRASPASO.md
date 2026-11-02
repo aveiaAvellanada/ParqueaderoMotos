@@ -34,31 +34,37 @@ automáticas. El profesor exige OpenCV (se usa para verificar las cajas).
 | 5. Captura y anotación automática | hecha (51 imágenes revisadas) | `4f692b8` |
 | Entorno de Camilo (caseta, postes, 12 árboles, vegetación) | hecho | `cec1cc2` |
 | Realismo (charcos, manchas, fondo) | hecho | `e0f98ad` |
+| Personas, motos en desorden, flechas, entrada, hojas por todo el lote | hecho (2026-11-01) | sin commit |
 | **6. Dataset completo** | **EN CURSO** | — |
 
-### Fase 6: lo que estaba pasando al cerrar la sesión
+### Fase 6: estado al cerrar la sesión
 
-- Se lanzó en segundo plano la generación de **334 escenas = 1002 imágenes** (meta inicial de la especificación):
+- El script de generación está listo y probado con el entorno nuevo (`dataset/prueba_camara/` y
+  `dataset/prueba_transicion/`, de día, de noche y en la transición); falta lanzar la generación final. `dataset/crudo` no existe: el generador **salta las escenas que ya existen**, así que
+  **después de cualquier cambio del entorno hay que borrar `dataset/crudo`** antes de volver a generar.
+- Para generar (con el editor abierto, **visible y no minimizado**; ~25-35 s por escena de 3 imágenes):
   ```
-  pipeline\.venv\Scripts\python.exe -I -X utf8 pipeline\capturar_dataset.py dataset\crudo --escenas 334 --semilla-inicial 1
+  pipeline\.venv\Scripts\python.exe -I -X utf8 pipeline\capturar_dataset.py dataset\crudo --escenas 334 --semilla-inicial 1 > dataset\crudo_log.txt 2>&1
   ```
-  Log: `dataset/crudo_log.txt` (una línea por escena). Salida: `dataset/crudo/{images,labels,meta}`.
-  Cada escena ≈ 25-35 s con el editor visible (mucho más si está minimizado).
-- **Si se cortó** (cierre del editor, de la sesión, etc.): volver a correr el mismo comando. El script **salta las
-  escenas que ya tienen sus 3 `meta/*.json`**, así que continúa donde quedó. Revisar el final del log para ver si
-  hubo un error.
-- Ya escrito y probado (con las 51 imágenes de la fase 5), **sin commit todavía**: `pipeline/armar_dataset.py`.
-  Cuando termine la generación:
+  (334 escenas = 1002 imágenes, la meta inicial de la especificación; correrlo en segundo plano). Si se corta, el
+  mismo comando sigue donde quedó.
+- Al terminar:
   ```
   pipeline\.venv\Scripts\python.exe -I -X utf8 pipeline\dibujar_cajas.py dataset\crudo --n 60 --descartadas
   pipeline\.venv\Scripts\python.exe -I -X utf8 pipeline\armar_dataset.py dataset\crudo dataset\motos_yolo
   ```
-  Luego: revisar a ojo una muestra de `dataset/crudo/revision/` (cajas verdes = anotadas, rojas = descartadas),
-  comprobar que Ultralytics lee el dataset (p. ej. `from ultralytics.data.utils import check_det_dataset;
-  check_det_dataset("dataset/motos_yolo/data.yaml")`), y hacer commit de `armar_dataset.py` y de este documento
-  (el dataset en sí no va en git).
-- **Tamaño final pendiente de Camilo**: la especificación sugiere 3000-5000 imágenes. Para ampliar, seguir con
-  `--semilla-inicial 335 --escenas N` sobre la misma carpeta `dataset/crudo` y volver a correr `armar_dataset.py`.
+  Revisar a ojo una muestra de `dataset/crudo/revision/` (verde = anotada, roja = descartada) y comprobar que
+  Ultralytics lee el dataset (`from ultralytics.data.utils import check_det_dataset;
+  check_det_dataset("dataset/motos_yolo/data.yaml")`). `armar_dataset.py` ya está en git (commit `f3bbe8d`).
+- Si se interrumpe la generación a la fuerza, el editor puede quedar con la vista de juego forzada, el antialiasing
+  forzado, `Postproceso_Mascara` encendido o los planos azules de los puestos ocultos: restaurar con
+  `visor.vista_juego(u, False)`, `visor.consola(u, "ShowFlag.AntiAliasing 2")`, `bEnabled: False` en
+  `Postproceso_Mascara` y `capturar_vistas.marcadores_visibles(u, True)`.
+- Junto a la generación, correr también `pipeline\vigilar_editor.ps1 dataset\crudo_restauraciones.txt`: mantiene
+  despierto el equipo y restaura Unreal si se minimiza, anotando la hora. Las escenas de esas horas hay que revisarlas.
+  Al restaurar, la ventana deja de estar maximizada y el visor queda más chico (1293 × 720): no afecta las cajas.
+- **Tamaño final (Camilo, 2026-11-01)**: primero 1002 imágenes (semillas 1-334) y luego, cuando él avise, otras 2000
+  sobre la misma carpeta: `--semilla-inicial 335 --escenas 666`, y volver a correr `armar_dataset.py`.
 - Archivos sueltos que **no son nuestros** y nunca se han commiteado: `parkinglot.dxf` y `parkinglot.dxf~`
   (de Camilo). No borrarlos ni commitearlos sin preguntar.
 
@@ -76,6 +82,59 @@ automáticas. El profesor exige OpenCV (se usa para verificar las cajas).
 
 ## 4. Conexión con Unreal (MCP) — leer con cuidado
 
+### 4.1 Cómo conectarse (paso a paso, para la cuenta nueva)
+
+Todo ya está configurado en el proyecto; la cuenta de Claude Code no cambia nada de esto. Piezas:
+
+| Pieza | Dónde | Qué hace |
+|---|---|---|
+| Plugin `ModelContextProtocol` (experimental, viene con UE 5.8) | `C:\Program Files\Epic Games\UE_5.8\Engine\Plugins\Experimental\ModelContextProtocol`; activado en `ParqueaderoMotos.uproject` junto con `AllToolsets` | El editor levanta un servidor MCP por HTTP |
+| Auto Start Server | Preferencias del editor → Model Context Protocol; se guarda en `Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini` (`bAutoStartServer=True`, por usuario de Windows, no va en git) | El servidor arranca solo al abrir el proyecto |
+| `AbrirUnreal.bat` | raíz del proyecto | Abre el proyecto con `-ModelContextProtocolStartServer` (arranca el servidor aunque el ajuste anterior se pierda) |
+| `.mcp.json` | raíz del proyecto | Le dice a Claude Code que hay un servidor `unreal-mcp` en `http://127.0.0.1:8000/mcp` (tipo `http`) |
+| `.claude/settings.json` | proyecto | Activa el plugin de Claude Code `unreal-engine-skills-for-claude-code@claude-plugins-official` (skill `unreal-mcp`) |
+
+Contenido de `.mcp.json` (si se borra, recrearlo así; **no** usar `ModelContextProtocol.GenerateClientConfig`):
+```json
+{"mcpServers":{"unreal-mcp":{"type":"http","url":"http://127.0.0.1:8000/mcp"}}}
+```
+
+Pasos:
+1. **Abrir Unreal primero**: doble clic en `AbrirUnreal.bat` (o abrir `ParqueaderoMotos.uproject`). Esperar a que el
+   editor cargue el nivel `Parqueadero` (1-2 min). Si sale el selector de proyectos ("Unreal Engine 5.8"), elegir
+   ParqueaderoMotos: en el selector no hay servidor.
+2. **Comprobar el servidor** (opcional): en `Saved/Logs/ParqueaderoMotos.log` debe aparecer
+   `LogModelContextProtocol: Starting MCP server on port 8000`; o en PowerShell
+   `Get-NetTCPConnection -LocalPort 8000 -State Listen`. Si no arrancó: en la consola del editor (barra inferior,
+   campo "Cmd") escribir `ModelContextProtocol.StartServer`.
+3. **Abrir Claude Code en la carpeta** `C:\Users\camil\Documents\ParqueaderoMotos` (después del paso 1). La primera
+   vez, Claude Code pregunta si se confía en el servidor `unreal-mcp` del `.mcp.json` del proyecto: aceptar. Puede
+   pedir también instalar/activar el plugin de `.claude/settings.json`: aceptar.
+4. **Verificar**: escribir `/mcp` en Claude Code; `unreal-mcp` debe salir *connected* (herramientas
+   `list_toolsets`, `describe_toolset`, `call_tool`: el servidor funciona en modo de búsqueda de herramientas, con
+   55 toolsets). Si sale *failed* (porque Claude Code se abrió antes que Unreal o Unreal se reinició), reconectarlo
+   desde ese mismo menú `/mcp` (Reconnect). Claude no puede reconectarlo por su cuenta: lo hace la persona.
+5. **Prueba rápida sin depender de `/mcp`** (los scripts no usan la conexión de Claude Code, hablan HTTP directo):
+   ```
+   pipeline\.venv\Scripts\python.exe -I -X utf8 -c "import sys; sys.path.insert(0,'Scripts'); from unreal_mcp import Unreal, SCENE; print(Unreal().herramienta(SCENE, 'get_current_level'))"
+   ```
+   Debe imprimir `/Game/Mapas/Parqueadero`.
+
+Protocolo HTTP (lo que hace `Scripts/unreal_mcp.py`, por si hay que depurar): POST JSON-RPC a
+`http://127.0.0.1:8000/mcp` → `initialize` → la respuesta trae la cabecera `Mcp-Session-Id` → enviar
+`notifications/initialized` con esa cabecera → `tools/call` con `name: "call_tool"` y argumentos
+`{"toolset_name": "<Toolset>", "tool_name": "<herramienta>", "arguments": {...}}`, p. ej. toolset
+`editor_toolset.toolsets.scene.SceneTools`, herramienta `get_current_level` (ver `herramienta()` en el script; la
+respuesta trae el resultado en `content[0].text` como JSON con `returnValue`). El
+servidor solo escucha en 127.0.0.1 (misma máquina). Para otro puerto: `-ModelContextProtocolPort=N` al abrir el
+editor y cambiar el puerto en `.mcp.json` y en `URL` de `Scripts/unreal_mcp.py`.
+
+Si se clona el proyecto en otra máquina: instalar UE 5.8 desde el Epic Launcher, activar "Auto Start Server" (o usar
+`AbrirUnreal.bat`), crear el venv de Python (`CLAUDE.md`, sección Python) y descargar los recursos fuera de git
+(sección 10).
+
+### 4.2 Reglas y particularidades de la conexión
+
 - Servidor MCP del plugin **ModelContextProtocol** (experimental) en `http://127.0.0.1:8000/mcp`, configurado en
   `.mcp.json` como `unreal-mcp`. "Auto Start Server" está activado (por usuario, en `Saved/Config/...`).
   `AbrirUnreal.bat` abre el proyecto con el servidor. **No** ejecutar `ModelContextProtocol.GenerateClientConfig`
@@ -87,6 +146,10 @@ automáticas. El profesor exige OpenCV (se usa para verificar las cajas).
   `actores_en_carpeta`, `borrar_carpeta`, `guardar_y_recargar`, `crear_ism`, `matriz`, `transform`).
 - Si el editor se abre desde el Launcher sin elegir proyecto, queda en el selector ("Unreal Engine 5.8") y no hay
   servidor. Comprobar: `Saved/Logs/ParqueaderoMotos.log` debe decir `Starting MCP server on port 8000`.
+- Si el editor anterior no cerró bien, al abrir sale el cuadro **"Restaurar paquetes"** y lo detiene: el puerto 8000
+  ya está abierto pero las llamadas se quedan esperando (hasta 15 min, el `timeout` de `Unreal`). Ventana con ese
+  título en `Get-Process UnrealEditor`. Lo que suele ofrecer son los `MI_*` que `clima.py` cambia en cada escena, así
+  que se omite la restauración (solo Camilo puede hacer clic ahí).
 - **Python del editor bloqueado**: activar su ejecución remota fue bloqueado por el modo automático de Claude Code
   ("Create RCE Surface"). No intentar sortearlo. Todo se hace con las herramientas del MCP; lo que el MCP no expone se
   hace por la interfaz con el **SlateInspectorToolset** (`pipeline/visor.py`).
@@ -145,7 +208,7 @@ automáticas. El profesor exige OpenCV (se usa para verificar las cajas).
 - Mapa: `/Game/Mapas/Parqueadero` (sin World Partition), mapa de inicio del editor y del juego.
 - Carpetas del Outliner: `Parqueadero` (piso, líneas, topes, planos azules de los puestos = marcadores solo de
   editor), `Entorno` (Terreno, Caseta, Vigilancia, Arboles), `Motos` (340 `Moto_###`), `Clima`, `Vegetacion`,
-  `Calcomanias`, `Fondo`.
+  `Calcomanias`, `Fondo`, `Flechas`, `Entrada`, `Hojas` y `Personas` (16 `Persona_##`).
 
 ## 6. El entorno (como lo pidió Camilo el 2026-11-01)
 
@@ -179,6 +242,23 @@ Camilo marcó sobre `docs/capturas/vista_superior.png` la caseta, los postes y l
   - `generar_calcomanias.py`: 174 manchas de aceite, 28 huellas de llantas, 80 parches de hojas (decals). Las motos
     tienen `bReceivesDecals = false`.
   - `generar_fondo.py`: pasto (#58623A) más allá de la franja y 145 árboles/plantas grandes entre 12 y 45 m del lote.
+- **Entrada, flechas y hojas** (pedido del 2026-11-01, foto `docs/referencias/flechas_pasillo.webp`):
+  - Entrada: Camilo la ubicó "entre los primeros 2 slots junto a la caseta [...] después del árbol a la esquina", es
+    decir por el borde oeste, de la esquina noroeste al árbol 1: y de 0 a 7,4 m (`ENTRADA` en `entorno_parqueadero.py`).
+    `generar_entrada.py`: carretera de asfalto como `docs/referencias/carretera.webp` (línea ámbar en cada orilla,
+    blanca discontinua al centro): ramal de 14 m que desemboca en T en una vía Norte-Sur de 250 m (asumida, para que
+    lleve a alguna parte), con esquinas curvas y línea de pare. `M_Asfalto` es sintético (`generar_textura_asfalto`) y
+    tiene humedad y charcos. Carpeta "Entrada". Solo la ve la cámara C. Vegetación y fondo la dejan libre con
+    `en_entrada()`.
+  - Flechas: `generar_flechas.py`, 16 flechas blancas (dos por pasillo y dos en la franja oeste) con `MI_PinturaBlanca`
+    (hija de `M_PinturaLinea`: mismo desgaste, humedad y charcos; está en las listas de `clima.py`). Se circula por la
+    derecha: Este por el lado Sur, Oeste por el Norte, Sur por el Oeste, Norte por el Este.
+  - Hojas: primero eran calcomanías bajo las copas (8 de 80 parches caían en el lote, por eso Camilo no las veía) y
+    luego calcomanías por todo el lote, pero planas y demasiado anaranjadas. Ahora son **mallas 3D**
+    (`generar_hojas.py`): cada hoja curvada y doblada, con su sombra real según el sol y `M_HojaSeca` (se moja). Hay 6
+    capas de unas 1300 hojas (actores `Hojas_N`, carpeta "Hojas"), y `capas_hojas(semilla)` hace ver de 1 a 4 en cada
+    escena, así que no todas tienen las mismas. Más densas bajo las copas, en manchas y contra los topes.
+    `generar_calcomanias.py` ya no pone hojas: quedan 174 de aceite y 33 de huellas.
 - `verificar_entorno.py` comprueba caseta, postes, cámaras, reflectores y árboles (debe dar "TODO OK").
 - `vista_superior.py`: plano superior casi ortográfico (FOV 10° desde 150 m) con cuadrícula en metros, para que
   Camilo marque cosas nuevas. **Así se acordó el flujo para agregar cosas del entorno**: Camilo marca sobre ese plano
@@ -193,10 +273,45 @@ Camilo marcó sobre `docs/capturas/vista_superior.png` la caseta, los postes y l
 - Pool de 340 actores `Moto_###` (uno por puesto, tag `moto`, Custom Depth stencil por moto). `motos.plan_escena(
   semilla, ocupacion)` decide ocupación (mezcla con casi vacíos y casi llenos), modelo, ruido ±5 cm/±5°, 10-15 %
   invertidas; `poblar_motos.py` lo aplica (las vacías quedan ocultas en el centro de su puesto).
+- **Desorden** (`agregar_desorden` en `motos.py`): cada moto tiene `estado`. Del 3 al 10 % de las de puesto quedan
+  `mal_puesta` (`desorden`: torcida, afuera hacia el pasillo, sobre_linea), sin chocar con la vecina ni con el tope, y
+  salen de 0 a 4 `pasillo` (parqueadas en mitad del pasillo), 0 a 3 `circulando` (con piloto, por su carril) y 0 a 1
+  `empujada`. Estas usan actores 86-255, cuyo stencil no se repite. `verificar_motos.py` solo exige respetar las líneas
+  a las de `estado == "puesto"` y debe correrse con el nivel poblado con esa misma semilla.
+- **Pata lateral:** las motos parqueadas van recostadas 7-12° a su izquierda, girando sobre la línea de las ruedas
+  (`colocacion` en `poblar_motos.py`; `anotacion.al_mundo` usa la misma rotación). Quedan derechas las que se mueven,
+  las que alguien sostiene (`personas.plan_completo`), la mitad de los scooters y el 5 % del resto (soporte central).
+  La pata en sí no se dibujó aparte: se ve la que traiga cada modelo.
+- **Color:** `plan_escena` sortea `color` (30 % conserva el de fábrica). Llega por Custom Primitive Data
+  (`datos_color`) a `M_MotoPBR`, que solo cambia lo saturado y no casi negro, con el relieve de `LuzPintura`
+  (`colores_motos.py`). Las motos negras o grises de fábrica casi no cambian, porque no tienen pintura de color.
+
+## 7.1 Personas
+
+- 6 modelos de Sketchfab (zips en `personas/`, fuera de git): Nathan y Sophia con esqueleto (mismo rig de 89 huesos),
+  Mei caminando, y Adrian, Jason y Ryan de pie. `personas_mallas.py` (sin editor) hornea **34 mallas estáticas**:
+  transfiere la caminata de Nathan a Sophia y las esperas de Sophia a Nathan, y arma con cinemática inversa montado,
+  horcajadas, bajándose, empujando, sentado de lado y celular. Con `--hoja salida.png` deja una hoja de revisión.
+  Los que van en moto llevan casco. `importar_personas.py` las pasa a `/Game/Personas`.
+- `generar_personas.py` crea el pool de 16 `Persona_##` ocultos (móviles, sin colisión, sin Custom Depth).
+  `personas.plan_personas(semilla, escena)` decide quién hay (media de 7 por escena, hasta 16) y
+  `poblar_personas.py` lo aplica; `capturar_dataset.py` lo hace en cada escena y guarda la lista en `meta/*.json`.
+- **No se anotan**: el detector es solo de motos. En la máscara son escenario, así que tapan motos como un árbol.
+  Para agregar la clase persona haría falta darles stencil propio (ver sección 11).
+- Si cambian los puestos o las motos, revisar `ASIENTO` (altura de asiento medida por modelo) en `personas.py`.
 
 ## 8. Hora, clima e iluminación
 
 - `sol.py`: posición del sol NOAA para 1,61° N, −75,61° W, UTC−5. Horario 6:15-17:45, día del año al azar.
+- **Franjas** (campo `franja`): día 6:15-17:45 (~60 %), transición (amanecer 5:30-6:15 y atardecer 17:45-18:45, ~12 %)
+  y noche 18:45-22:30 (~28 %). Camilo pidió la transición porque las cámaras reales la graban con su mala luz, y es lo
+  más difícil para un detector; por eso pesa más que su duración. Fuera quedan 22:30-5:30.
+- **Transición:** la luz direccional sigue siendo el sol hasta −10°. Bajo el horizonte la atmósfera corta su luz directa
+  (comprobado: no ilumina desde abajo) y queda el resplandor. Reflectores desde 3° de sol. EV100 de −2 a 14.
+- **Noche** (Camilo: "la universidad también es de noche"): reflectores encendidos y la luz direccional pasa a ser una
+  luna tenue (0,02-0,3 lux), porque de ella dependen la luz ambiente, el cielo y la niebla. EV100 de −3 a 7. Sin modo
+  infrarrojo: de las cámaras reales solo se sabe que hay reflectores. Las motos con brillo medio menor a 14 de 255 se
+  descartan.
 - `clima.py`: `plan_clima(semilla)` (determinista) y `aplicar_clima(u, plan)`. Climas y pesos: despejado 25 %,
   parcialmente nublado 30 %, nublado 25 %, lluvia ligera 12 %, lluvia fuerte 8 %. Niebla matutina (30 % antes de
   8:30), piso mojado sin lluvia (25 % en nublados), charcos, reflectores. Nublado = atmósfera blanquecina + sol
@@ -205,10 +320,12 @@ Camilo marcó sobre `docs/capturas/vista_superior.png` la caseta, los postes y l
 
 ## 9. Captura y anotación (cómo funciona `pipeline/capturar_dataset.py`)
 
-Por escena (semilla N): pobla motos (`plan_escena(N)`), aplica clima (`plan_clima(N)`), y por cada cámara A, B, C
-con su pose ±1°:
-1. **Imagen**: captura del visor (vista de juego, antialiasing, exposición ±0,3 EV), recorte exacto 16:9 a FOV 90°
-   (el visor está a FOV 94° porque mide 1523 × 808), 1280 × 720, luego desenfoque leve, ruido y JPEG 60-92.
+Por escena (semilla N): pobla motos y personas (`plan_completo(N)`), las capas de hojas y el clima (`plan_clima(N)`),
+y por cada cámara A, B, C con su pose ±1°:
+1. **Imagen**: captura del visor (vista de juego, antialiasing, exposición ±0,3 EV), recorte exacto 16:9 a FOV 98°
+   (el visor está a FOV 102° porque mide 1523 × 808), 1280 × 720, luego `aspecto_camara.degradar`: distorsión de
+   barril fija por cámara (que deja la imagen en ~90°), balance, saturación y tono pobres, viñeta, lente sucio, gotas
+   con lluvia, ruido (mayor de noche), definición reducida, enfoque digital, fecha y hora y dos pasadas de compresión.
 2. **Máscara**: misma vista con `Postproceso_Mascara` (material `M_MascaraMotos`: rojo = stencil de la moto
    visible, verde = de la más cercana sin contar escenario) y **sin** antialiasing. Se valida que no haya
    superposiciones del editor ni stencils mezclados.
@@ -217,7 +334,12 @@ con su pose ±1°:
 Salida: `images/*.jpg`, `labels/*.txt` (YOLO `0 cx cy w h`), `meta/*.json` (todo: pose, clima, motos anotadas y
 descartadas con motivo), `--mascaras` guarda también las máscaras. `visor.py` deja el visor listo (vista de juego,
 FOV, 100 % de pantalla, tiempo real) al empezar. Verificación: `dibujar_cajas.py` (OpenCV, desde los .txt).
-Resultados de prueba: 6208 motos en 51 imágenes revisadas una por una; 0 errores.
+Resultados de prueba: 6208 motos en 51 imágenes revisadas una por una; 0 errores. Con personas y desorden (21
+imágenes, semillas 501-504, 507, 539, 554): 2210 motos anotadas, coincidencia silueta-máscara de mediana 1,000 y mínimo
+0,991. Se revisó una muestra de esas imágenes, no todas una por una. Con la carretera y las hojas 3D se repitió con
+12 imágenes (semillas 502, 507, 539, 554). Con pata lateral, color, noche y cámara (12 imágenes, semillas 603, 607, 610,
+625): 1522 motos anotadas, mínimo 0,988, 45 descartadas por oscuras y 216 por verse poco. Con la transición (15 imágenes,
+semillas 704, 727, 751, 759, 763): mínimo 0,991 y como mucho 0,6 % de píxeles quemados.
 
 ## 10. Orden completo para regenerar todo desde cero
 
@@ -232,28 +354,28 @@ Con el editor abierto en `/Game/Mapas/Parqueadero` (ver `CLAUDE.md` para detalle
 6. Vegetación y realismo: `descomprimir_eco.py` → `eco_mallas.py` → `importar_eco.py` → `generar_vegetacion.py` →
    `generar_calcomanias.py` → `generar_fondo.py`
 7. Anotación: `generar_mascaras.py` (stencil por moto; rehacer si se rehace el pool de motos)
-8. Dataset: `pipeline/capturar_dataset.py` → `pipeline/dibujar_cajas.py` → `pipeline/armar_dataset.py`
+8. Señalización, carretera y hojas: `generar_flechas.py` → `generar_entrada.py` (usa `MI_PinturaBlanca` de flechas) →
+   `generar_hojas.py`. Vegetación, calcomanías y fondo solo dependen de las medidas de `entorno_parqueadero.py`, no de
+   estos actores
+9. Personas: `descomprimir_personas.py` → `personas_mallas.py` → `importar_personas.py` → `generar_personas.py`
+10. Dataset: `pipeline/capturar_dataset.py` → `pipeline/dibujar_cajas.py` → `pipeline/armar_dataset.py`
 
-Fuera de git (se regeneran o los tiene Camilo): `Recursos/`, `motos_glTF/`, `trees/`, `eco/`, `Content/Motos/*/`,
-`Content/Arboles/`, `Content/Eco/`, `dataset/*`, `pipeline/.venv/`. Los modelos con licencia estándar de Sketchfab no
-se redistribuyen (créditos y licencias en `docs/CREDITOS.md`; los CC-BY exigen citar al autor).
+Fuera de git (se regeneran o los tiene Camilo): `Recursos/`, `motos_glTF/`, `trees/`, `eco/`, `personas/`,
+`Content/Motos/*/`, `Content/Arboles/`, `Content/Eco/`, `Content/Personas/`, `dataset/*`, `pipeline/.venv/`. Los modelos
+con licencia estándar de Sketchfab no se redistribuyen (créditos y licencias en `docs/CREDITOS.md`; los CC-BY exigen
+citar al autor; Adrian y Jason son CC-BY-NC-SA: sin uso comercial y compartir igual).
 
 ## 11. Cómo extender (lo que Camilo dijo que hará después)
 
-### Agregar personas (u otros objetos nuevos)
-- Conseguir modelos libres (Sketchfab "Downloadable", CC0/CC-BY; o Fab gratis). Personas: preferir modelos
-  estáticos en pose (de pie, caminando, sentados); los esqueléticos animados no se pueden importar por este MCP
-  (solo FBX/OBJ estático vía `StaticMeshTools.import_file`). Convertir glTF con `gltf_a_obj.py` (o reutilizar
-  `eco_mallas.py`/`importar_eco.py` como plantilla: normaliza altura, apoya en Z = 0, crea instancias de material).
-- Colocarlas por escena (aleatorio con la semilla) igual que las motos: crear un **pool** de actores ocultos y en
-  `capturar_dataset.py` (o un módulo nuevo llamado desde ahí) mostrarlos/moverlos según la semilla, guardando su
-  posición en `meta/*.json`. Evitar que caigan dentro de una moto (usar `motos.huella`/`plan_escena`).
-- **Importante para las etiquetas**: las personas que tapen motos ya se manejan solas (la máscara solo cuenta
-  píxeles donde se ve la moto). Si se quiere una clase nueva (`1 = persona`), hay que darles stencil propio
-  (el stencil es de 8 bits: 1-255 ya los usan las motos repetidos por `stencil()` en `generar_mascaras.py`;
-  habría que reservar un rango) y extender `anotacion.py`, `data.yaml` y `armar_dataset.py`. Las personas no deben
-  recibir el stencil de moto.
-- Comprobar siempre que nada nuevo tape puestos desde las cámaras sin querer (ver la prueba de rayos en
+### Agregar objetos nuevos (cascos sueltos, carros, bicicletas...)
+- Las personas ya están (sección 7.1) y son el patrón a seguir: mallas estáticas, **pool** de actores ocultos, plan por
+  semilla sin el editor, `poblar_*` llamado desde `capturar_dataset.py` y la lista guardada en `meta/*.json`. Modelos
+  esqueléticos: no se importan por este MCP (solo FBX/OBJ estático vía `StaticMeshTools.import_file`), hay que hornear
+  cada pose como en `personas_mallas.py`.
+- **Si se quiere una clase nueva** (`1 = persona`): hay que darles stencil propio (el stencil es de 8 bits: 1-255 ya
+  los usan las motos repetidos por `stencil()` en `generar_mascaras.py`; habría que reservar un rango) y extender
+  `anotacion.py`, `data.yaml` y `armar_dataset.py`. Las personas no deben recibir el stencil de moto.
+- Comprobar siempre que nada nuevo fijo tape puestos desde las cámaras sin querer (ver la prueba de rayos en
   `generar_vegetacion.py`: `tapados_por_troncos` de `cobertura_camaras.py`).
 
 ### Muestras más grandes
@@ -263,19 +385,18 @@ se redistribuyen (créditos y licencias en `docs/CREDITOS.md`; los CC-BY exigen 
   por clima, determinista).
 
 ### Otros cambios posibles ya conversados
-- Noche: los reflectores ya existen; faltaría ampliar el horario en `clima.py` (`HORA_MIN/HORA_MAX`) y revisar la
-  exposición (EV mínimo) y que las capturas nocturnas no salgan negras. Las cámaras reales podrían tener IR (sin
-  definir).
-- Más vegetación más allá de 3 m, entrada libre en la franja (Camilo no dijo dónde está la entrada), cascos,
-  carros, bicicletas, basura, cables entre postes.
+- Más vegetación más allá de 3 m, carros, bicicletas, basura, cables entre postes.
+- Juntas y grietas del concreto: la foto de los pasillos las muestra cada pocos metros y el piso aún no las tiene.
 - Validar con fotos reales (`fotos_reales/`, vacío hasta ahora).
 
 ## 12. Pendientes y riesgos conocidos
 
-- Terminar la fase 6 (sección 2): revisar muestra, armar dataset, commit de `armar_dataset.py` y este documento.
+- Terminar la fase 6 (sección 2): generar, revisar muestra, armar dataset y commit de lo pendiente.
 - Decidir el tamaño final con Camilo.
-- Supuestos sin confirmar: dirección de los reflectores, alturas de la caseta, radios de copa de los árboles 4-12,
-  entrada del parqueadero.
+- Supuestos sin confirmar: dirección de los reflectores, alturas de la caseta, radios de copa de los árboles 4-12, la
+  vía Norte-Sur a la que sale la carretera (posición y sentido), tamaño de las flechas (estimado de la foto), si la
+  franja oeste también lleva flechas (se les pusieron), si las cámaras reales pasan a infrarrojo de noche, y los
+  parámetros del aspecto de cámara (inventados a falta de un cuadro real para calibrarlos).
 - La cámara A ve el alero de la caseta en su esquina inferior derecha (el poste 1 está a 1 m de la caseta).
 - Capturas con el editor minimizado salen con exposición desajustada; si se ven raras, repetir con el editor visible.
 - Ver `docs/ESPECIFICACION_PARQUEADERO_UNREAL.md` sección 10.1 para todas las decisiones con su porqué.

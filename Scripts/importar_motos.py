@@ -34,6 +34,8 @@ TEX = "editor_toolset.toolsets.texture.TextureTools"
 MAESTRO = "M_MotoPBR"
 BASICAS = {"T_Blanco": ("color", 255), "T_BlancoLineal": ("lineal", 255), "T_NormalPlana": ("normal", None)}
 VIDRIO = dict(color=[0.02, 0.025, 0.03], metalico=0.0, rugosidad=0.05)
+SATURACION_PINTURA = (0.22, 0.42)    # desde qué saturación un color cuenta como pintura
+LUZ_MINIMA_PINTURA = (0.012, 0.03)   # y desde qué luminancia (lineal)
 
 
 def nombre_asset(carpeta):
@@ -65,6 +67,46 @@ def importar_textura(u, carpeta, nombre, archivo, tipo):
     return ref
 
 
+def pintar(g, color):
+    """Color de la moto en cada escena: reemplaza el tono solo donde el modelo tiene pintura (color saturado), así las
+    llantas, el cromo y los asientos negros no cambian, y conserva sus luces y sombras (luminancia / LuzPintura).
+
+    El color llega en los Custom Primitive Data del componente (0-2: color, 3: activo), uno por actor y sin crear
+    instancias. Sin datos (las personas, que usan este mismo material) vale 0 y el material no cambia nada."""
+    canales = []
+    for k, c in enumerate("RGB"):
+        m = g.nodo("ComponentMask", R=k == 0, G=k == 1, B=k == 2, A=False)
+        g.unir(color, "", m, "None")
+        canales.append(m)
+    alto = g.op("Max", g.op("Max", canales[0], canales[1]), canales[2])
+    bajo = g.op("Min", g.op("Min", canales[0], canales[1]), canales[2])
+    saturacion = g.op("Divide", g.op("Subtract", alto, bajo), g.op("Max", alto, g.nodo("Constant", R=0.02)))
+    mascara = g.nodo("SmoothStep")
+    g.unir(g.nodo("Constant", R=SATURACION_PINTURA[0]), "", mascara, "Min")
+    g.unir(g.nodo("Constant", R=SATURACION_PINTURA[1]), "", mascara, "Max")
+    g.unir(saturacion, "", mascara, "Value")
+    gris = g.nodo("Desaturation")
+    g.unir(color, "", gris, "None")
+    # Casi negro no es pintura: ahí la saturación es solo ruido (llantas, plásticos oscuros).
+    luz_r = g.nodo("ComponentMask", R=True, G=False, B=False, A=False)
+    g.unir(gris, "", luz_r, "None")
+    claro = g.nodo("SmoothStep")
+    g.unir(g.nodo("Constant", R=LUZ_MINIMA_PINTURA[0]), "", claro, "Min")
+    g.unir(g.nodo("Constant", R=LUZ_MINIMA_PINTURA[1]), "", claro, "Max")
+    g.unir(luz_r, "", claro, "Value")
+    mascara = g.op("Multiply", mascara, claro)
+    relieve = g.op("Min", g.op("Divide", gris, g.escalar("LuzPintura", 0.1)), g.nodo("Constant", R=1.6))
+    nuevo = g.nodo("VectorParameter", ParameterName="ColorEscena", DefaultValue={"r": 0, "g": 0, "b": 0, "a": 0},
+                   Group="Escena", bUseCustomPrimitiveData=True, PrimitiveDataIndex=0)
+    activo = g.nodo("ScalarParameter", ParameterName="ColorActivo", DefaultValue=0.0, Group="Escena",
+                    bUseCustomPrimitiveData=True, PrimitiveDataIndex=3)
+    mezcla = g.nodo("LinearInterpolate")
+    g.unir(color, "", mezcla, "A")
+    g.unir(g.op("Multiply", nuevo, relieve), "", mezcla, "B")
+    g.unir(g.op("Multiply", mascara, activo), "", mezcla, "Alpha")
+    return mezcla
+
+
 def material_maestro(u):
     """M_MotoPBR: el modelo de material de glTF (metal/rugosidad) con texturas y factores como parámetros."""
     g = Grafo(u, MAESTRO)
@@ -78,7 +120,7 @@ def material_maestro(u):
     mr = tex("MetalRugosidad", "/Game/Motos/Comun/T_BlancoLineal.T_BlancoLineal", "SAMPLERTYPE_LinearColor")
     nor = tex("Normal", "/Game/Motos/Comun/T_NormalPlana.T_NormalPlana", "SAMPLERTYPE_Normal")
     emi = tex("Emisivo", blanco, "SAMPLERTYPE_Color")
-    color = g.op("Multiply", base, g.vector("FactorColor", [1, 1, 1]), sa="RGB")
+    color = pintar(g, g.op("Multiply", base, g.vector("FactorColor", [1, 1, 1]), sa="RGB"))
     metal = g.op("Multiply", mr, g.escalar("FactorMetalico", 0.0), sa="B")
     rug = g.op("Multiply", mr, g.escalar("FactorRugosidad", 0.6), sa="G")
     # glTF usa normales OpenGL (verde hacia arriba); Unreal, DirectX: se invierte el verde.
