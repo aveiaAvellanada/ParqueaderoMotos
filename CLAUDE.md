@@ -14,11 +14,12 @@ Con 8 GB de VRAM y 16 GB de RAM, evita tener el editor de Unreal y un entrenamie
 | `ParqueaderoMotos.uproject` | Proyecto Blueprint en blanco (plantilla TP_BlankBP), asociado a UE 5.8 | sí |
 | `Config/`, `Content/` | Configuración y assets de Unreal | sí |
 | `AbrirUnreal.bat` | Abre el editor con el servidor MCP activo (no bloquea la consola) | sí |
+| `AbrirDemo.bat` | Abre la demostración: Unreal si hace falta y el panel encima (`docs/GUIA_DEMO.md`) | sí |
 | `.mcp.json` | Conexión de Claude Code al MCP de Unreal (`unreal-mcp`) | sí |
 | `.claude/settings.json` | Activa el plugin `unreal-engine-skills-for-claude-code@claude-plugins-official` | sí |
 | `Scripts/` | Construcción y verificación del nivel a través del MCP (`generar_*.py`, `verificar_*.py`, `captura_cenital.py`); `layout_parqueadero.py` es el apéndice A de la especificación | sí |
 | `docs/` | `ESPECIFICACION_PARQUEADERO_UNREAL.md` (fuente de verdad del proyecto) y `capturas/` de cada fase | sí |
-| `pipeline/` | Scripts de Python (captura, conversión a formato YOLO, entrenamiento, puestos libres) | sí |
+| `pipeline/` | Scripts de Python (captura, conversión a formato YOLO, entrenamiento, puestos libres, demostración) | sí |
 | `pipeline/.venv/` | Entorno virtual de Python 3.11 | no |
 | `dataset/` | Dataset sintético generado | no (solo `.gitkeep`) |
 | `fotos_reales/` | Sin uso: no habrá fotos reales, se evalúa solo con datos sintéticos (decisión de Camilo, 2026-11-01) | no (solo `.gitkeep`) |
@@ -98,6 +99,19 @@ Este es el objetivo final del trabajo: saber en todo momento cuántos puestos ha
 - `pipeline/evaluar_puestos.py --conjunto val|test [--hojas N]`: mide contra el plan de cada escena (`--ajustar` vuelve a aprender los pesos en val). Salida en `runs/puestos/`: `evaluacion_<conjunto>.json` y `hojas/`. La verdad es `personas.plan_completo(semilla)`: la moto ocupa su puesto si su estado es `puesto` o `mal_puesta`.
 - Resultado del 2026-11-02 en las 100 escenas de prueba (imágenes sintéticas, fotos sueltas): obligado a decidir en los 340 puestos (prob ≥ 0,5) acierta el 96,34 %; con los tres estados deja 6,75 % sin confirmar, y cuando dice libre acierta el 98,53 % y cuando dice ocupado el 98,34 %. Error medio de `libres_estimados` 4,2 puestos (p90 9,0); la cuenta real queda dentro del rango en el 98 % de las escenas; error medio de `motos` 4,3. Por grupo, decidiendo en todos: día 97,33 %, transición 96,27 %, noche 94,55 % (11,87 % sin confirmar, error 6,8), lluvia 95,67 %, casi lleno 96,97 % (cuando dice libre, 96,36 %). Detalle en `runs/puestos/evaluacion_test.json`.
 - Límites: solo encuentra ~52 % de las motos fuera de puesto (209 de 405), y las que dice las acierta el 92 %. Los puestos 306-314 y 338-340 son los peores: los ve poco y mal una sola cámara. En video de verdad no se ha medido, y `rtsp://` no se ha probado con una cámara (no hay ninguna). Para usarlo con otras cámaras hay que calibrar `CAMARAS` y `LENTES` con al menos una imagen de cada una.
+
+## Demostración (pipeline/, fase 8)
+
+Unreal maximizado en vista de juego y un panel local encima, visto por Chrome Remote Desktop: el profesor pide hora, clima, ocupación y dónde poner una moto, y el modelo responde con las 3 cámaras. No reentrena nada ni toca `best.pt` ni `pesos_puestos.json`. Diseño y resultados: `docs/superpowers/specs/2026-11-02-demo-entrega-final-design.md`. Uso: `docs/GUIA_DEMO.md`.
+
+- `AbrirDemo.bat` corre `pipeline/panel_demo.py`: servidor en `127.0.0.1:8765` (solo este equipo), Edge en modo app (`ventanas_demo.py`, perfil en `runs/demo/perfil_edge`), reintento de conexión cada 5 s y vigilancia del editor. `panel_demo.py --falsa` sirve la página sin Unreal ni GPU, con `sesion_falsa.py`.
+- `demo_escena.py`: el pedido del profesor sobre la semilla, las motos a mano y la verdad por puesto (ocupado, invadido o libre, con una moto de referencia de 195×65 cm). `demo_ronda.py`: `Sesion`, una ronda de punta a punta y lo que guarda en `runs/demo/<fecha>_s<semilla>/`. También por línea de comandos (`demo_ronda.py --semilla N --hora HH:MM --clima ... --poner P:COLOCACION:LADO`). `pipeline/panel/index.html` no carga nada de internet.
+- `verificar_demo.py`: `tiempos`, `ventana`, `equivalencia`, `seguidas`, `rondas` (hora, clima, ocupación y colocación sorteados desde la semilla 5001, en `runs/demo/comprobacion/`), `pasillos` (una moto en cada pasillo, por turnos) e `integridad`. Anota en `runs/demo/factibilidad.json`.
+- Comprobación del 2026-11-02, sin sesión remota: equivalencia 0,15 puntos, 30 de 30 rondas (14,3 s de media), pesos y validación sin cambios. Una moto en un pasillo solo se encuentra en los cuatro del medio (puestos 51 a 242): 8 de 8, frente a 0 de 6 en los otros tres. Allí YOLO la ve, pero mide menos de `ALTO_FUERA` y `motos_fuera` la descarta. Lo que falta medir con la conexión remota está en la sección 7 del diseño.
+- Modo inmersivo (`INMERSIVO` en `demo_ronda.py`): esconde la consola "Cmd" que usan `preparar_visor` y `restaurar_visor`, así que se entra después de prepararlos y se sale antes de restaurar. Se entra con F11, y se sale con la casilla del extremo derecho de la barra del visor (`visor.inmersivo`). El visor queda en 1920×980 y necesita FOV 104 (`ajustar_fov`); la imagen sigue recortada a 98°.
+- Un cuadro modal del editor ("Restaurar paquetes", "Guardar contenido") detiene el MCP: cada llamada espera `TIMEOUT_UNREAL` (120 s). El panel avisa a los 2 minutos y se conecta solo cuando el cuadro se cierra.
+- Al cerrar el editor siempre pide "Guardar contenido": las escenas ensucian el nivel y los `MI_*`. Hay que elegir **No guardar**; `Content/` no debe cambiar.
+- Con la demostración abierta el visor va en tiempo real: GPU al 97 %, 82 °C. Terminar demostración lo apaga.
 
 ## Python (pipeline/.venv)
 

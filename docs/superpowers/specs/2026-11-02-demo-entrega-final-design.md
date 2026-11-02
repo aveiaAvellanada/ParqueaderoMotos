@@ -260,7 +260,7 @@ Puestos invadidos: 234 casos, 1,16 por escena. Hoy se leen 14,1 % ocupados, 22,2
 
 Por tipo de moto mal puesta, en todas las ocupaciones, dice ocupado: torcida 86,1 %, sobre la línea 72,8 %, salida hacia el pasillo 67,1 %.
 
-Motos parqueadas en un pasillo: encuentra el 67,1 % a 3 m o menos.
+Motos parqueadas en un pasillo: encuentra el 67,1 % a 3 m o menos. Es un promedio de dos zonas muy distintas: 233 de 257 (90,7 %) con y entre 5 y 35 m, y 32 de 138 (23 %) en los extremos del lote. Ver la comprobación final en la sección 7.
 
 Con una cámara apagada:
 
@@ -312,6 +312,33 @@ La demostración usa el modo inmersivo (`INMERSIVO = True`). Tres cosas salieron
 - El modo inmersivo esconde la consola del editor, que `preparar_visor` y `restaurar_visor` necesitan. Por eso se entra después de preparar el visor y se sale antes de restaurarlo.
 - El visor queda en 1920×980, y con FOV 102 no cabe el recorte 16:9 de 98°. Hay que subirlo a 104 (`ajustar_fov`). Solo cambia la holgura: la imagen sigue recortada a 98°.
 - Dentro del modo inmersivo el visor no tiene un panel donde hacer clic, así que F11 no sirve para salir. Se sale con la casilla del extremo derecho de su barra.
+
+### Comprobación final del 2026-11-02
+
+Con el código terminado y Unreal real, sin sesión remota:
+
+| Prueba | Resultado | ¿Pasa? |
+|---|---|---|
+| Equivalencia, 10 semillas de validación, modo inmersivo | 95,24 % frente a 95,38 % del dataset, 0,15 puntos | Sí |
+| 30 rondas con hora, clima, ocupación y colocación sorteadas | 30 de 30, 14,3 s de media | Sí |
+| Pesos y validación | SHA-256 iguales, y `evaluacion_val.json` igual a la línea base salvo `segundos_por_lectura` | Sí |
+| Captura del dataset, semilla 3 | Misma variación, 184 motos en escena, 1 moto anotada de diferencia por cámara | Sí |
+
+Por colocación, en esas 30 rondas: bien puesta 2 aciertos, torcida 9 aciertos y 1 duda, sobre la línea 6 aciertos, salida hacia el pasillo 3 aciertos, 3 dudas y 1 falla. Son pocas rondas por caso: sirven para ver que la cadena aguanta, no para medir acierto.
+
+Las 5 rondas con la moto en un pasillo fallaron, todas en el pasillo de y = 3,56 m. Por eso se midió cada pasillo con `verificar_demo.py pasillos` (2 rondas por pasillo):
+
+| Pasillo | Entre las filas de los puestos | Encontrada |
+|---|---|---|
+| y = 3,56 m | 1-26 y 27-50 | 0 de 2 |
+| y = 9,92 m | 51-74 y 75-98 | 2 de 2 |
+| y = 16,28 m | 99-122 y 123-146 | 2 de 2 |
+| y = 22,64 m | 147-170 y 171-194 | 2 de 2 |
+| y = 29,00 m | 195-218 y 219-242 | 2 de 2 |
+| y = 35,36 m | 243-266 y 267-290 | 0 de 2 |
+| y = 41,72 m | 291-314 y 315-340 | 0 de 2 |
+
+No es una falla del panel ni de la calificación. YOLO sí detecta la moto: en las imágenes de esas rondas, la cámara B la ve a 27-36 px de alto con confianza de 0,80 a 0,88 y su punto en el piso cae a menos de 1 m. `motos_fuera` descarta las cajas de menos de `ALTO_FUERA` (45 px), porque a esa distancia el punto en el piso deja de ser fiable, y en los pasillos de los extremos ninguna cámara la ve más grande. No se tocó `puestos.py`: la guía indica usar los cuatro pasillos del medio.
 
 ## 8. Orden de construcción
 

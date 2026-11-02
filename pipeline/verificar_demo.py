@@ -4,22 +4,29 @@ runs/demo/factibilidad.json.
 Uso (editor abierto con /Game/Mapas/Parqueadero):
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py tiempos --escenas 5 [--etiqueta remoto]
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py ventana
-    pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py equivalencia --semillas 10 [--inmersivo]
+    pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py equivalencia --semillas 10
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py seguidas --rondas 10
+    pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py rondas --rondas 30
+    pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py integridad
 
 - tiempos: rondas con semillas desde la 1001: segundos por paso y pico de memoria de video.
 - ventana: la misma vista con y sin una ventana encima del editor.
-- equivalencia: escenas de validación por la ruta nueva, empezando desde una vista libre, comparadas con las imágenes
-  del dataset de esas semillas.
-- seguidas: rondas seguidas, sin intervenir a mano.
+- equivalencia: escenas de validación por la sesión del panel, empezando desde una vista libre, comparadas con las
+  imágenes del dataset de esas semillas.
+- seguidas: rondas seguidas por la sesión del panel, sin intervenir a mano.
+- rondas: como seguidas, con hora, clima, ocupación y colocación sorteados, desde la semilla 5001.
+- integridad: los pesos y la evaluación de validación siguen iguales. No necesita el editor.
 """
 import argparse
 import datetime as dt
+import hashlib
 import json
+import random
 import subprocess
 import sys
 import threading
 import time
+from collections import Counter
 from pathlib import Path
 
 import cv2
@@ -36,11 +43,18 @@ import visor  # noqa: E402
 from capturar_dataset import (ESPERA_ESCENA, ajustar_fov, capturar, cargar_recursos, mover_visor,  # noqa: E402
                               preparar_visor, restaurar_visor)
 from capturar_vistas import marcadores_visibles  # noqa: E402
+from clima import CLIMAS  # noqa: E402
+from motos import modelos  # noqa: E402
 from unreal_mcp import NIVEL, SCENE, Unreal  # noqa: E402
 
 ARCHIVO = dr.CARPETA / "factibilidad.json"
+CARPETA_COMPROBACION = dr.CARPETA / "comprobacion"
 ESPERA_VISTA_LIBRE = 2.0        # s en la vista libre antes de una captura: así llega una ronda de la demostración
 SEMILLA_RONDAS = 1001
+SEMILLA_AZAR, SEMILLA_SORTEO, CADA_PASILLO = 2026, 5001, 6
+OCUPACIONES = (0.05, 0.5, 0.9)
+PASILLOS = (356, 992, 1628, 2264, 2900, 3536, 4172)     # cm: el centro de cada pasillo entre filas de puestos
+SEMILLA_PASILLOS = 5101
 ESCENA_VENTANA = dict(hora="10:00", clima="despejado")      # sin lluvia, que cambia entre capturas
 
 
@@ -164,18 +178,25 @@ def medir_ventana(args):
     anotar("ventana", dict(d0=round(d0, 3), d1=round(d1, 3), pasa=d1 <= d0 + 1.0))
 
 
+def sesion():
+    """La sesión del panel, con sus rondas fuera del historial."""
+    s = dr.Sesion(carpeta=CARPETA_COMPROBACION)
+    s.conectar()
+    return s
+
+
 def medir_equivalencia(args):
-    r = abrir(args.inmersivo)
+    sesion_ = sesion()
+    r, lector_nuevo = sesion_.r, sesion_.lector
     try:
         tamano, fov = tamano_visor(r)
-        lector_nuevo = dr.Lector(dr.detector_yolo())
         semillas = ev.escenas_de("val")[:args.semillas]
         with np.load(ev.SALIDAS / "detecciones_val.npz") as datos:
             guardadas = {s: [datos[f"e{s:05d}_{c}"] for c in dr.CAMARAS] for s in semillas}
         libre = dr.vista_general()
         filas = []
         for s in semillas:
-            armado = ds.armado_base(s, catalogo=r.catalogo)
+            armado = ds.armado_base(s, catalogo=r.catalogo)     # semillas del dataset: un Pedido no las admite
             dr.aplicar_escena(r, armado)
             mover_visor(r.u, *libre)
             time.sleep(ESPERA_VISTA_LIBRE)
@@ -192,34 +213,107 @@ def medir_equivalencia(args):
             print(f"Semilla {s} ({fila['hora']} {fila['clima']}): acierto {fila['acierto_nuevo']:.2f} % nueva, "
                   f"{fila['acierto_dataset']:.2f} % dataset; brillo {fila['brillo_nuevo']:.1f} y {fila['brillo_dataset']:.1f}", flush=True)
     finally:
-        cerrar(r)
+        sesion_.cerrar()
     nuevo, dataset = (float(np.mean([f[k] for f in filas])) for k in ("acierto_nuevo", "acierto_dataset"))
     diferencia = abs(nuevo - dataset)
     print(f"Visor {tamano}, FOV {fov}\nAcierto decidiendo en todos: {nuevo:.2f} % ruta nueva, {dataset:.2f} % dataset\n"
           f"Diferencia: {diferencia:.2f} puntos. {'Pasa' if diferencia <= 1.0 else 'NO pasa'}")
-    clave = "equivalencia" + ("_inmersivo" if args.inmersivo else "") + (f"_{args.etiqueta}" if args.etiqueta else "")
-    anotar(clave, dict(visor=tamano, fov=fov, acierto_nuevo=round(nuevo, 2), acierto_dataset=round(dataset, 2),
-                       diferencia=round(diferencia, 2), pasa=diferencia <= 1.0, escenas=filas))
+    anotar("equivalencia_final" + (f"_{args.etiqueta}" if args.etiqueta else ""),
+           dict(visor=tamano, fov=fov, acierto_nuevo=round(nuevo, 2), acierto_dataset=round(dataset, 2),
+                diferencia=round(diferencia, 2), pasa=diferencia <= 1.0, escenas=filas))
 
 
-def medir_seguidas(args):
-    r = abrir()
-    terminadas, error = 0, None
+def correr_rondas(pedidos, etiqueta, clave):
+    """Rondas seguidas por la sesión del panel, sin intervenir a mano. pedidos: lista de (pedido, puestos elegidos)."""
+    s = sesion()
+    filas, error = [], None
     try:
-        lector = dr.Lector(dr.detector_yolo())
-        for k in range(args.rondas):
+        for k, (pedido, elegidos) in enumerate(pedidos):
             try:
-                _, _, _, t = ronda(r, lector, SEMILLA_RONDAS + k)
+                resultado = s.preguntar(pedido, elegidos)
             except Exception as e:
                 error = f"ronda {k + 1}: {type(e).__name__}: {str(e)[:300]}"
                 break
-            terminadas += 1
-            print(f"Ronda {k + 1}: {sum(t.values()):.1f} s", flush=True)
+            filas.append(dict(semilla=pedido.semilla, hora=resultado["clima"]["hora"], clima=resultado["clima"]["clima"],
+                              ocupacion=pedido.ocupacion, cambios=pedido.cambios, segundos=round(sum(resultado["tiempos"].values()), 1),
+                              respuestas=[(f["puesto"], f["estado"], f["verdad"], f["calificacion"]) for f in resultado["respuestas"]],
+                              pasillo=[p["calificacion"] for p in resultado["pasillo"]], conteo=resultado["conteo"], avisos=resultado["avisos"]))
+            print(f"Ronda {k + 1}: {filas[-1]['segundos']} s, {filas[-1]['hora']} {filas[-1]['clima']}, "
+                  f"{filas[-1]['respuestas'] or filas[-1]['pasillo']}", flush=True)
     finally:
-        cerrar(r)
-    print(f"{terminadas} de {args.rondas} rondas" + (f"\nPrimer error: {error}" if error else ""))
-    anotar("seguidas" + (f"_{args.etiqueta}" if args.etiqueta else ""), dict(rondas=args.rondas, terminadas=terminadas, error=error))
+        s.cerrar()
+    print(f"{len(filas)} de {len(pedidos)} rondas" + (f"\nPrimer error: {error}" if error else ""))
+    anotar(clave + (f"_{etiqueta}" if etiqueta else ""), dict(rondas=len(pedidos), terminadas=len(filas), error=error, filas=filas))
+    return filas, error
+
+
+def medir_seguidas(args):
+    pedidos = [(ds.Pedido(semilla=SEMILLA_RONDAS + k), ()) for k in range(args.rondas)]
+    if correr_rondas(pedidos, args.etiqueta, "seguidas")[1]:
+        sys.exit(1)
+
+
+def pedido_sorteado(azar, semilla, pasillo, catalogo):
+    """(pedido, puestos elegidos) de una ronda. pasillo: la y de la moto en un pasillo, o None para ponerla en un puesto.
+    Sortea otra vez los casos que el plan rechaza."""
+    while True:
+        desde, hasta = (int(h[:2]) * 60 + int(h[3:]) for h in (ds.HORA_MIN, ds.HORA_MAX))
+        minuto = azar.randrange(desde, hasta + 1)
+        puesto = azar.randint(1, 340)
+        cambio = (dict(tipo="pasillo", x=azar.randrange(300, 2300), y=pasillo) if pasillo else
+                  dict(tipo="poner", puesto=puesto, colocacion=azar.choice(sorted(ds.COLOCACIONES)), lado=azar.choice((-1, 1))))
+        pedido = ds.Pedido(semilla=semilla, ocupacion=azar.choice(OCUPACIONES), hora=f"{minuto // 60:02d}:{minuto % 60:02d}",
+                           clima=azar.choice(sorted(CLIMAS)), cambios=[cambio])
+        try:
+            ds.armar_plan(pedido, catalogo)
+        except ds.ErrorEscena:
+            continue
+        return pedido, () if pasillo else (puesto,)
+
+
+def medir_rondas(args):
+    azar = random.Random(SEMILLA_AZAR)
+    catalogo = modelos()
+    pedidos = [pedido_sorteado(azar, SEMILLA_SORTEO + k, PASILLOS[k // CADA_PASILLO % len(PASILLOS)] if k % CADA_PASILLO == CADA_PASILLO - 1 else None,
+                               catalogo) for k in range(args.rondas)]
+    filas, error = correr_rondas(pedidos, args.etiqueta, "rondas")
+    por_caso = Counter((f["cambios"][0].get("colocacion", "pasillo"), c[3]) for f in filas for c in f["respuestas"])
+    por_caso.update(("pasillo", c) for f in filas for c in f["pasillo"])
+    print("Calificación por caso:", {f"{a}, {b}": n for (a, b), n in sorted(por_caso.items())})
+    print(f"Medio por ronda: {np.mean([f['segundos'] for f in filas]):.1f} s")
     if error:
+        sys.exit(1)
+
+
+def medir_pasillos(args):
+    """Una moto en cada pasillo, por turnos: motos_fuera no dice lo mismo en todo el lote."""
+    azar = random.Random(SEMILLA_AZAR)
+    catalogo = modelos()
+    pedidos = [pedido_sorteado(azar, SEMILLA_PASILLOS + k, PASILLOS[k % len(PASILLOS)], catalogo) for k in range(args.rondas)]
+    filas, error = correr_rondas(pedidos, args.etiqueta, "pasillos")
+    por_pasillo = Counter((f["cambios"][0]["y"], c) for f in filas for c in f["pasillo"])
+    print("Por pasillo:", {f"y={y}, {c}": n for (y, c), n in sorted(por_pasillo.items())})
+    if error:
+        sys.exit(1)
+
+
+def sha256(ruta):
+    return hashlib.sha256((RAIZ / ruta).read_bytes()).hexdigest()
+
+
+def validacion_igual(linea, ahora):
+    """Las dos evaluaciones dan lo mismo: lo que tarda una lectura cambia en cada corrida."""
+    sin_tiempo = lambda e: {k: v for k, v in e.items() if k != "segundos_por_lectura"}
+    return sin_tiempo(linea) == sin_tiempo(ahora)
+
+
+def medir_integridad(args):
+    huellas = json.loads((dr.CARPETA / "huellas.json").read_text(encoding="utf-8"))
+    distintas = [ruta for ruta, huella in huellas.items() if sha256(ruta) != huella]
+    linea, ahora = (json.loads(a.read_text(encoding="utf-8")) for a in (dr.CARPETA / "linea_base_val.json", RAIZ / "runs/puestos/evaluacion_val.json"))
+    igual = validacion_igual(linea, ahora)
+    print(f"Distintas: {distintas}\nValidación {'igual' if igual else 'distinta'}" if distintas or not igual else "Huellas iguales. Validación igual.")
+    if distintas or not igual:
         sys.exit(1)
 
 
@@ -234,13 +328,22 @@ def main():
     p.set_defaults(funcion=medir_ventana)
     p = sub.add_parser("equivalencia")
     p.add_argument("--semillas", type=int, default=10)
-    p.add_argument("--inmersivo", action="store_true")
     p.add_argument("--etiqueta", help="sufijo de la medición en factibilidad.json")
     p.set_defaults(funcion=medir_equivalencia)
     p = sub.add_parser("seguidas")
     p.add_argument("--rondas", type=int, default=10)
     p.add_argument("--etiqueta", help="sufijo de la medición en factibilidad.json")
     p.set_defaults(funcion=medir_seguidas)
+    p = sub.add_parser("rondas")
+    p.add_argument("--rondas", type=int, default=30)
+    p.add_argument("--etiqueta", help="sufijo de la medición en factibilidad.json")
+    p.set_defaults(funcion=medir_rondas)
+    p = sub.add_parser("pasillos")
+    p.add_argument("--rondas", type=int, default=14)
+    p.add_argument("--etiqueta", help="sufijo de la medición en factibilidad.json")
+    p.set_defaults(funcion=medir_pasillos)
+    p = sub.add_parser("integridad")
+    p.set_defaults(funcion=medir_integridad)
     args = ap.parse_args()
     args.funcion(args)
 

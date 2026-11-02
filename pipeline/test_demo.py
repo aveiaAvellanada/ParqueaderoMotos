@@ -28,6 +28,7 @@ import evaluar_puestos as ev  # noqa: E402
 import panel_demo as pd  # noqa: E402
 import puestos as pu  # noqa: E402
 import ventanas_demo as vd  # noqa: E402
+import verificar_demo as vf  # noqa: E402
 from clima import plan_clima  # noqa: E402
 from generar_hojas import capas_hojas  # noqa: E402
 from motos import ACTORES_LIBRES, modelos, poligono_moto, separados  # noqa: E402
@@ -995,6 +996,16 @@ class PruebasVentanas(unittest.TestCase):
 
     def test_vigilar_trae_el_editor_una_sola_vez_cuando_aparece(self):
         self.vigilar([0, 7, 7], [False, False])[2].assert_called_once_with(7)
+
+
+class PruebasVerificacion(unittest.TestCase):
+    def test_validacion_igual_no_cuenta_el_tiempo(self):
+        base = dict(acierto=96.3, segundos_por_lectura=0.285)
+        self.assertTrue(vf.validacion_igual(base, dict(acierto=96.3, segundos_por_lectura=0.314)))
+
+    def test_validacion_igual_nota_un_cambio_en_las_metricas(self):
+        base = dict(acierto=96.3, segundos_por_lectura=0.285)
+        self.assertFalse(vf.validacion_igual(base, dict(acierto=96.2, segundos_por_lectura=0.285)))
 
 
 if __name__ == "__main__":

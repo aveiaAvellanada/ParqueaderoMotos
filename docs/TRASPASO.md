@@ -37,6 +37,7 @@ automáticas. El profesor exige OpenCV (se usa para verificar las cajas).
 | Personas, motos en desorden, flechas, entrada, hojas por todo el lote | hecho (2026-11-01) | `77be69a` |
 | 6. Dataset completo y modelo final | hecha (2026-11-02): 3000 imágenes y `runs/motos/final/weights/best.pt` | `6d2b294`, `726d291` |
 | 7. Puestos libres con las 3 cámaras | hecha (2026-11-02): `pipeline/puestos.py`, `pipeline/vigilar_puestos.py`, `pipeline/evaluar_puestos.py` | rama `fase-7-puestos-libres` |
+| 8. Demostración de la entrega final | construida (2026-11-02), falta la comprobación final y lo que pide Chrome Remote Desktop: `AbrirDemo.bat`, `pipeline/panel_demo.py`, `docs/GUIA_DEMO.md`; pendientes en `.superpowers/sdd/2026-11-02-demo-entrega-final/progress.md` | rama `fase-8-demo` |
 
 ### Fase 7: puestos libres
 
