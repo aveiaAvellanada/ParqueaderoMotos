@@ -45,6 +45,8 @@ automáticas. El profesor exige OpenCV (se usa para verificar las cajas).
   etiqueta, 0 duplicadas y 0 cajas fuera de rango. La captura terminó sin errores ni reintentos.
 - Modelo final: `runs/motos/final/weights/best.pt`. Métricas en la sección "Entrenamiento" de `CLAUDE.md` y en
   `runs/motos/final/evaluacion.json`. Miden imágenes sintéticas, no las cámaras reales.
+- `best.pt` y el dataset no van en git: hay una copia en la Release `modelo-final-v1` de GitHub, descargada y
+  comparada por SHA-256 el 2026-11-02. Comandos para recuperarla en la sección "Entrenamiento" de `CLAUDE.md`.
 - 41 de las 3000 imágenes (1,4 %) quedaron muy oscuras (brillo medio < 55): 37 de día, todas con lluvia o nublado.
   Son tardes cerradas en las que el sol sigue a más de 3° y los reflectores no encienden (p. ej. `e00740_B`, 17:39
   con lluvia fuerte). Se dejaron en el dataset.
