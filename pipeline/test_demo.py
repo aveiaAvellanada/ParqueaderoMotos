@@ -3,6 +3,7 @@
 Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\test_demo.py [Clase] [-v]
 """
 import json
+import math
 import sys
 import unittest
 from functools import lru_cache
@@ -21,7 +22,7 @@ import evaluar_puestos as ev  # noqa: E402
 import puestos as pu  # noqa: E402
 from clima import plan_clima  # noqa: E402
 from generar_hojas import capas_hojas  # noqa: E402
-from motos import modelos  # noqa: E402
+from motos import ACTORES_LIBRES, modelos, poligono_moto, separados  # noqa: E402
 from personas import plan_completo  # noqa: E402
 
 mapa = pu.mapa_puestos()
@@ -158,6 +159,152 @@ class PruebasRuta(unittest.TestCase):
         self.assertEqual(mover.call_args_list[0].args[1:], poses["C"])
         dormir.assert_called_once_with(dr.ESPERA_ESCENA)
         self.assertEqual(imagenes["B"].shape, (720, 1280, 3))
+
+
+def armar(**campos):
+    return ds.armar_plan(ds.Pedido(semilla=1001, **campos), catalogo)
+
+
+def poner(p, colocacion, lado=1):
+    return {"tipo": "poner", "puesto": p, "colocacion": colocacion, "lado": lado}
+
+
+def moto(a, ident):
+    return next(m for m in a["escena"]["motos"] if m["id"] == ident)
+
+
+def puesto(ident):
+    return next(p for p in mapa if p["id"] == ident)
+
+
+def en_pasillo(x, y):
+    fuera_de_puestos = not any(p["rect"][0] <= x <= p["rect"][2] and p["rect"][1] <= y <= p["rect"][3] for p in mapa)
+    return fuera_de_puestos and 0 <= x <= 2640 and 0 <= y <= 4528
+
+
+class PruebasMotos(unittest.TestCase):
+    def test_sin_cambios_es_el_plan_base(self):
+        a = ds.armar_plan(ds.Pedido(semilla=1001), catalogo)
+        self.assertEqual(a["escena"]["motos"], ds.armado_base(1001, catalogo=catalogo)["escena"]["motos"])
+        self.assertEqual(a["manuales"], [])
+
+    def test_colocaciones(self):
+        p = puesto(124)
+        c, s = math.cos(math.radians(p["yaw"])), math.sin(math.radians(p["yaw"]))
+        m = ds.colocar(p, "sobre_linea", -1)
+        self.assertAlmostEqual(-(m["x"] - p["cx"]) * s + (m["y"] - p["cy"]) * c, -40)
+        self.assertEqual((m["estado"], m["desorden"]), ("mal_puesta", "sobre_linea"))
+        m = ds.colocar(p, "afuera")
+        self.assertAlmostEqual((m["x"] - p["cx"]) * c + (m["y"] - p["cy"]) * s, -75)
+        self.assertAlmostEqual(ds.colocar(p, "torcida", -1)["yaw"], p["yaw"] - 22)
+        m = ds.colocar(p, "bien")
+        self.assertEqual(m["estado"], "puesto")
+        self.assertNotIn("desorden", m)
+
+    def test_reemplaza_la_moto_del_puesto(self):
+        a = armar(ocupacion=1.0, cambios=[poner(124, "torcida")])
+        self.assertEqual(sum(m["id"] == 124 for m in a["escena"]["motos"]), 1)
+        self.assertEqual(moto(a, 124)["desorden"], "torcida")
+        self.assertEqual(a["manuales"], [124])
+
+    def test_choque_quita_la_vecina_y_avisa(self):
+        a = armar(ocupacion=1.0, cambios=[poner(124, "sobre_linea", 1)])
+        self.assertTrue(any("se quitó la moto del puesto" in t for t in a["avisos"]))
+        m = moto(a, 124)
+        nueva = poligono_moto(catalogo[m["modelo"]], m["x"], m["y"], m["yaw"], 2.5)
+        for otra in a["escena"]["motos"]:
+            if otra["id"] != 124:
+                self.assertTrue(separados(nueva, poligono_moto(catalogo[otra["modelo"]], otra["x"], otra["y"], otra["yaw"], 2.5)))
+
+    def test_bien_puesta_no_quita_vecinas_bien_puestas(self):
+        base = armar(ocupacion=1.0)
+        for p in mapa[::2]:
+            a = armar(ocupacion=1.0, cambios=[poner(p["id"], "bien")])
+            quitadas = {m["id"] for m in base["escena"]["motos"]} - {m["id"] for m in a["escena"]["motos"]}
+            self.assertFalse([i for i in quitadas if moto(base, i)["estado"] == "puesto"], p["id"])
+
+    def test_quitar(self):
+        a = armar(ocupacion=1.0, cambios=[poner(124, "bien"), {"tipo": "quitar", "puesto": 124}])
+        self.assertFalse(any(m["id"] == 124 for m in a["escena"]["motos"]))
+        self.assertEqual(a["manuales"], [])
+
+    def test_quitar_un_puesto_vacio_solo_avisa(self):
+        a = armar(ocupacion=0.0, cambios=[{"tipo": "quitar", "puesto": 124}])
+        self.assertTrue(any("vacío" in t for t in a["avisos"]))
+
+    def test_ultima_palabra_sobre_un_puesto_gana(self):
+        a = armar(ocupacion=0.0, cambios=[poner(124, "torcida"), poner(124, "bien")])
+        self.assertEqual(moto(a, 124)["estado"], "puesto")
+        self.assertEqual(a["manuales"], [124])
+
+    def test_todos_los_puestos_admiten_una_moto_bien_puesta(self):
+        a = armar(ocupacion=0.0, cambios=[poner(p["id"], "bien") for p in mapa])
+        self.assertEqual(sorted(m["id"] for m in a["escena"]["motos"] if m["estado"] == "puesto"), [p["id"] for p in mapa])
+
+    def test_personas_que_chocan_se_quitan(self):
+        for semilla in range(1001, 1060):
+            base = ds.armar_plan(ds.Pedido(semilla=semilla, ocupacion=0.2), catalogo)
+            g = next((g for g in base["gente"] if g["moto"] is None and en_pasillo(g["x"], g["y"])), None)
+            if g:
+                break
+        pedido = ds.Pedido(semilla=semilla, ocupacion=0.2, cambios=[{"tipo": "pasillo", "x": g["x"], "y": g["y"]}])
+        a = ds.armar_plan(pedido, catalogo)
+        self.assertNotIn(g["actor"], [h["actor"] for h in a["gente"]])
+        lejos = [h for h in base["gente"] if math.dist((h["x"], h["y"]), (g["x"], g["y"])) > 300]
+        self.assertTrue(all(h in a["gente"] for h in lejos))
+
+    def test_persona_de_una_moto_quitada_se_va(self):
+        for semilla in range(1001, 1060):
+            base = ds.armar_plan(ds.Pedido(semilla=semilla, ocupacion=0.5), catalogo)
+            g = next((g for g in base["gente"] if g["moto"] and moto(base, g["moto"])["estado"] == "puesto"), None)
+            if g:
+                break
+        pedido = ds.Pedido(semilla=semilla, ocupacion=0.5, cambios=[{"tipo": "quitar", "puesto": g["moto"]}])
+        self.assertNotIn(g["actor"], [h["actor"] for h in ds.armar_plan(pedido, catalogo)["gente"]])
+
+    def test_pasillo_con_el_lote_lleno(self):
+        a = armar(ocupacion=1.0, cambios=[{"tipo": "pasillo", "x": 900.0, "y": 356.0}])
+        m = [m for m in a["escena"]["motos"] if m["estado"] == "pasillo" and m["id"] in a["manuales"]]
+        self.assertEqual(len(m), 1)
+        self.assertIn(m[0]["id"], ACTORES_LIBRES)
+        self.assertEqual(len({m["id"] for m in a["escena"]["motos"]}), len(a["escena"]["motos"]))
+
+    def test_pasillo_con_el_lote_vacio(self):
+        a = armar(ocupacion=0.0, cambios=[{"tipo": "pasillo", "x": 100.0, "y": 2000.0}])
+        m = next(m for m in a["escena"]["motos"] if m["id"] in a["manuales"])
+        self.assertEqual((m["estado"], m["yaw"]), ("pasillo", 90))
+
+    def test_pasillo_dentro_de_un_puesto_se_rechaza(self):
+        with self.assertRaisesRegex(ds.ErrorEscena, "dentro del puesto"):
+            armar(cambios=[{"tipo": "pasillo", "x": puesto(124)["cx"], "y": puesto(124)["cy"]}])
+
+    def test_pasillo_fuera_del_lote_se_rechaza(self):
+        with self.assertRaisesRegex(ds.ErrorEscena, "fuera del lote"):
+            armar(cambios=[{"tipo": "pasillo", "x": -50.0, "y": 356.0}])
+
+    def test_es_determinista(self):
+        self.assertEqual(armar(cambios=[poner(124, "torcida")]), armar(cambios=[poner(124, "torcida")]))
+
+    def test_pedidos_invalidos(self):
+        for pedido in (dict(hora="25:00"), dict(hora="8:30"), dict(hora="04:00"), dict(hora="23:00"), dict(hora="12:61"),
+                       dict(clima="nieve"), dict(ocupacion=1.5), dict(ocupacion=-0.1), dict(ocupacion="mucho"),
+                       dict(ocupacion=True), dict(fecha="ayer"),
+                       dict(cambios=[poner(0, "bien")]), dict(cambios=[poner(341, "bien")]),
+                       dict(cambios=[poner("abc", "bien")]), dict(cambios=[poner(True, "bien")]),
+                       dict(cambios=[poner(5, "volando")]), dict(cambios=[poner(5, "torcida", 2)]),
+                       dict(cambios=[{"tipo": "otra"}]), dict(cambios=["124"]),
+                       dict(cambios=[{"tipo": "pasillo", "x": "a", "y": 1.0}])):
+            with self.subTest(pedido), self.assertRaises(ds.ErrorEscena):
+                ds.validar_pedido(ds.Pedido(semilla=1001, **pedido))
+
+    def test_semillas_del_dataset_se_rechazan(self):
+        with self.assertRaises(ds.ErrorEscena):
+            ds.validar_pedido(ds.Pedido(semilla=1000))
+
+    def test_pedidos_validos(self):
+        for pedido in (dict(hora="05:30"), dict(hora="22:30"), dict(clima="lluvia_fuerte"), dict(ocupacion=0), dict(ocupacion=1.0),
+                       dict(fecha="2026-11-02"), dict(cambios=[poner(1, "bien"), poner(340, "sobre_linea", -1)])):
+            ds.validar_pedido(ds.Pedido(semilla=1001, **pedido))
 
 
 if __name__ == "__main__":
