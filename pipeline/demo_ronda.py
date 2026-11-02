@@ -218,6 +218,17 @@ def siguiente_semilla(carpeta):
     return max([ds.SEMILLA_INICIAL - 1, *usadas]) + 1
 
 
+def puesto_de_vista(vista):
+    """El puesto de una vista "puesto:124", o None si es la general o una cámara. Lanza ErrorEscena si no existe."""
+    if vista == "general" or vista in CAMARAS:
+        return None
+    m = re.fullmatch(r"puesto:(\d+)", str(vista))
+    p = ds._por_id().get(int(m[1])) if m else None
+    if p is None:
+        raise ds.ErrorEscena(f"Vista desconocida: {vista!r}")
+    return p
+
+
 class SinUnreal(RuntimeError):
     """Unreal no responde. Su mensaje se muestra en el panel."""
 
@@ -315,14 +326,11 @@ class Sesion:
         return resultado
 
     def _pose(self, vista):
+        p = puesto_de_vista(vista)
         if vista == "general":
             return vista_general()
-        if vista in CAMARAS:
-            return self.r.poses[vista]
-        m = re.fullmatch(r"puesto:(\d+)", str(vista))
-        p = ds._por_id().get(int(m[1])) if m else None
         if p is None:
-            raise ds.ErrorEscena(f"Vista desconocida: {vista!r}")
+            return self.r.poses[vista]
         c, s = math.cos(math.radians(p["yaw"])), math.sin(math.radians(p["yaw"]))
         origen = (p["cx"] - DISTANCIA_PUESTO * c, p["cy"] - DISTANCIA_PUESTO * s, ALTURA_PUESTO)
         return origen, rotacion_hacia(origen, (p["cx"], p["cy"], ALTURA_MIRADA))

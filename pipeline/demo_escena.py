@@ -65,6 +65,10 @@ def _es_numero(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
+def es_puesto(v):
+    return isinstance(v, int) and not isinstance(v, bool) and v in _por_id()
+
+
 def _validar_cambio(c):
     if not isinstance(c, dict) or c.get("tipo") not in ("poner", "quitar", "pasillo"):
         raise ErrorEscena(f"Cambio desconocido: {c!r}")
@@ -81,11 +85,12 @@ def _validar_cambio(c):
                 raise ErrorEscena(f"Ese punto queda dentro del puesto {p['id']}, no en un pasillo")
         return
     puesto = c.get("puesto")
-    if isinstance(puesto, bool) or puesto not in _por_id():
+    if not es_puesto(puesto):
         raise ErrorEscena(f"El puesto debe ser un número de 1 a {len(_layout()['puestos'])}")
     if c["tipo"] == "poner":
-        if c.get("colocacion") not in COLOCACIONES:
-            raise ErrorEscena(f"Colocación desconocida: {c.get('colocacion')!r}")
+        colocacion = c.get("colocacion")
+        if not isinstance(colocacion, str) or colocacion not in COLOCACIONES:
+            raise ErrorEscena(f"Colocación desconocida: {colocacion!r}")
         if c.get("lado", 1) not in (-1, 1) or isinstance(c.get("lado", 1), bool):
             raise ErrorEscena("El lado debe ser 1 o -1")
 
@@ -99,7 +104,7 @@ def validar_pedido(pedido):
         partes = re.fullmatch(r"(\d\d):(\d\d)", hora)
         if not partes or int(partes[2]) > 59 or not HORA_MIN <= hora <= HORA_MAX:
             raise ErrorEscena(f"La hora debe ser HH:MM, entre {HORA_MIN} y {HORA_MAX}")
-    if pedido.clima is not None and pedido.clima not in CLIMAS:
+    if pedido.clima is not None and (not isinstance(pedido.clima, str) or pedido.clima not in CLIMAS):
         raise ErrorEscena(f"Clima desconocido: {pedido.clima!r}")
     if pedido.ocupacion is not None and not (_es_numero(pedido.ocupacion) and 0 <= pedido.ocupacion <= 1):
         raise ErrorEscena("La ocupación debe estar entre 0 y 100 %")

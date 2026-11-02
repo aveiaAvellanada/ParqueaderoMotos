@@ -6,12 +6,15 @@ import json
 import math
 import sys
 import tempfile
+import threading
+import time
 import unittest
+import urllib.request
 from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 from unittest import mock
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 import cv2
 import numpy as np
@@ -22,11 +25,13 @@ sys.path.insert(0, str(RAIZ / "pipeline"))
 import demo_escena as ds  # noqa: E402
 import demo_ronda as dr  # noqa: E402
 import evaluar_puestos as ev  # noqa: E402
+import panel_demo as pd  # noqa: E402
 import puestos as pu  # noqa: E402
 from clima import plan_clima  # noqa: E402
 from generar_hojas import capas_hojas  # noqa: E402
 from motos import ACTORES_LIBRES, modelos, poligono_moto, separados  # noqa: E402
 from personas import plan_completo  # noqa: E402
+from sesion_falsa import SesionFalsa  # noqa: E402
 
 mapa = pu.mapa_puestos()
 pesos = pu.cargar_pesos()
@@ -638,6 +643,216 @@ class PruebasSesion(unittest.TestCase):
                 self.s.ir_a(vista)
 
 
+
+class PruebasPanel(unittest.TestCase):
+    def setUp(self):
+        temporal = tempfile.TemporaryDirectory()
+        self.addCleanup(temporal.cleanup)
+        self.carpeta = Path(temporal.name)
+        self.sesion = SesionFalsa(carpeta=self.carpeta, pausa=0.01)
+        self.tamanos = []
+        self.panel = pd.Panel(self.sesion, self.carpeta, ventana=self.tamanos.append)
+        self.servidor = pd.crear_servidor(self.panel, 0)
+        threading.Thread(target=self.servidor.serve_forever, daemon=True).start()
+        self.addCleanup(self.servidor.server_close)
+        self.addCleanup(self.servidor.shutdown)
+        self.base = f"http://127.0.0.1:{self.servidor.server_address[1]}"
+
+    def pedir(self, ruta, cuerpo=None):
+        """(código, cuerpo en bytes) de un GET, o de un POST si hay cuerpo."""
+        datos = None if cuerpo is None else cuerpo if isinstance(cuerpo, bytes) else json.dumps(cuerpo).encode()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(self.base + ruta, data=datos), timeout=20) as r:
+                return r.status, r.read()
+        except HTTPError as e:
+            return e.code, e.read()
+
+    def get(self, ruta):
+        return json.loads(self.pedir(ruta)[1])
+
+    def post(self, ruta, cuerpo=b"{}"):
+        codigo, datos = self.pedir(ruta, cuerpo)
+        return codigo, json.loads(datos)
+
+    def esperar_libre(self):
+        for _ in range(1000):
+            if not self.get("/api/estado")["ocupado"]:
+                return
+            time.sleep(0.01)
+        self.fail("La operación no terminó")
+
+    def ronda(self, puestos=()):
+        self.assertEqual(self.post("/api/preguntar", {"puestos": list(puestos)})[0], 202)
+        self.esperar_libre()
+        return self.get("/api/estado")["ultima_ronda"]
+
+    def test_solo_escucha_en_este_equipo(self):
+        self.assertEqual(self.servidor.server_address[0], "127.0.0.1")
+
+    def test_estado_inicial(self):
+        e = self.get("/api/estado")
+        self.assertEqual(len(e["verdad"]), 340)
+        self.assertEqual(e["pedido"]["semilla"], 1001)
+        self.assertEqual(e["opciones"]["hora_min"], "05:30")
+        self.assertEqual(e["opciones"]["hora_max"], "22:30")
+        self.assertEqual(len(e["opciones"]["climas"]), 5)
+        self.assertEqual(e["unreal"], "listo")
+        self.assertFalse(e["ocupado"])
+        self.assertIsNone(e["ultima_ronda"])
+
+    def test_semilla_inicial_sigue_a_las_guardadas(self):
+        (self.carpeta / "20261102-120000_s1004").mkdir()
+        self.assertEqual(pd.Panel(self.sesion, self.carpeta).estado()["pedido"]["semilla"], 1005)
+
+    def test_entradas_invalidas(self):
+        for ruta, cuerpo in (("/api/escena", {"hora": "25:00"}), ("/api/escena", {"ocupacion": 1.5}),
+                             ("/api/escena", {"clima": ["lluvia"]}), ("/api/escena", {"clima": "nieve"}),
+                             ("/api/moto", {"tipo": "poner", "puesto": 0, "colocacion": "bien"}),
+                             ("/api/moto", {"tipo": "poner", "puesto": 341, "colocacion": "bien"}),
+                             ("/api/moto", {"tipo": "poner", "puesto": "abc", "colocacion": "bien"}),
+                             ("/api/moto", {"tipo": "poner", "puesto": [1], "colocacion": "bien"}),
+                             ("/api/moto", {"tipo": "poner", "puesto": 124, "colocacion": ["bien"]}),
+                             ("/api/moto", {"tipo": "volar"}), ("/api/moto", [1]), ("/api/moto", b"{roto"),
+                             ("/api/vista", {"vista": "puesto:999"}), ("/api/vista", {"vista": ["A"]}), ("/api/vista", {}),
+                             ("/api/preguntar", {"puestos": [999]}), ("/api/preguntar", {"puestos": "124"}),
+                             ("/api/ventana", {"tamano": "gigante"})):
+            with self.subTest(ruta=ruta, cuerpo=cuerpo):
+                codigo, datos = self.post(ruta, cuerpo)
+                self.assertEqual(codigo, 400)
+                self.assertTrue(datos["error"])
+        self.assertEqual(self.sesion.operaciones, [])       # nada llegó a Unreal
+        self.assertEqual(self.tamanos, [])
+
+    def test_ruta_que_no_existe(self):
+        self.assertEqual(self.pedir("/api/nada")[0], 404)
+        self.assertEqual(self.pedir("/api/nada", {})[0], 404)
+
+    def test_moto_que_no_cabe_no_cambia_el_pedido(self):
+        with mock.patch.object(ds, "armar_plan", side_effect=ds.ErrorEscena("Esa moto no cabe en el puesto 124")):
+            codigo, datos = self.post("/api/moto", {"tipo": "poner", "puesto": 124, "colocacion": "bien"})
+        self.assertEqual((codigo, datos["error"]), (400, "Esa moto no cabe en el puesto 124"))
+        self.assertEqual(self.get("/api/estado")["pedido"]["cambios"], [])
+
+    def test_doble_clic_en_preguntar(self):
+        self.sesion.pausa = 0.1
+        self.assertEqual(self.post("/api/preguntar", {"puestos": [124]})[0], 202)
+        codigo, datos = self.post("/api/preguntar", {"puestos": [124]})
+        self.assertEqual(codigo, 409)
+        self.assertTrue(datos["error"])
+        self.esperar_libre()
+        self.assertEqual(self.sesion.operaciones.count("preguntar"), 1)
+
+    def test_otra_operacion_durante_una_ronda(self):
+        self.sesion.pausa = 0.1
+        self.post("/api/preguntar", {"puestos": []})
+        for ruta, cuerpo in (("/api/escena", {"nueva": True}), ("/api/vista", {"vista": "A"}), ("/api/terminar", {}),
+                             ("/api/moto", {"tipo": "poner", "puesto": 124, "colocacion": "bien"})):
+            self.assertEqual(self.post(ruta, cuerpo)[0], 409, ruta)
+        self.assertEqual(self.get("/api/estado")["pedido"]["cambios"], [])
+        self.esperar_libre()
+
+    def test_muestra_el_paso_en_curso(self):
+        self.sesion.pausa = 0.1
+        self.post("/api/preguntar", {"puestos": []})
+        pasos = set()
+        while True:
+            e = self.get("/api/estado")
+            if not e["ocupado"]:
+                break
+            pasos.add(e["paso"])
+        self.assertLessEqual({"camaras", "yolo", "puestos"}, pasos)
+
+    def test_pregunta_deja_la_ronda_en_el_historial(self):
+        ident = self.ronda([124])
+        self.assertEqual(self.get("/api/rondas")[0]["id"], ident)
+        self.assertEqual(self.get(f"/api/rondas/{ident}")["respuestas"][0]["puesto"], 124)
+        self.assertEqual(self.pedir("/api/rondas/20261102-120000_s1")[0], 404)
+
+    def test_nueva_escena_y_ocupacion_borran_lo_manual(self):
+        self.post("/api/moto", {"tipo": "poner", "puesto": 124, "colocacion": "bien"})
+        self.esperar_libre()
+        _, r = self.post("/api/escena", {"ocupacion": 0.5})
+        self.esperar_libre()
+        self.assertTrue(r["avisos"])
+        self.assertEqual(self.get("/api/estado")["manuales"], [])
+
+    def test_hora_conserva_lo_manual(self):
+        self.post("/api/moto", {"tipo": "poner", "puesto": 124, "colocacion": "bien"})
+        self.esperar_libre()
+        self.post("/api/escena", {"hora": "20:30", "clima": "lluvia_ligera"})
+        self.esperar_libre()
+        e = self.get("/api/estado")
+        self.assertEqual(e["manuales"], [124])
+        self.assertEqual((e["clima"]["hora"], e["clima"]["clima"]), ("20:30", "lluvia_ligera"))
+
+    def test_moto_en_el_pasillo_no_cuenta_como_puesto(self):
+        self.post("/api/moto", {"tipo": "pasillo", "x": 1000, "y": 356})
+        self.esperar_libre()
+        e = self.get("/api/estado")
+        self.assertEqual(e["manuales"], [])
+        self.assertEqual([(m["x"], m["y"]) for m in e["motos_pasillo"] if m["manual"]], [(1000.0, 356.0)])
+
+    def test_nueva_escena_siempre_cambia_de_semilla(self):
+        self.post("/api/escena", {"nueva": True})
+        self.esperar_libre()
+        self.post("/api/escena", {"nueva": True})     # sin haber preguntado
+        self.esperar_libre()
+        self.assertEqual(self.get("/api/estado")["pedido"]["semilla"], 1003)
+
+    def test_vista(self):
+        self.assertEqual(self.post("/api/vista", {"vista": "puesto:124"})[0], 202)
+        self.esperar_libre()
+        self.assertEqual(self.sesion.vista, "puesto:124")
+
+    def test_mapa(self):
+        m = self.get("/api/mapa")
+        self.assertEqual(m["lote"], [2640, 4528])
+        self.assertEqual(len(m["puestos"]), 340)
+        self.assertEqual(set(m["puestos"][0]), {"id", "rect", "cx", "cy", "modulo", "camaras"})
+        self.assertEqual(sum(p["camaras"] == 1 for p in m["puestos"]), 55)
+
+    def test_ventana(self):
+        self.assertEqual(self.post("/api/ventana", {"tamano": "resultado"})[0], 200)
+        self.assertEqual(self.tamanos, ["resultado"])
+
+    def test_ventana_sin_ventana(self):
+        self.assertIsNone(pd.Panel(self.sesion, self.carpeta).cambiar_ventana({"tamano": "mapa"}))
+
+    def test_unreal_cae(self):
+        self.sesion.fallar_en = "preguntar"
+        self.post("/api/preguntar", {"puestos": []})
+        self.esperar_libre()
+        e = self.get("/api/estado")
+        self.assertEqual(e["unreal"], "sin_conexion")
+        self.assertIn("no terminó", e["error"])
+        self.assertIsNone(e["ultima_ronda"])
+        self.assertEqual(self.get("/api/rondas"), [])
+
+    def test_error_inesperado_libera_el_panel(self):
+        self.sesion.fallar_en = "inesperado"
+        with mock.patch.object(pd.traceback, "print_exc"):
+            self.post("/api/preguntar", {"puestos": []})
+            self.esperar_libre()
+        self.assertTrue(self.get("/api/estado")["error"])
+        self.sesion.fallar_en = None
+        self.assertTrue(self.ronda())
+        self.assertIsNone(self.get("/api/estado")["error"])
+
+    def test_no_sirve_archivos_fuera_de_la_ronda(self):
+        ident = self.ronda()
+        self.assertEqual(self.pedir(f"/rondas/{ident}/A_lectura.jpg")[0], 200)
+        self.assertEqual(self.pedir(f"/rondas/{ident}/mapa.png")[0], 200)
+        self.assertEqual(self.pedir(f"/rondas/{ident}/../../../CLAUDE.md")[0], 404)
+        self.assertEqual(self.pedir(f"/rondas/{ident}/ronda.json")[0], 404)
+        self.assertEqual(self.pedir("/rondas/..%2F..%2F/A.jpg")[0], 404)
+
+    def test_terminar(self):
+        self.assertEqual(self.post("/api/terminar")[0], 200)
+        for _ in range(200):
+            if "cerrar" in self.sesion.operaciones:
+                break
+            time.sleep(0.01)
+        self.assertIn("cerrar", self.sesion.operaciones)
 
 
 if __name__ == "__main__":

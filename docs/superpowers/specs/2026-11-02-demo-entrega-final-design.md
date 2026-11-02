@@ -203,7 +203,7 @@ Después de preguntar, el resultado muestra:
 - **Cada cámara:** imagen con cajas y puestos dibujados, y su voto sobre ese puesto. El voto sale de `rasgos[k] @ pesos["votos"][1:]`: positivo apunta a ocupado y negativo a libre. Si la cámara no cubre el puesto, se dice.
 - **Lote:** libres estimados, seguros y sin confirmar, motos y motos fuera de puesto (`puestos.informe`), con la verdad al lado.
 - **Mapa:** colores y orientación iguales a `puestos.dibujar_mapa`, que es el mapa que Camilo mostró, con los fallos marcados.
-- **Cuántas cámaras ven cada puesto:** se ve al pasar sobre el puesto. Hay 57 puestos cubiertos por una sola cámara.
+- **Cuántas cámaras ven cada puesto:** se ve al pasar sobre el puesto. Con la calibración fija, 55 puestos los ve una sola cámara, 116 dos y 169 las tres.
 - **Aviso fijo:** "imágenes sintéticas; escena nueva, nunca usada para entrenar".
 
 ### 5.7 La vista de Unreal y las ventanas
