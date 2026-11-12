@@ -14,10 +14,12 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from entorno_parqueadero import (CAMARA_ASPECTO, CAMARA_CUERPO, CAMARA_HFOV, POSTE_DIAMETRO, REFLECTOR_ADELANTE,  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))
+from entorno_parqueadero import (CAMARA_ASPECTO, CAMARA_CUERPO, POSTE_DIAMETRO, REFLECTOR_ADELANTE,  # noqa: E402
                                  REFLECTOR_ALCANCE, REFLECTOR_CAJA, REFLECTOR_CONOS, REFLECTOR_LUMENES,
                                  REFLECTOR_TEMPERATURA, TERRENO_LADO, TERRENO_Z, arboles, camaras, reflector)
 from layout_parqueadero import build_layout  # noqa: E402
+import modelo_camara as mc  # noqa: E402
 from unreal_mcp import (ACTOR, ASSET, MALLA_CILINDRO, MALLA_CUBO, MALLA_PLANO, OBJECT, SCENE, SIN_COLISION,  # noqa: E402
                         Unreal, asegurar_materiales, transform)
 
@@ -103,13 +105,14 @@ def main():
     u.herramienta(SCENE, "set_actor_folder", actor=caseta, folder_path=f"{CARPETA}/Caseta")
     print("Terreno y caseta")
 
-    focal = SENSOR_ANCHO / 2 / math.tan(math.radians(CAMARA_HFOV / 2))
     for p in camaras():
+        # FOV de la CineCamera = el de su modelo (la captura no lo usa: el visor toma la pose y su propio FOV).
+        focal = SENSOR_ANCHO / 2 / math.tan(math.radians(mc.modelo(p["camara"][-1]).fov_h / 2))
         caja(u, p["poste"], f"{CARPETA}/Vigilancia", MALLA_CILINDRO, mats["MI_Poste"], p["x"], p["y"], p["alto"] / 2,
              (POSTE_DIAMETRO / 100, POSTE_DIAMETRO / 100, p["alto"] / 100))
         cam = u.herramienta(SCENE, "add_to_scene_from_class",
                             actor_type={"refPath": "/Script/CinematicCamera.CineCameraActor"}, name=p["camara"],
-                            xform=transform(p["cx"], p["cy"], p["cz"], yaw=p["yaw"], pitch=p["pitch"]))
+                            xform=transform(p["cx"], p["cy"], p["cz"], yaw=p["yaw"], pitch=p["pitch"], roll=p["roll"]))
         u.herramienta(SCENE, "set_actor_folder", actor=cam, folder_path=f"{CARPETA}/Vigilancia")
         u.herramienta(OBJECT, "set_properties", instance={"refPath": cam["refPath"] + ".CameraComponent"},
                       values=json.dumps({"Filmback": {"sensorWidth": SENSOR_ANCHO,
@@ -122,9 +125,18 @@ def main():
                                local_transform={"location": {"x": -largo / 2, "y": 0, "z": 0}})
         u.herramienta(OBJECT, "set_properties", instance=cuerpo,
                       values=json.dumps({"OverrideMaterials": [mats["MI_CamaraCuerpo"]]}))
+        # Brazo horizontal del eje del poste a la parte de atrás del cuerpo (en la cámara real 1 mide ~1,6 m).
+        cp, sp = math.cos(math.radians(p["pitch"])), math.sin(math.radians(p["pitch"]))
+        cyw, syw = math.cos(math.radians(p["yaw"])), math.sin(math.radians(p["yaw"]))
+        ax, ay, az = p["cx"] - largo * cp * cyw, p["cy"] - largo * cp * syw, p["cz"] - largo * sp
+        brazo = math.hypot(ax - p["x"], ay - p["y"])
+        if brazo > POSTE_DIAMETRO / 2:
+            caja(u, f"{p['camara']}_Brazo", f"{CARPETA}/Vigilancia", MALLA_CUBO, mats["MI_Poste"],
+                 (p["x"] + ax) / 2, (p["y"] + ay) / 2, az, (brazo / 100, 0.06, 0.06),
+                 yaw=math.degrees(math.atan2(ay - p["y"], ax - p["x"])))
         luz = luz_reflector(u, p)
         print(f"  {p['poste']} ({p['alto'] / 100:.0f} m) + {p['camara']} a {p['cz'] / 100:.1f} m (yaw {p['yaw']}, "
-              f"pitch {p['pitch']}) + {p['reflector']} a {p['z_reflector'] / 100:.1f} m: {luz}")
+              f"pitch {p['pitch']}, roll {p['roll']}) + {p['reflector']} a {p['z_reflector'] / 100:.1f} m: {luz}")
 
     for a in arboles():
         act = u.herramienta(SCENE, "add_to_scene_from_asset", asset_path=f"/Game/Arboles/{a['nombre']}/SM_{a['nombre']}",

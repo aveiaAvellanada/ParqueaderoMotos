@@ -2,7 +2,8 @@
 
 Uso: pipeline\\.venv\\Scripts\\python.exe Scripts\\verificar_parqueadero.py [--plano docs/capturas/plano.png]
 
-Comprueba: 340 Puesto_### (nombres, carpetas, tags, posición, yaw), 218 líneas, 196 topes,
+Comprueba: 364 Puesto_### (nombres, carpetas, tags, posición, yaw), 257 líneas (86 amarillas, 28 blanco hueso),
+208 topes,
 bounds del piso = lote, puestos dentro del lote y sin solaparse, líneas y topes sin cruzar puestos.
 Sale con código 1 si algo falla.
 """
@@ -13,10 +14,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generar_parqueadero import LINEAS  # noqa: E402
 from layout_parqueadero import build_layout  # noqa: E402
 from unreal_mcp import ACTOR, OBJECT, SCENE, Unreal  # noqa: E402
 
 TOL = 0.05  # cm
+LINEAS_ESPERADAS = {"blanca": 143, "amarilla": 86, "crema": 28}
+COLOR_PLANO = {"blanca": (230, 236, 242), "amarilla": (176, 211, 227), "crema": (205, 219, 230)}   # BGR, como el video
 
 SCRIPT_LECTURA = """
 import json
@@ -88,8 +92,8 @@ def dibujar_plano(d, ruta, px_por_cm=0.25, margen=40):
         cv2.rectangle(img, p(r[0], r[1]), p(r[2], r[3]), color, grosor)
 
     caja([0, 0, lx, ly], (138, 142, 142))                       # piso (BGR de #8E8E8A)
-    for r in d["lineas"]:
-        caja(r, (25, 196, 240))                                  # #F0C419
+    for r, pintura in zip(d["lineas"], d["lineas_pintura"]):
+        caja(r, COLOR_PLANO[pintura])
     for r in d["topes"]:
         caja(r, (184, 189, 189))                                 # #BDBDB8
     for s in d["puestos"]:
@@ -137,18 +141,25 @@ def main():
               f"(esperado {lote_x} x {lote_y}, Z=0)")
 
     # Líneas y topes (ISM)
-    lineas = [rect_de_matriz(m) for m in instancias_ism(u, por_label["Lineas_Amarillas"]["ref"])]
+    por_pintura = {p: [rect_de_matriz(m) for m in instancias_ism(u, por_label[e]["ref"])] if e in por_label else []
+                   for e, p in LINEAS.items()}
+    for pintura, esperado in LINEAS_ESPERADAS.items():
+        n = len(por_pintura[pintura])
+        check(n == d["lineas_pintura"].count(pintura) == esperado, f"{n} lineas {pintura}s (esperado {esperado})")
+    iters = {p: iter(v) for p, v in por_pintura.items()}     # cada ISM en el orden del layout
+    lineas = [next(iters[p], None) for p in d["lineas_pintura"]]
     topes = [rect_de_matriz(m) for m in instancias_ism(u, por_label["Topes"]["ref"])]
-    check(len(lineas) == len(d["lineas"]) == 218, f"{len(lineas)} lineas (esperado 218)")
-    check(len(topes) == len(d["topes"]) == 196, f"{len(topes)} topes (esperado 196)")
-    check(all(cerca(a, b) for a, b in zip(lineas, d["lineas"])), "lineas en las posiciones del layout")
+    total = sum(len(v) for v in por_pintura.values())
+    check(total == len(d["lineas"]) == 257, f"{total} lineas (esperado 257)")
+    check(len(topes) == len(d["topes"]) == 208, f"{len(topes)} topes (esperado 208)")
+    check(all(a is not None and cerca(a, b) for a, b in zip(lineas, d["lineas"])), "lineas en las posiciones del layout")
     check(all(cerca(a, b) for a, b in zip(topes, d["topes"])), "topes en las posiciones del layout")
 
     # Puestos
     puestos = sorted((a for a in actores if re.fullmatch(r"Puesto_\d{3}", a["label"])), key=lambda a: a["label"])
-    check(len(puestos) == 340, f"{len(puestos)} actores Puesto_### (esperado 340)")
-    check([a["label"] for a in puestos] == [f"Puesto_{i:03d}" for i in range(1, 341)],
-          "nombres Puesto_001 ... Puesto_340 sin huecos ni repetidos")
+    check(len(puestos) == 364, f"{len(puestos)} actores Puesto_### (esperado 364)")
+    check([a["label"] for a in puestos] == [f"Puesto_{i:03d}" for i in range(1, 365)],
+          "nombres Puesto_001 ... Puesto_364 sin huecos ni repetidos")
     rects = [rect_de_bounds(a["bounds"]) for a in puestos]
     malos = []
     for a, s, r in zip(puestos, d["puestos"], rects):

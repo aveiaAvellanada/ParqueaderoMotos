@@ -238,8 +238,9 @@ def transform(x, y, z, yaw=0.0, escala=(1.0, 1.0, 1.0), pitch=0.0, roll=0.0):
 SIN_COLISION = {"collisionProfileName": "NoCollision", "collisionEnabled": "NoCollision"}
 
 
-def crear_ism(u, etiqueta, carpeta, malla, material, instancias, sombra=True, colision=False):
-    """Crea un actor con un InstancedStaticMeshComponent cargado con `instancias` (lista de matriz()).
+def crear_ism(u, etiqueta, carpeta, malla, material, instancias, sombra=True, colision=False, propiedades=None):
+    """Crea un actor con un InstancedStaticMeshComponent cargado con `instancias` (lista de matriz()). `propiedades`:
+    más propiedades del componente (p. ej. invisible pero con sombra).
 
     PerInstanceSMData se escribe dos veces: la primera fija el tamaño del array (el componente reinicia
     las instancias nuevas a identidad) y la segunda escribe los valores. El dibujo se actualiza al
@@ -256,6 +257,7 @@ def crear_ism(u, etiqueta, carpeta, malla, material, instancias, sombra=True, co
         props["OverrideMaterials"] = [material]
     if not colision:
         props["BodyInstance"] = SIN_COLISION
+    props.update(propiedades or {})
     u.herramienta(OBJECT, "set_properties", instance=ism, values=json.dumps(props))
     for _ in range(2):
         u.herramienta(OBJECT, "set_properties", instance=ism, values=json.dumps({"PerInstanceSMData": instancias}))

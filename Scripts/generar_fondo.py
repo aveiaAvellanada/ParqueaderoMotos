@@ -1,6 +1,6 @@
 """Fondo de las cámaras: pasto en vez de tierra y árboles lejanos alrededor del lote.
 
-Uso (editor abierto; antes: importar_arboles.py, importar_eco.py y generar_vegetacion.py):
+Uso (editor abierto; antes: importar_arboles.py, importar_eco.py, generar_vegetacion.py y sombras_este.py):
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 Scripts\\generar_fondo.py [--solo-plan]
 
 - El terreno de afuera (más allá de la franja de 3 m) pasa de tierra a pasto verde opaco (parámetro ColorTierra de
@@ -9,7 +9,10 @@ Uso (editor abierto; antes: importar_arboles.py, importar_eco.py y generar_veget
   del lote, en bosquecillos con huecos, más algunas plantas grandes (palmas, bananos) en el borde de cada grupo.
   A más de 8 m del lote no pueden tapar ningún puesto desde las cámaras (están todas a menos de 3 m del borde y
   miran hacia adentro): solo llenan el fondo.
-Una ISM por malla en la carpeta "Fondo" del Outliner. Semilla fija; idempotente.
+- Sombras del Este (desde 2026-11-11): los árboles de fondo al Este del lote no dan sombra, porque estaban al azar y
+  sombreaban la mañana en otros sitios que el video real. En su lugar van invisibles, solo para la sombra, los árboles
+  de Scripts/datos/sombras_este.json (sombras_este.py, ajustados al video de las 07:00).
+Una ISM por malla (y por si da sombra) en la carpeta "Fondo" del Outliner. Semilla fija; idempotente.
 """
 import json
 import math
@@ -30,6 +33,13 @@ GRUPOS = 34                          # bosquecillos
 ARBOLES_POR_GRUPO = (3, 9)
 PLANTAS_GRANDES = ["Palma_1", "Palma_2", "Banano_1", "Banano_2", "Arbolito"]
 COLOR_PASTO = "#58623A"              # césped tropical algo seco, visto de lejos
+SOMBRAS_ESTE = Path(__file__).resolve().parent / "datos" / "sombras_este.json"
+# Invisible y con sombra: solo cuenta para la luz del sol.
+SOLO_SOMBRA = {"bVisible": False, "bCastHiddenShadow": True, "bAffectDistanceFieldLighting": False,
+               "bVisibleInRayTracing": False, "bVisibleInReflectionCaptures": False}
+# Copias de cada árbol de sombra (giro y escala): una copa sola deja pasar mucha luz entre las hojas y la sombra salía
+# moteada, mientras que la del video es casi sólida (acierto sol/sombra del piso 0,76 con una copia).
+COPIAS_SOMBRA = ((0.0, 1.0), (120.0, 0.93), (240.0, 0.86))
 
 
 def plan_fondo(semilla=SEMILLA):
@@ -85,10 +95,22 @@ def main():
                   name="ColorTierra", value=c)
     u.herramienta(ASSET, "save_assets", asset_paths=["/Game/Materiales/MI_Terreno"])
     print(f"Borradas {u.borrar_carpeta(CARPETA)} instancias anteriores")
+    lx = build_layout()["lote"][0]
     for malla in sorted({p["malla"] for p in plan}):
-        inst = [matriz(p["x"], p["y"], 0, p["escala"], p["escala"], p["escala"], yaw=p["yaw"]) for p in plan if p["malla"] == malla]
         nombre = malla.rsplit("/", 1)[1]
-        crear_ism(u, f"Fondo_{nombre[3:]}", CARPETA, f"{malla}.{nombre}", None, inst)
+        for sombra in (True, False):
+            inst = [matriz(p["x"], p["y"], 0, p["escala"], p["escala"], p["escala"], yaw=p["yaw"]) for p in plan
+                    if p["malla"] == malla and (p["x"] <= lx) == sombra]
+            if inst:
+                crear_ism(u, f"Fondo_{nombre[3:]}" + ("" if sombra else "_SinSombra"), CARPETA, f"{malla}.{nombre}",
+                          None, inst, sombra=sombra)
+    este = json.loads(SOMBRAS_ESTE.read_text(encoding="utf-8"))["arboles"] if SOMBRAS_ESTE.exists() else []
+    for malla in sorted({p["malla"] for p in este}):
+        nombre = malla.rsplit("/", 1)[1]
+        inst = [matriz(p["x"], p["y"], 0, p["escala"] * f, p["escala"] * f, p["escala"] * f, yaw=(p["yaw"] + g) % 360)
+                for p in este if p["malla"] == malla for g, f in COPIAS_SOMBRA]
+        crear_ism(u, f"SombraEste_{nombre[3:]}", CARPETA, f"{malla}.{nombre}", None, inst, propiedades=SOLO_SOMBRA)
+    print(f"{len(este)} árboles invisibles con la sombra del Este" if este else f"Falta {SOMBRAS_ESTE.name}: sin sombras del Este")
     u.guardar_y_recargar()
     print("Nivel guardado y recargado")
 

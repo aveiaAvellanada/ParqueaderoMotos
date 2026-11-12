@@ -3,9 +3,12 @@
 Uso (editor abierto; antes: generar_parqueadero.py, generar_motos.py y generar_entorno.py):
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 Scripts\\generar_calcomanias.py [--solo-plan]
 
-- Aceite: en el 40 % de los puestos, una mancha donde queda el motor (cerca del centro del puesto), de 25 a 65 cm,
-  oscura y algo brillante; en los pasillos, unas pocas gotas sueltas.
-- Huellas: franjas de suciedad de llantas a lo largo del centro de los pasillos, de la franja oeste y del ramal de
+- Aceite: en el 22 % de los puestos, una mancha donde queda el motor (cerca del centro del puesto), de 25 a 65 cm,
+  oscura y algo brillante; en los pasillos, unas pocas gotas sueltas. Hasta el 2026-11-11 iba en el 40 % con opacidad
+  0,55-0,95: en los puestos a menos de 15 m de las cámaras A y C (13:00, lote vacío) el render tenía el doble de área
+  con mancha que el video de las cámaras reales 1 y 3 (puestos con más de 3 % por debajo de 0,65 x su mediana: 67 % y
+  33 % contra 33 % y 13 %; p90 de esa fracción 0,25 y 0,08 contra 0,15 y 0,03), con un contraste parecido.
+- Huellas: franjas de suciedad de llantas a lo largo del centro de los pasillos y del ramal de
   entrada (por donde circulan las motos), con huecos y opacidad variable.
 Las hojas ya no son calcomanías: son mallas 3D (generar_hojas.py).
 Texturas procedurales (Recursos/calcomanias/, semilla fija) y un material M_Calcomania (decal diferido): color =
@@ -35,7 +38,8 @@ CARPETA = "Calcomanias"
 CARPETA_ASSETS = "/Game/Calcomanias"
 SEMILLA = 31
 PROFUNDIDAD = 15              # cm: la caja del decal llega 15 cm sobre y bajo el piso
-PROB_ACEITE = 0.40
+PROB_ACEITE = 0.22
+OPACIDAD_ACEITE = (0.4, 0.8)
 VARIANTES = {"Aceite": 4, "Huellas": 2}
 MATERIALES = {   # tinte lineal, rugosidad
     "Aceite": ((0.012, 0.011, 0.010), 0.22),
@@ -93,7 +97,7 @@ def texturas():
 
 # --- plan ---------------------------------------------------------------------------------------
 def pasillos():
-    """Bandas libres (y0, y1) entre las filas de puestos y el ancho de la franja oeste (x1)."""
+    """Bandas libres (y0, y1) entre las filas de puestos y el borde oeste de las filas dobles (x1)."""
     filas = sorted({(p["rect"][1], p["rect"][3]) for p in build_layout()["puestos"]})
     huecos = [(a[1], b[0]) for a, b in zip(filas, filas[1:]) if b[0] - a[1] > 100]
     x_oeste = min(p["rect"][0] for p in build_layout()["puestos"] if p["modulo"] != "Sencillo_N" and p["modulo"] != "Sencillo_S")
@@ -113,7 +117,7 @@ def plan_calcomanias(semilla=SEMILLA):
             tam = rng.uniform(25, 65)
             out.append(dict(tipo="Aceite", variante=rng.randint(1, VARIANTES["Aceite"]), x=p["cx"] + a * c - b * s,
                             y=p["cy"] + a * s + b * c, yaw=rng.uniform(0, 360), ancho=tam, largo=tam * rng.uniform(0.8, 1.4),
-                            opacidad=rng.uniform(0.55, 0.95)))
+                            opacidad=rng.uniform(*OPACIDAD_ACEITE)))
     huecos, x_oeste = pasillos()
     for y0, y1 in huecos:
         yc = (y0 + y1) / 2
@@ -130,14 +134,6 @@ def plan_calcomanias(semilla=SEMILLA):
                                 y=yc + rng.uniform(-60, 60), yaw=rng.uniform(0, 360), ancho=tam, largo=tam,
                                 opacidad=rng.uniform(0.3, 0.6)))
             x += largo + rng.uniform(40, 250)
-    y = min(y0 for y0, _ in huecos)
-    while y < max(y1 for _, y1 in huecos):               # franja oeste (Norte-Sur)
-        largo = rng.uniform(300, 650)
-        if rng.random() < 0.8:
-            out.append(dict(tipo="Huellas", variante=rng.randint(1, VARIANTES["Huellas"]), x=x_oeste / 2 + rng.uniform(-20, 20),
-                            y=y + largo / 2, yaw=90 + rng.uniform(-3, 3), ancho=rng.uniform(80, 120), largo=largo,
-                            opacidad=rng.uniform(0.3, 0.5)))
-        y += largo + rng.uniform(40, 250)
     # Ramal de entrada: una franja de huellas por carril.
     yc = (ENTRADA["y0"] + ENTRADA["y1"]) / 2
     for carril in (-CARRIL_RAMAL, CARRIL_RAMAL):

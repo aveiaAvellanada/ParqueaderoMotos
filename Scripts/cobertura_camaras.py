@@ -1,13 +1,15 @@
-"""Ajusta yaw/pitch de las 3 cámaras para cubrir el máximo de puestos y documenta qué cubre cada una.
+"""Ajusta yaw/pitch de la cámara B para cubrir lo que no ven las otras y documenta qué cubre cada una.
 
 Uso: pipeline\\.venv\\Scripts\\python.exe Scripts\\cobertura_camaras.py
 
-Modelo: cámara 16:9 con FOV horizontal de 90°, en su poste a la altura de entorno_parqueadero.POSTES. Un puesto
-está cubierto si al menos 3 de 5 puntos de una moto (centro y extremos, a 55 cm de altura) caen dentro del cuadro
-(con 2 % de margen) y la línea de visión no la cortan las copas (elipsoides medidos en las mallas de
-arboles_mallas.py, con el radio al 85 % porque el follaje deja huecos), los troncos ni la caseta.
-Para cada cámara se prueban yaw inicial ±60° y pitch de -70° a -5° (paso 1°); gana la pose con más
-puestos y, a igualdad, la más cercana a la inicial.
+Modelo: el de cada cámara (pipeline/modelo_camara.py: FOV, centro óptico y lente de la imagen final de 1280 x 720), en
+su poste a la altura de entorno_parqueadero.POSTES. Un puesto está cubierto si al menos 3 de 5 puntos de una moto
+(centro y extremos, a 55 cm de altura) caen dentro de la imagen (con 2 % de margen) y la línea de visión no la cortan
+las copas (elipsoides medidos en las mallas de arboles_mallas.py, con el radio al 85 % porque el follaje deja huecos),
+los troncos ni la caseta.
+Desde el 2026-11-11 las cámaras A y C tienen la pose de las reales 1 y 3 y no se mueven. Para la B se prueban yaw
+inicial ±60° y pitch de -70° a -5° (paso 1°); gana la pose que más suma a lo que ven A y C, después la que más
+puestos ve y, a igualdad, la más cercana a la inicial.
 
 Escribe Scripts/datos/camaras_ajustadas.json (lo usa generar_entorno.py), docs/cobertura_camaras.md
 y docs/capturas/fase2_cobertura_camaras.png.
@@ -23,7 +25,9 @@ import numpy as np
 RAIZ = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ))
 from arboles_mallas import RUTA_DATOS as RUTA_ARBOLES  # noqa: E402
-from entorno_parqueadero import (CAMARA_ADELANTE, CAMARA_ASPECTO, CAMARA_HFOV, CASETA,  # noqa: E402
+sys.path.insert(0, str(RAIZ.parent / "pipeline"))
+import modelo_camara as mc  # noqa: E402
+from entorno_parqueadero import (CAMARA_ADELANTE, CASETA,  # noqa: E402
                                  POSTES, RUTA_CAMARAS_AJUSTADAS, caseta_caja)
 from layout_parqueadero import build_layout  # noqa: E402
 
@@ -94,19 +98,19 @@ def ocultos(cam, P, copas, caja, troncos=None):
     return tapa | tapa_troncos | ((tmax >= np.maximum(tmin, 0)) & (tmin <= 1))
 
 
-def en_cuadro(cam, yaw, pitch, P):
-    y, p = math.radians(yaw), math.radians(pitch)
-    f = np.array([math.cos(p) * math.cos(y), math.cos(p) * math.sin(y), math.sin(p)])
-    r = np.array([-math.sin(y), math.cos(y), 0.0])
-    u = np.array([-math.sin(p) * math.cos(y), -math.sin(p) * math.sin(y), math.cos(p)])
-    D = P - cam
-    z = D @ f
-    th = math.tan(math.radians(CAMARA_HFOV / 2)) * (1 - MARGEN)
-    tv = th / CAMARA_ASPECTO
-    return (z > 10) & (np.abs(D @ r) <= z * th) & (np.abs(D @ u) <= z * tv)
+def en_cuadro(letra, cam, rotacion, P):
+    """Puntos que caen dentro de la imagen final de la cámara (con su lente), con MARGEN de borde."""
+    m = mc.modelo(letra)
+    uv, z = m.camara(cam, rotacion).proyectar(P)
+    uv = m.lente.distorsionar(uv)
+    w, h = m.lente.w, m.lente.h
+    mx, my = w * MARGEN / 2, h * MARGEN / 2
+    return (z > 10) & (uv[:, 0] >= mx) & (uv[:, 0] <= w - mx) & (uv[:, 1] >= my) & (uv[:, 1] <= h - my)
 
 
 def pos_camara(p, yaw):
+    if p.get("lente"):                  # cámara real: el lente está donde se calibró
+        return np.array(p["lente"], float)
     return np.array([p["x"] + CAMARA_ADELANTE * math.cos(math.radians(yaw)),
                      p["y"] + CAMARA_ADELANTE * math.sin(math.radians(yaw)), p["z_camara"]])
 
@@ -131,41 +135,52 @@ def main():
     caja = tuple(np.array(v, float) for v in caseta_caja())
 
     resultados = {}
-    for p in POSTES:
+    vistos_fijas = np.zeros(len(puestos), bool)
+    # Las reales primero: la B se apunta a lo que ellas no ven.
+    for p in sorted(POSTES, key=lambda p: not p.get("real")):
+        letra = p["camara"][-1]
         # La oclusión casi no cambia con los 25 cm de desplazamiento del lente: se calcula una vez.
         oc = ocultos(pos_camara(p, p["yaw0"]), P, esferas, caja, troncos)
 
-        def cubiertos(yaw, pitch):
-            ok = en_cuadro(pos_camara(p, yaw), yaw, pitch, P) & ~oc
+        def cubiertos(yaw, pitch, roll=0.0):
+            ok = en_cuadro(letra, pos_camara(p, yaw), (pitch, yaw, roll), P) & ~oc
             return ok.reshape(len(puestos), 5).sum(1) >= MIN_PUNTOS
 
-        ini = cubiertos(p["yaw0"], p["pitch0"])
-        mejor = (ini.sum(), 0.0, p["yaw0"], p["pitch0"])
-        for yaw in np.arange(p["yaw0"] - YAW_RANGO, p["yaw0"] + YAW_RANGO + 0.01, 1.0):
-            for pitch in np.arange(PITCH_RANGO[0], PITCH_RANGO[1] + 0.01, 1.0):
-                n = cubiertos(yaw, pitch).sum()
-                dist = abs(yaw - p["yaw0"]) + abs(pitch - p["pitch0"])
-                if n > mejor[0] or (n == mejor[0] and dist < mejor[1]):
-                    mejor = (n, dist, float(yaw), float(pitch))
-        _, _, yaw, pitch = mejor
-        fin = cubiertos(yaw, pitch)
+        if p.get("real"):
+            pitch, yaw, roll = p["rotacion_real"]
+            ini = fin = cubiertos(yaw, pitch, roll)
+            vistos_fijas |= fin
+        else:
+            roll = 0.0
+            ini = cubiertos(p["yaw0"], p["pitch0"])
+            mejor = ((ini & ~vistos_fijas).sum(), ini.sum(), 0.0, p["yaw0"], p["pitch0"])
+            for yaw in np.arange(p["yaw0"] - YAW_RANGO, p["yaw0"] + YAW_RANGO + 0.01, 1.0):
+                for pitch in np.arange(PITCH_RANGO[0], PITCH_RANGO[1] + 0.01, 1.0):
+                    c = cubiertos(yaw, pitch)
+                    nuevos, n = (c & ~vistos_fijas).sum(), c.sum()
+                    dist = abs(yaw - p["yaw0"]) + abs(pitch - p["pitch0"])
+                    if (nuevos, n, -dist) > (mejor[0], mejor[1], -mejor[2]):
+                        mejor = (nuevos, n, dist, float(yaw), float(pitch))
+            _, _, _, yaw, pitch = mejor
+            fin = cubiertos(yaw, pitch)
         ids = [s["id"] for s, c in zip(puestos, fin) if c]
         dentro = [n for n, c in zip(nombres, copas_que_contienen(pos_camara(p, p["yaw0"]), esferas)) if c]
         lente = pos_camara(p, yaw)
         troncos_cerca = sorted((round(math.hypot(t[0] - lente[0], t[1] - lente[1])), n) for n, t in zip(nombres, troncos)
                                if math.hypot(t[0] - lente[0], t[1] - lente[1]) < 500
-                               and en_cuadro(lente, yaw, pitch, np.array([[t[0], t[1], 200.0]]))[0])
+                               and en_cuadro(letra, lente, (pitch, yaw, roll), np.array([[t[0], t[1], 200.0]]))[0])
         resultados[p["camara"]] = dict(
-            poste=p["poste"], poste_xyz=[p["x"], p["y"], p["z_camara"]], dentro_de_copas=dentro,
+            poste=p["poste"], poste_xyz=[p["x"], p["y"], p["z_camara"]], real=p.get("real"), dentro_de_copas=dentro,
             troncos_en_cuadro_a_menos_de_5m=[f"{n} ({dist} cm)" for dist, n in troncos_cerca],
             yaw0=p["yaw0"], pitch0=p["pitch0"], yaw=round(((yaw + 180) % 360) - 180, 1),
-            pitch=round(pitch, 1), cubiertos_inicial=int(ini.sum()), cubiertos=len(ids),
+            pitch=round(pitch, 3), roll=round(roll, 3), cubiertos_inicial=int(ini.sum()), cubiertos=len(ids),
             ocultos_por_obstaculos=int((oc.reshape(len(puestos), 5).sum(1) > 5 - MIN_PUNTOS).sum()),
             puestos=ids)
         print(f"{p['camara']}: inicial yaw {p['yaw0']} pitch {p['pitch0']} -> {int(ini.sum())} puestos; "
               f"ajustada yaw {resultados[p['camara']]['yaw']} pitch {pitch} -> {len(ids)} puestos; "
               f"troncos en cuadro a < 5 m: {resultados[p['camara']]['troncos_en_cuadro_a_menos_de_5m']}")
 
+    resultados = {p["camara"]: resultados[p["camara"]] for p in POSTES}
     RUTA_CAMARAS_AJUSTADAS.write_text(json.dumps(resultados, indent=1), encoding="utf-8")
     union = set().union(*(set(r["puestos"]) for r in resultados.values()))
     print(f"Union: {len(union)} de {len(puestos)} puestos cubiertos por al menos una camara")
@@ -179,11 +194,12 @@ def escribir_reporte(d, res, union):
     lineas = [
         "# Cobertura de las cámaras de vigilancia",
         "",
-        "Generado por `Scripts/cobertura_camaras.py`. Modelo: 16:9, FOV horizontal 90°, cámaras a la altura de su",
-        "poste (A y C a 5,5 m, B a 7,5 m); un puesto cuenta como cubierto si ≥ 3 de 5 puntos de una moto a 55 cm",
-        "de altura están en el cuadro y no los tapan copas (elipsoides al 85 % del radio medido en las mallas),",
-        "troncos ni la caseta. Postes y árboles: los que marcó Camilo el 2026-11-01. Es una aproximación: el",
-        "follaje real deja ver entre las hojas.",
+        "Generado por `Scripts/cobertura_camaras.py`. Modelo: el de cada cámara (`pipeline/modelo_camara.py`: FOV,",
+        "centro óptico y lente de la imagen final). A y C tienen la pose calibrada de las cámaras reales 1 y 3",
+        "(`pipeline/camaras_reales.json`) y no se mueven; B, que no existe en el lote real, se apunta a lo que no ven",
+        "A y C. Un puesto cuenta como cubierto si ≥ 3 de 5 puntos de una moto a 55 cm de altura están en la imagen y",
+        "no los tapan copas (elipsoides al 85 % del radio medido en las mallas), troncos ni la caseta. Es una",
+        "aproximación: el follaje real deja ver entre las hojas.",
         *([] if not any(r["dentro_de_copas"] for r in res.values()) else [
             "",
             "**Aviso:** hay cámaras dentro de copas (no cuentan como obstáculo): " + "; ".join(
@@ -241,7 +257,7 @@ def dibujar(d, res, esferas, s=0.2):
     for (cam, r), color, poste in zip(res.items(), tonos, POSTES):
         c = pos_camara(poste, r["yaw"])
         for lado in (-1, 1):
-            a = math.radians(r["yaw"] + lado * CAMARA_HFOV / 2)
+            a = math.radians(r["yaw"] + lado * mc.modelo(cam[-1]).fov_h / 2)
             cv2.line(img, p(c[0], c[1]), p(c[0] + 5000 * math.cos(a), c[1] + 5000 * math.sin(a)), color, 1)
         cv2.circle(img, p(poste["x"], poste["y"]), 6, color, -1)
         cv2.putText(img, f"{cam[-1]} ({r['cubiertos']})", p(poste["x"] + 60, poste["y"] - 60),

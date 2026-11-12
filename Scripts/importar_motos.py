@@ -9,7 +9,7 @@ Por cada carpeta de Recursos/motos que esté en motos.MODELOS:
 2. Lo importa como /Game/Motos/<Carpeta>/SM_<Carpeta> (un slot por material de glTF) y activa Nanite.
 3. Importa sus texturas y crea una instancia de M_MotoPBR por material (color base, metal/rugosidad, normal
    OpenGL -> DirectX, emisivo). Los vidrios (BLEND/transmisión) quedan opacos, oscuros y brillantes: Nanite
-   no admite translucidez y así las 340 motos se pueden dibujar.
+   no admite translucidez y así las 364 motos se pueden dibujar.
 4. Guarda la caja medida, los materiales y la licencia en Scripts/datos/modelos_moto.json.
 """
 import json

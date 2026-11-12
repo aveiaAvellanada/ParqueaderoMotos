@@ -51,25 +51,50 @@ SOL_LUX = 100000                   # iluminancia del sol en lux (la atmósfera y
 CLIMAS = {
     "despejado": dict(peso=0.25, escala_nubes=256, cobertura=-0.30, densidad=0.008, tormenta=0.0, rayleigh=0.0331,
                       mie=0.004, sol=1.0, sesgo=-0.5, niebla=0.006, lluvia=(0, 0), humedad=0.0, contraste=1.0,
-                      saturacion=1.0),
+                      saturacion=1.0, cielo_azul=1.0),
     "parcialmente_nublado": dict(peso=0.30, escala_nubes=96, cobertura=0.30, densidad=0.03, tormenta=0.0,
                                  rayleigh=0.0331, mie=0.006, sol=1.0, sesgo=-0.5, niebla=0.010, lluvia=(0, 0),
-                                 humedad=0.0, contraste=1.0, saturacion=1.0),
+                                 humedad=0.0, contraste=1.0, saturacion=1.0, cielo_azul=0.7),
     "nublado": dict(peso=0.25, escala_nubes=32, cobertura=2.0, densidad=0.2, tormenta=0.4, rayleigh=0.015, mie=0.04,
-                    sol=0.15, sesgo=-0.8, niebla=0.020, lluvia=(0, 0), humedad=0.0, contraste=0.92, saturacion=0.9),
+                    sol=0.15, sesgo=-0.8, niebla=0.020, lluvia=(0, 0), humedad=0.0, contraste=0.92, saturacion=0.9,
+                    cielo_azul=0.15),
     "lluvia_ligera": dict(peso=0.12, escala_nubes=32, cobertura=4.0, densidad=0.3, tormenta=0.8, rayleigh=0.010,
                           mie=0.08, sol=0.06, sesgo=-0.8, niebla=0.035, lluvia=(0.2, 0.45), humedad=0.7,
-                          contraste=0.88, saturacion=0.85),
+                          contraste=0.88, saturacion=0.85, cielo_azul=0.0),
     "lluvia_fuerte": dict(peso=0.08, escala_nubes=32, cobertura=6.0, densidad=0.4, tormenta=1.0, rayleigh=0.006,
                           mie=0.14, sol=0.03, sesgo=-0.8, niebla=0.060, lluvia=(0.7, 1.0), humedad=1.0,
-                          contraste=0.82, saturacion=0.78),
+                          contraste=0.82, saturacion=0.78, cielo_azul=0.0),
 }
+# Curva de tono del postproceso (0 = sin la curva fílmica: lineal con la conversión a sRGB). La fílmica oscurecía las
+# sombras y apretaba los claros (techo de la caseta, topes) mucho más que las cámaras reales; sin ella la relación
+# entre zonas se parece a la del video (2026-11-11). El resto lo hace aspecto_camara.degradar.
+CURVA_TONO = 0.0
+# Efectos de lente que Unreal aplica por defecto y que las cámaras reales no tienen (2026-11-11): el bloom (0,675)
+# levantaba los negros junto a lo claro (p5 del fondo de C: 20 contra 10 en el video), la viñeta (0,4) oscurecía las
+# esquinas (aspecto_camara pone la suya, casi nula) y el destello de lente sale con el sol en cuadro.
+OPTICA_UNREAL = dict(bloom=0.0, vineta=0.0, destello=0.0)
+# Fondo real de las cámaras A y C (generar_fondo_real.py): la imagen de las 13:00, sin iluminación, por este brillo.
+# El muro sale con el brillo exacto de su textura (no depende de la exposición), mientras que el piso queda a ~0,6 del
+# de la textura con la exposición de Unreal de un día despejado: el brillo de día lo iguala (medido el 2026-11-11 a las
+# 13:00: piso simulado / piso de la textura 0,58 en A y 0,62-0,74 en C). En la transición baja con el sol hasta la
+# noche (casi negro). La compensación de exposición del clima lo mueve igual que al resto de la imagen.
+FONDO_REAL_BRILLO = dict(dia=0.62, noche=0.04)
+FONDO_REAL_SESGO = -0.5            # compensación de exposición con la que se midió el brillo de día (la de despejado)
+# Luz del cielo (SkyLight_0): con el cielo despejado, la sombra del piso salía casi gris (B/R 1,24 en el render) y en
+# el video de las 07:00 es azul (1,40 en la cámara 1, 2,33 en la 3, con el sol tibio): se tiñe de azul en proporción
+# a cielo_azul del clima (nublado y lluvia, casi neutro). LightColor es un FColor (no pasa de 1): la intensidad
+# compensa el tinte para que la luminancia no cambie (2026-11-11).
+LUZ_CIELO = PREFIJO_NIVEL + "SkyLight_0.SkyLightComponent0"
+LUZ_CIELO_AZUL = (0.75, 0.88, 1.0)
+FONDOS_REALES = ("/Game/FondoReal/MI_FondoReal_A.MI_FondoReal_A", "/Game/FondoReal/MI_FondoReal_C.MI_FondoReal_C")
 TASA_LLUVIA_MAX = 100000           # gotas por segundo con intensidad 1 (User.TasaLluvia de NS_Lluvia)
 NIEBLA_MATUTINA = dict(probabilidad=0.3, hasta_hora=8.5, extra=0.05)
 PISO_MOJADO_SIN_LLUVIA = dict(probabilidad=0.25, rango=(0.25, 0.6))   # llovió hace poco (nublado/parcial)
-MATERIALES_HUMEDOS = ("MI_Concreto", "MI_Asfalto", "MI_LineaAmarilla", "MI_PinturaBlanca", "MI_PinturaVial", "MI_Tope",
+# Las líneas blancas del lote (MI_LineaBlanca) no estaban hasta el 2026-11-11: con lluvia quedaban secas y claras.
+LINEAS_LOTE = ("MI_LineaBlanca", "MI_LineaAmarilla", "MI_LineaCrema", "MI_Flecha")
+MATERIALES_HUMEDOS = ("MI_Concreto", "MI_Asfalto", *LINEAS_LOTE, "MI_PinturaBlanca", "MI_PinturaVial", "MI_Tope",
                       "MI_Terreno", "MI_HojaSeca")
-MATERIALES_CHARCOS = ("MI_Concreto", "MI_Asfalto", "MI_LineaAmarilla", "MI_PinturaBlanca", "MI_PinturaVial")
+MATERIALES_CHARCOS = ("MI_Concreto", "MI_Asfalto", *LINEAS_LOTE, "MI_PinturaBlanca", "MI_PinturaVial")
 # Charcos (0..1, ~25 % del piso con 1): con lluvia crecen con la intensidad; con el piso mojado sin lluvia
 # (llovió hace poco) quedan algunos pequeños.
 CHARCOS_LLUVIA = (0.55, 1.0)       # intensidad 0 -> 0,55; intensidad 1 -> 1,0
@@ -161,6 +186,25 @@ def reflectores(u):
     return out
 
 
+def brillo_fondo_real(plan):
+    """Brillo del fondo real: el de día con el sol sobre SOL_TRANSICION, el de noche bajo SOL_CREPUSCULO y en medio
+    interpolado en escala logarítmica. Las nubes solo lo cambian por la compensación de exposición: la exposición
+    automática deja el lote igual de claro y el fondo, sin iluminación, no depende de ella, así que la compensación
+    (que oscurece todo lo demás) se le aplica aparte."""
+    dia, noche = FONDO_REAL_BRILLO["dia"], FONDO_REAL_BRILLO["noche"]
+    t = min(max((plan["sol_elevacion"] - SOL_CREPUSCULO) / (SOL_TRANSICION - SOL_CREPUSCULO), 0.0), 1.0)
+    sesgo = 2.0 ** (plan["sesgo_exposicion"] - FONDO_REAL_SESGO)
+    return round(float(noche * (dia / noche) ** t * sesgo), 4)
+
+
+def luz_cielo(plan):
+    """(color, intensidad) de la luz del cielo para el clima del plan."""
+    f = CLIMAS[plan["clima"]].get("cielo_azul", 0.0)
+    color = [1.0 + f * (c - 1.0) for c in LUZ_CIELO_AZUL]
+    luminancia = 0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]
+    return {"r": round(color[0], 4), "g": round(color[1], 4), "b": round(color[2], 4), "a": 1.0}, round(1.0 / luminancia, 4)
+
+
 def aplicar_clima(u, plan, pp=None, comp_lluvia=None, luces=None):
     """Aplica el plan al nivel: sol, nubes, atmósfera, niebla, postproceso, piso mojado y lluvia."""
     pp = pp or postproceso(u)
@@ -176,9 +220,15 @@ def aplicar_clima(u, plan, pp=None, comp_lluvia=None, luces=None):
         (f"{OBJECT}.set_properties", {"instance": {"refPath": SOL + ".LightComponent0"}, "values": json.dumps(
             {"RelativeRotation": {"pitch": pitch, "yaw": yaw, "roll": roll}, "Intensity": plan["luz_lux"]})}),
         (f"{OBJECT}.set_properties", {"instance": {"refPath": NIEBLA}, "values": json.dumps({"FogDensity": plan["niebla"]})}),
+        (f"{OBJECT}.set_properties", {"instance": {"refPath": LUZ_CIELO}, "values": json.dumps(
+            dict(zip(("LightColor", "Intensity"), luz_cielo(plan))))}),
         (f"{OBJECT}.set_properties", {"instance": {"refPath": ATMOSFERA}, "values": json.dumps(
             {"RayleighScatteringScale": plan["rayleigh"], "MieScatteringScale": plan["mie"]})}),
         (f"{OBJECT}.set_properties", {"instance": pp, "values": json.dumps({"Settings": {
+            "bOverride_ToneCurveAmount": True, "toneCurveAmount": CURVA_TONO,
+            "bOverride_BloomIntensity": True, "bloomIntensity": OPTICA_UNREAL["bloom"],
+            "bOverride_VignetteIntensity": True, "vignetteIntensity": OPTICA_UNREAL["vineta"],
+            "bOverride_LensFlareIntensity": True, "lensFlareIntensity": OPTICA_UNREAL["destello"],
             "bOverride_ColorContrast": True, "colorContrast": v4(plan["contraste"]),
             "bOverride_ColorSaturation": True, "colorSaturation": v4(plan["saturacion"]),
             "bOverride_AutoExposureMinBrightness": True, "autoExposureMinBrightness": plan["ev_min"],
@@ -198,6 +248,9 @@ def aplicar_clima(u, plan, pp=None, comp_lluvia=None, luces=None):
     for m in MATERIALES_CHARCOS:
         llamadas.append((f"{MAT_INST}.set_scalar_parameter", {"instance": {"refPath": f"/Game/Materiales/{m}.{m}"},
                                                               "name": "Charcos", "value": plan.get("charcos", 0.0)}))
+    for mi in FONDOS_REALES:
+        llamadas.append((f"{MAT_INST}.set_scalar_parameter", {"instance": {"refPath": mi}, "name": "Brillo",
+                                                              "value": brillo_fondo_real(plan)}))
     encendidos = plan.get("reflectores", plan["sol_elevacion"] < REFLECTORES_SOL_MAX)
     for c in luces:
         llamadas.append((f"{OBJECT}.set_properties", {"instance": c, "values": json.dumps(

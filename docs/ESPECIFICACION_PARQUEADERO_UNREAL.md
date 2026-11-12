@@ -261,6 +261,18 @@ Decisiones tomadas (cambiables en las constantes de `Scripts/`):
 - **Editor minimizado:** con el editor minimizado Unreal reduce su actividad y los scripts por MCP van mucho más lentos. Conviene tenerlo visible (o desactivar "Usar menos CPU en segundo plano" en las preferencias) para la generación en lote.
 - **Capturas de revisión:** salen del visor del editor (autoexposición del editor, sprites visibles). Si el visor es más ancho que 16:9, las vistas de cámara llevan franjas negras arriba y abajo para conservar el FOV horizontal de 90°. El `SM_SkySphere` de la plantilla sigue en el nivel; se revisa en la fase 4.
 
+### 10.2 Lote real (2026-11-11)
+
+Con el video de las cámaras reales 1 y 3 (2026-11-09) y su calibración (`pipeline/calibrar_reales.py`), varios supuestos de la sección 10 cambiaron. Lo que sigue manda sobre lo de arriba.
+
+- Las cámaras A y C del simulador son las reales 1 y 3: tienen su pose, FOV, centro óptico y lente (`pipeline/modelo_camara.py`). La B sigue en su poste, con la óptica de la 1.
+- Las filas dobles tienen 26 puestos por lado y llegan al borde Oeste como las sencillas: son 364 puestos.
+- La pintura es amarilla en Doble_5, Doble_6 y Sencillo_S, blanco hueso en el lado Norte de Doble_3 y blanca en el resto. Está gastada a trozos, según el mapa medido en `Scripts/desgaste_lineas.py`.
+- Los topes miden 10 cm de alto, tienen un costado casi vertical con una arista viva y el lomo redondeado, y son blancos enteros.
+- La caseta y el poste de la cámara 1 tienen las medidas del video. El árbol 8 va 6 m al Este de donde se marcó, porque tapaba la cámara 3.
+- Detrás del lote, cada cámara ve el fondo real de su video (`Scripts/generar_fondo_real.py`). La sombra de la mañana la dan árboles invisibles al Este (`Scripts/sombras_este.py`).
+- El tono del piso por zonas, el color de la pintura y el procesado de la cámara (balance, nitidez, color, compresión) se igualaron con el video. Están en `Scripts/piso_lote.py`, `Scripts/generar_materiales.py` y `pipeline/aspecto_camara.py`.
+
 ## Apéndice A: código de referencia del layout (Python, verificado)
 
 Genera 340 puestos, 218 líneas y 196 topes; ningún puesto sale del lote ni se solapa; ninguna línea ni tope cruza un puesto. Unidades en cm, origen y ejes según la sección 3. Cada rectángulo es `[x0, y0, x1, y1]`.

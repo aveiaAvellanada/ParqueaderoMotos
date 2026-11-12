@@ -14,13 +14,18 @@ from pathlib import Path
 TERRENO_LADO = 400000         # plano de 4 km centrado en el lote: el borde queda bajo el horizonte de cualquier vista
 TERRENO_Z = -2                # bajo el piso del lote (Z = 0) para no pelear con él
 
-# --- Caseta (Camilo: empieza en (-1, 13), 4 m de ancho y 5 m de largo; forma según su foto) ----
-# Paredes de x0 a x1 (ancho, Oeste-Este) y de y0 a y1 (largo, Norte-Sur). Techo de dos aguas con la cumbrera
-# Norte-Sur; el alero Este es largo y cubre la placa del frente, como en la foto. Alturas estimadas de la foto
-# (la puerta mide ~2/3 de la altura del alero).
-CASETA = dict(x0=-500, x1=-100, y0=1300, y1=1800, alto=300, cumbrera=380,
-              alero_este=120, alero_oeste=40, alero_norte=40, alero_sur=40,
-              placa=dict(x0=-520, x1=-50, y0=1220, y1=1820, alto=12))
+# --- Caseta ------------------------------------------------------------------------------------
+# Paredes de x0 a x1 (ancho, Oeste-Este) y de y0 a y1 (largo, Norte-Sur); alto: donde el techo cruza la línea de las
+# paredes Este y Oeste. Techo de dos aguas de lámina metálica trapezoidal, con la cumbrera Norte-Sur y un porche al
+# Norte (la foto de Camilo, docs/referencias/caseta_foto.webp). Desde el 2026-11-11, medida en el video con la
+# calibración de las cámaras reales: alero Este en x = -143 a 3,26 m (rayos de las dos cámaras), cumbrera a ~4,55 m,
+# techo de y = 1280 a 2150 y paredes de y = 1432 a 2068 (cámara 3, bordes del grafiti de la pared Este). El ancho de 4 m es el que dio Camilo; con él la
+# pared Este queda a 80 cm del alero (asumido: ninguna cámara la ve de frente). En el techo, una varilla de ~1 m
+# (cámara 1).
+CASETA = dict(x0=-623, x1=-223, y0=1432, y1=2068, alto=363, cumbrera=455,
+              alero_este=80, alero_oeste=40, alero_norte=152, alero_sur=82,
+              placa=dict(x0=-643, x1=-203, y0=1295, y1=2095, alto=12),
+              varilla=dict(x=-235, y=1655, arriba=457, lado=3))
 
 
 def caseta_caja():
@@ -68,7 +73,20 @@ REFLECTOR_TEMPERATURA = 6000  # K, luz blanca
 REFLECTOR_CONOS = (40.0, 60.0)  # semiángulos interior y exterior (haz de ~120°, típico de reflector LED)
 REFLECTOR_ALCANCE = 4000      # cm (radio de atenuación)
 
-POSTES = [  # yaw/pitch iniciales de la cámara: hacia el centro del lote (cobertura_camaras.py los ajusta)
+# Desde el 2026-11-11 las cámaras A y C son las reales 1 y 3 (pipeline/camaras_reales.json, calibradas con el video del
+# 2026-11-09): el lente queda donde está el de la real, con su giro (también el roll), y el poste detrás, a
+# CAMARA_ADELANTE. La 1 está en un poste junto al extremo Norte de la caseta (se ve en la cámara 3). La B todavía no
+# existe en el lote real: se queda en su poste y cobertura_camaras.py la apunta.
+RUTA_CAMARAS_REALES = Path(__file__).resolve().parent.parent / "pipeline" / "camaras_reales.json"
+
+
+def camaras_reales():
+    """{letra del simulador: calibración de la cámara real que le corresponde}."""
+    datos = json.loads(RUTA_CAMARAS_REALES.read_text(encoding="utf-8"))
+    return {v["parecida"]: dict(v, nombre=k) for k, v in datos.items() if not k.startswith("_") and v.get("parecida")}
+
+
+POSTES = [  # yaw/pitch iniciales de la cámara: hacia el centro del lote (cobertura_camaras.py ajusta las que no son reales)
     dict(poste="Poste_A", camara="CamaraVigilancia_A", reflector="Reflector_A", numero=1, x=-100, y=1200, alto=1000,
          yaw_reflector=0.0),
     dict(poste="Poste_B", camara="CamaraVigilancia_B", reflector="Reflector_B", numero=2, x=-100, y=3100, alto=1200,
@@ -76,7 +94,18 @@ POSTES = [  # yaw/pitch iniciales de la cámara: hacia el centro del lote (cober
     dict(poste="Poste_C", camara="CamaraVigilancia_C", reflector="Reflector_C", numero=3, x=2807, y=1188, alto=1000,
          yaw_reflector=180.0),
 ]
+# El poste de la cámara 1 se ve en la cámara 3 justo al Norte del techo de la caseta: está más atrás que los 25 cm de
+# CAMARA_ADELANTE (sobre el rayo de la cámara 3 y fuera del techo), así que la cámara va en un brazo de ~1,6 m.
+POSTE_REAL = {"A": (-390.0, 1268.0)}
 for _p in POSTES:
+    _real = camaras_reales().get(_p["camara"][-1])
+    if _real:
+        (_lx, _ly, _lz), (_pitch, _yaw, _roll) = _real["ubicacion"], _real["rotacion"]
+        _x, _y = POSTE_REAL.get(_p["camara"][-1], (_lx - CAMARA_ADELANTE * math.cos(math.radians(_yaw)),
+                                                     _ly - CAMARA_ADELANTE * math.sin(math.radians(_yaw))))
+        _p.update(real=_real["nombre"], x=round(_x, 1), y=round(_y, 1),
+                  alto=round(_lz + CAMARA_BAJO_REFLECTOR + REFLECTOR_BAJO_PUNTA, 1),
+                  lente=(_lx, _ly, _lz), rotacion_real=(_pitch, _yaw, _roll))
     _p["z_reflector"] = _p["alto"] - REFLECTOR_BAJO_PUNTA
     _p["z_camara"] = _p["z_reflector"] - CAMARA_BAJO_REFLECTOR
     _dx, _dy = CENTRO_LOTE[0] - _p["x"], CENTRO_LOTE[1] - _p["y"]
@@ -86,18 +115,23 @@ RUTA_CAMARAS_AJUSTADAS = Path(__file__).resolve().parent / "datos" / "camaras_aj
 
 
 def camaras():
-    """Postes con la pose de su cámara: la ajustada (Scripts/cobertura_camaras.py) si existe y corresponde a la
-    posición actual del poste; si no, la inicial."""
+    """Postes con la pose de su cámara (lente en cx, cy, cz; yaw, pitch, roll). Las reales, con su calibración; las
+    otras, con la ajustada (Scripts/cobertura_camaras.py) si existe y corresponde a la posición actual del poste, y si
+    no, con la inicial."""
     ajustes = json.loads(RUTA_CAMARAS_AJUSTADAS.read_text(encoding="utf-8")) if RUTA_CAMARAS_AJUSTADAS.exists() else {}
     out = []
     for p in POSTES:
+        if p.get("real"):
+            (cx, cy, cz), (pitch, yaw, roll) = p["lente"], p["rotacion_real"]
+            out.append(dict(p, yaw=yaw, pitch=pitch, roll=roll, cx=cx, cy=cy, cz=cz))
+            continue
         a = ajustes.get(p["camara"], {})
         if a.get("poste_xyz") != [p["x"], p["y"], p["z_camara"]]:
             a = {}
         yaw, pitch = a.get("yaw", p["yaw0"]), a.get("pitch", p["pitch0"])
         cx = p["x"] + CAMARA_ADELANTE * math.cos(math.radians(yaw))
         cy = p["y"] + CAMARA_ADELANTE * math.sin(math.radians(yaw))
-        out.append(dict(p, yaw=yaw, pitch=pitch, cx=cx, cy=cy, cz=p["z_camara"]))
+        out.append(dict(p, yaw=yaw, pitch=pitch, roll=0.0, cx=cx, cy=cy, cz=p["z_camara"]))
     return out
 
 
@@ -122,8 +156,11 @@ SEMILLA = 2026
 # (número, x, y) en cm, marcados por Camilo. Árboles 1-3 con alto y radio de copa dados por él.
 ARBOLES_MARCADOS = [
     (1, -257, 798), (2, -299, 3096), (3, 248, -203), (4, 2038, -196), (5, 2510, -186), (6, 2801, 176),
-    (7, 2788, 680), (8, 2805, 1467), (9, 1401, 4621), (10, 800, 4618), (11, 354, 4624), (12, -129, 4611),
+    (7, 2788, 680), (8, 3400, 1467), (9, 1401, 4621), (10, 800, 4618), (11, 354, 4624), (12, -129, 4611),
 ]
+# El árbol 8 lo marcó Camilo en (2805, 1467), pero ahí quedaría delante de la cámara real 3 (en (3228, 1292), 6 m al Este
+# del lote), tapando el centro de su imagen, y en el video no hay ningún árbol: se corrió 6 m al Este, detrás de su
+# poste (2026-11-11).
 ARBOLES_DADOS = {
     1: dict(alto=1200, radio=400, modelo="jabami_anime_tree_v2", yaw=35.0),
     2: dict(alto=800, radio=300, modelo="jabami_anime_tree_v3", yaw=200.0,

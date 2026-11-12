@@ -92,17 +92,17 @@ INTENTOS_RUIDO = 50
 # puesto queda mal puesta (torcida, salida hacia el pasillo o montada sobre la línea) y hay unas pocas fuera de los
 # puestos: parqueadas en mitad de un pasillo, andando con su piloto por la derecha, o empujadas a mano.
 MAL_PUESTAS = (0.03, 0.10)    # fracción de las motos en puesto
-EN_PASILLO = (0, 4)           # parqueadas en mitad de un pasillo o de la franja oeste
+EN_PASILLO = (0, 4)           # parqueadas en mitad de un pasillo
 CIRCULANDO = (0, 3)           # andando, con piloto
 EMPUJADAS = (0, 1)            # a mano, con la persona al lado
 INTENTOS_DESORDEN = 40
 SEPARACION = 5.0              # cm libres entre motos
 CARRIL = 52.0                 # cm del centro del pasillo al eje de cada carril
-X_FRANJA_OESTE = 107.0        # centro de la franja oeste (0 a 215 cm)
 ENTRADA_X = (-1250.0, -60.0)  # tramo del ramal de entrada donde pueden aparecer motos andando
 # Actores que pueden salir de su puesto: su stencil es único ((id - 1) % 255 + 1 se repite de 256 en adelante), así que
-# no se confunden con otra moto aunque queden en cualquier parte del lote.
-ACTORES_LIBRES = range(86, 256)
+# no se confunden con otra moto aunque queden en cualquier parte del lote. Con 364 puestos son los 110 a 255.
+N_PUESTOS = 364
+ACTORES_LIBRES = range(N_PUESTOS - 254, 256)
 # Una moto parqueada queda recostada sobre la pata lateral, que siempre va a su izquierda. Las que se mueven van
 # derechas, y también las que alguien sostiene (personas.enderezar_motos) o las que están en el soporte central, que es
 # lo normal en un scooter.
@@ -235,14 +235,12 @@ def poner_torcida(rng, p):
 
 
 def lugar_en_pasillo(rng, bandas, lx, ly):
-    """Sitio al azar en mitad de un pasillo o de la franja oeste: (x, y, yaw)."""
-    if rng.random() < 0.25:     # franja oeste, entre las dos filas sencillas
-        yaw = rng.choice((90, -90)) + rng.uniform(-30, 30)
-        return X_FRANJA_OESTE + rng.uniform(-45, 45), rng.uniform(bandas[0][0], bandas[-1][1]), yaw
+    """Sitio al azar en mitad de un pasillo: (x, y, yaw). Las filas dobles del lote real van de borde a borde, así que
+    no hay franja libre al oeste como en el primer layout."""
     y0, y1 = rng.choice(bandas)
     forma = rng.random()
     yaw = rng.choice((0, 180)) + (rng.uniform(-25, 25) if forma < 0.7 else rng.uniform(-70, 70))
-    return rng.uniform(280, lx - 150), (y0 + y1) / 2 + rng.uniform(-45, 45), yaw
+    return rng.uniform(150, lx - 150), (y0 + y1) / 2 + rng.uniform(-45, 45), yaw
 
 
 def lugar_en_carril(rng, bandas, lx, ly, y_entrada, carril_ramal):
@@ -252,14 +250,10 @@ def lugar_en_carril(rng, bandas, lx, ly, y_entrada, carril_ramal):
         este = rng.random() < 0.5
         y = y_entrada + (carril_ramal if este else -carril_ramal) + rng.uniform(-30, 30)
         return rng.uniform(*ENTRADA_X), y, (0 if este else 180) + rng.uniform(-4, 4)
-    if r < 0.35:                # franja oeste: hacia el Sur la derecha es el Oeste
-        sur = rng.random() < 0.5
-        x = X_FRANJA_OESTE + (-CARRIL if sur else CARRIL)
-        return x, rng.uniform(bandas[0][0], bandas[-1][1]), (90 if sur else -90) + rng.uniform(-4, 4)
     y0, y1 = rng.choice(bandas)  # pasillo: hacia el Este la derecha es el Sur
     este = rng.random() < 0.5
     y = (y0 + y1) / 2 + (CARRIL if este else -CARRIL)
-    return rng.uniform(280, lx - 180), y, (0 if este else 180) + rng.uniform(-4, 4)
+    return rng.uniform(180, lx - 180), y, (0 if este else 180) + rng.uniform(-4, 4)
 
 
 def color_moto(rng):
