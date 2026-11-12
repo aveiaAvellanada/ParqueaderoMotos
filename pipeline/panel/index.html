@@ -19,6 +19,7 @@
   --duda: #f0be00;
   --tinta: #16191b;
   --con-moto: #6d7479;
+  --sin-camara: #9aa1a5;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -88,6 +89,8 @@ footer { font-size: 12px; color: var(--niebla); text-align: center; padding: 3px
 .mapa .ocupado { fill: var(--ocupado); }
 .mapa .ocupado + text { fill: #fff; }
 .mapa .sin_confirmar { fill: var(--duda); }
+.mapa .sin_camara { fill: var(--sin-camara); }
+.mapa .sin-camara { opacity: .4; }
 .mapa .falla { stroke: var(--tinta); stroke-width: 26; }
 .mapa .moto-fuera { fill: var(--tinta); stroke: #fff; stroke-width: 8; }
 .mapa .moto-mano { fill: var(--senal); stroke: #fff; stroke-width: 8; }
@@ -101,6 +104,8 @@ footer { font-size: 12px; color: var(--niebla); text-align: center; padding: 3px
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .cuatro { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .cuatro button { padding: 4px 0; }
+#vistas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+#vistas button { padding: 4px 0; }
 #conexion { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
 #conexion-texto { font-size: 13px; }
 #conexion-texto::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; background: var(--color, var(--niebla)); }
@@ -147,6 +152,7 @@ body[data-tamano=resultado] #escena { display: none; }
 .senal[data-estado=libre] { --fondo: var(--libre); --letra: var(--tinta); }
 .senal[data-estado=ocupado] { --fondo: var(--ocupado); --letra: #fff; }
 .senal[data-estado=sin_confirmar] { --fondo: var(--duda); --letra: var(--tinta); }
+.senal[data-estado=sin_camara] { --fondo: var(--sin-camara); --letra: var(--tinta); }
 .senal > div { border: 4px solid var(--letra); border-radius: 15px; padding: 8px 16px 12px; }
 #senal-rotulo { font-size: 17px; }
 #senal-numero { font-size: 92px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
@@ -157,6 +163,8 @@ body[data-tamano=resultado] #escena { display: none; }
 .marca.acierto { background: var(--libre); }
 .marca.falla { background: var(--ocupado); color: #fff; }
 .marca.duda { background: var(--duda); }
+.marca.sin_camara { background: var(--sin-camara); }
+#puesto-nota { font-size: 13px; color: var(--duda); margin: 0; }
 .filas { display: grid; gap: 3px; font-size: 14px; }
 .filas button, .filas .fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; text-align: left; align-items: center; padding: 3px 6px; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
@@ -168,8 +176,8 @@ td:first-child { text-align: left; padding-left: 0; }
 #centro { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 8px; }
 #grande { min-height: 0; display: flex; justify-content: center; align-items: center; }
 #grande img { max-width: 100%; max-height: 100%; display: block; border-radius: 3px; }
-#camaras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-#camaras button { padding: 3px; text-align: left; display: grid; gap: 3px; font-size: 14px; line-height: 1.2; }
+#camaras { display: flex; justify-content: center; gap: 8px; }
+#camaras button { flex: 0 1 calc((100% - 16px) / 3); min-width: 0; padding: 3px; text-align: left; display: grid; gap: 3px; font-size: 14px; line-height: 1.2; }
 #camaras img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
 #camaras button.activo { background: var(--asfalto-claro); color: var(--pintura); border-color: var(--pintura); }
 #camaras small { font-size: 13px; color: var(--niebla); }
@@ -211,6 +219,7 @@ dialog form { display: flex; gap: 8px; justify-content: flex-end; }
       <span style="--color:var(--con-moto)">Con moto</span>
       <span style="--color:var(--senal)">Puesta a mano</span>
       <span style="--color:repeating-linear-gradient(45deg,#fbfbf9 0 3px,#6d7479 3px 6px)">Ya no cabe otra</span>
+      <span style="--color:rgba(251,251,249,.4)">Ninguna cámara lo ve</span>
     </div>
     <button id="aqui" class="principal" hidden data-accion>Poner moto aquí</button>
     <button id="abrir-controles">Abrir controles</button>
@@ -238,11 +247,12 @@ dialog form { display: flex; gap: 8px; justify-content: flex-end; }
 
     <section aria-label="Moto en un puesto">
       <div class="dos">
-        <label>Puesto <input id="puesto" type="number" min="1" max="340" placeholder="1 a 340"></label>
+        <label>Puesto <input id="puesto" type="number" min="1" max="364" placeholder="1 a 364"></label>
         <label>Mover hacia
           <span class="dos"><button id="hacia-izq" class="activo" aria-label="Hacia la izquierda del mapa" data-lado>←</button><button id="hacia-der" aria-label="Hacia la derecha del mapa" data-lado>→</button></span>
         </label>
       </div>
+      <p id="puesto-nota" hidden></p>
       <div class="cuatro" id="colocaciones" role="group" aria-label="Colocación de la moto">
         <button class="coloc activo" data-coloc="bien" aria-label="Bien puesta"><svg viewBox="0 0 26 40"><rect class="linea" x="3" y="3" width="20" height="34"/><rect class="moto" x="9.5" y="8" width="7" height="24" rx="3.5"/></svg></button>
         <button class="coloc" data-coloc="torcida" aria-label="Torcida"><svg viewBox="0 0 26 40"><rect class="linea" x="3" y="3" width="20" height="34"/><rect class="moto" x="9.5" y="8" width="7" height="24" rx="3.5" transform="rotate(22 13 20)"/></svg></button>
@@ -258,11 +268,8 @@ dialog form { display: flex; gap: 8px; justify-content: flex-end; }
 
     <section aria-label="Vista de Unreal">
       <h2>Vista de Unreal</h2>
-      <div class="cuatro" id="vistas">
+      <div id="vistas">
         <button data-vista="general" data-accion>Todo</button>
-        <button data-vista="A" data-accion>A</button>
-        <button data-vista="B" data-accion>B</button>
-        <button data-vista="C" data-accion>C</button>
       </div>
     </section>
 
@@ -336,9 +343,9 @@ const ORDEN = ["escena", "camaras", "yolo", "puestos"];
 const OPERACIONES = { conectar: "Preparando Unreal", aplicar: "Aplicando la escena en Unreal", vista: "Moviendo la vista", terminar: "Devolviendo Unreal a la vista normal" };
 const CLIMAS = { despejado: "Despejado", parcialmente_nublado: "Parcialmente nublado", nublado: "Nublado", lluvia_ligera: "Lluvia ligera", lluvia_fuerte: "Lluvia fuerte" };
 const COLOCACIONES = { bien: "Bien puesta", torcida: "Torcida", afuera: "Salida hacia el pasillo", sobre_linea: "Sobre la línea" };
-const ESTADOS = { libre: "Libre", ocupado: "Ocupado", sin_confirmar: "Sin confirmar" };
+const ESTADOS = { libre: "Libre", ocupado: "Ocupado", sin_confirmar: "Sin confirmar", sin_camara: "Sin cámara" };
 const VERDADES = { libre: "libre", ocupado: "ocupado", invadido: "invadido: ya no cabe otra moto" };
-const CALIFICACIONES = { acierto: "Acierto", falla: "Falla", duda: "Duda" };
+const CALIFICACIONES = { acierto: "Acierto", falla: "Falla", duda: "Duda", sin_camara: "Sin cámara" };
 const CONEXION = { listo: ["Unreal listo", "var(--libre)"], conectando: ["Conectando con Unreal", "var(--duda)"], sin_conexion: ["Sin Unreal", "var(--ocupado)"] };
 
 const app = {
@@ -415,15 +422,22 @@ function armarMapa(svg) {
   svg.addEventListener("mouseleave", () => { $("#rotulo").hidden = true; });
 }
 
+function dicho(fila) {
+  return fila.estado === "sin_camara" ? "ninguna cámara lo ve" : `dijo ${ESTADOS[fila.estado].toLowerCase()}`;
+}
+
+function quienLoVe(n) {
+  return n === 0 ? "ninguna cámara lo ve" : n === 1 ? "lo ve 1 cámara" : `lo ven ${n} cámaras`;
+}
+
 function rotular(e, svg) {
   const rotulo = $("#rotulo");
   const id = Number(e.target.dataset?.id);
   if (!id) { rotulo.hidden = true; return; }
-  const n = puestoDe(id).camaras;
-  rotulo.textContent = `Puesto ${id}: ${n === 1 ? "lo ve 1 cámara" : `lo ven ${n} cámaras`}`;
+  rotulo.textContent = `Puesto ${id}: ${quienLoVe(puestoDe(id).camaras)}`;
   if (svg.id === "mapa-ronda" && app.ronda) {
     const f = app.ronda.puestos.find(q => q.id === id);
-    rotulo.textContent += `. Dijo ${ESTADOS[f.estado].toLowerCase()}, había ${VERDADES[f.verdad]}`;
+    rotulo.textContent += f.estado === "sin_camara" ? `. Había ${VERDADES[f.verdad]}` : `. Dijo ${ESTADOS[f.estado].toLowerCase()}, había ${VERDADES[f.verdad]}`;
   }
   rotulo.hidden = false;
   rotulo.style.left = `${Math.min(e.clientX + 14, innerWidth - rotulo.offsetWidth - 6)}px`;
@@ -443,6 +457,7 @@ function pintarPlan(e) {
   e.verdad.forEach((v, k) => {
     const id = app.plano.puestos[k].id;
     const clases = [e.manuales.includes(id) ? "manual" : v === "ocupado" ? "con_moto" : v === "invadido" ? "invadido" : "vacio"];
+    if (!app.plano.puestos[k].camaras) clases.push("sin-camara");
     if (id === app.elegido) clases.push("elegido");
     rectos.mapa.get(id).setAttribute("class", clases.join(" "));
   });
@@ -454,6 +469,9 @@ function pintarPlan(e) {
 function elegir(id) {
   app.elegido = id;
   if ($("#puesto").value !== String(id ?? "")) $("#puesto").value = id ?? "";
+  const ciego = id && puestoDe(id) && !puestoDe(id).camaras;
+  $("#puesto-nota").textContent = ciego ? `Ninguna cámara ve el puesto ${id}: el modelo no lo puede leer` : "";
+  $("#puesto-nota").hidden = !ciego;
   soltarAguja();
   if (app.estado) { pintarPlan(app.estado); pintarControles(app.estado); }
 }
@@ -618,11 +636,13 @@ function pintarSenal(fila) {
   app.fila = fila;
   if (fila) {
     const n = puestoDe(fila.puesto).camaras;
+    const ciego = fila.estado === "sin_camara";
     senal.dataset.estado = fila.estado;
     $("#senal-rotulo").textContent = "Puesto";
     $("#senal-numero").textContent = fila.puesto;
-    $("#senal-dice").textContent = `El modelo dice: ${ESTADOS[fila.estado].toLowerCase()}`;
-    $("#senal-prob").textContent = `${numero(100 * fila.prob, 1)} % de que haya moto. ${n === 1 ? "Lo ve 1 cámara" : `Lo ven ${n} cámaras`}`;
+    $("#senal-dice").textContent = ciego ? "Ninguna cámara lo ve" : `El modelo dice: ${ESTADOS[fila.estado].toLowerCase()}`;
+    $("#senal-prob").textContent = ciego ? "El modelo no lo puede leer: no se califica"
+      : `${numero(100 * fila.prob, 1)} % de que haya moto. ${quienLoVe(n).replace(/^./, l => l.toUpperCase())}`;
     const veredicto = $("#veredicto");
     veredicto.replaceChildren(html("span", `Había ${VERDADES[fila.verdad]}`), html("span", CALIFICACIONES[fila.calificacion], `marca ${fila.calificacion}`));
   } else {
@@ -634,7 +654,7 @@ function pintarSenal(fila) {
     $("#veredicto").replaceChildren();
   }
   const conVotos = fila?.camaras;
-  $("#camaras").replaceChildren(...["A", "B", "C"].map(c => {
+  $("#camaras").replaceChildren(...app.plano.camaras.map(c => {
     const boton = html("button");
     if (c === app.camara) boton.classList.add("activo");
     const img = html("img");
@@ -655,7 +675,7 @@ function pintarSenal(fila) {
 
 function filaResumen(fila) {
   const boton = html("button");
-  boton.append(html("span", `Puesto ${fila.puesto}: dijo ${ESTADOS[fila.estado].toLowerCase()}`), html("span", CALIFICACIONES[fila.calificacion], `marca ${fila.calificacion}`));
+  boton.append(html("span", `Puesto ${fila.puesto}: ${dicho(fila)}`), html("span", CALIFICACIONES[fila.calificacion], `marca ${fila.calificacion}`));
   boton.addEventListener("click", () => pintarSenal(fila));
   return boton;
 }
@@ -671,6 +691,7 @@ function pintarLote(r) {
     ["Ya no cabe otra", "", numero(v.invadidos)],
     ["Motos", numero(l.motos), numero(v.motos)],
     ["Motos fuera de puesto", numero(l.motos_fuera_de_puesto), numero(v.fuera_de_puesto)]];
+  if (l.sin_camara) filas.push(["Sin cámara (no se cuentan)", numero(l.sin_camara), `${numero(v.libres_sin_camara ?? 0)} libres`]);
   filas.forEach((f, i) => {
     const tr = html("tr");
     f.forEach(c => tr.append(html(i ? "td" : "th", c)));
@@ -683,6 +704,10 @@ function pintarMapaRonda(r) {
   for (const f of r.puestos) rectos["mapa-ronda"].get(f.id).setAttribute("class", `${f.estado}${f.calificacion === "falla" ? " falla" : ""}`);
   const marcas = r.fuera_de_puesto.map(m => ({ cx: 100 * m.x_m, cy: 100 * m.y_m, r: 38, class: "moto-fuera" }));
   pintarEncima($("#mapa-ronda"), marcas);
+}
+
+function textoConteo(c) {
+  return `${plural(c.aciertos, "acierto", "aciertos")}, ${plural(c.fallas, "falla", "fallas")}, ${plural(c.dudas, "duda", "dudas")}`;
 }
 
 function pintarRonda(r) {
@@ -705,7 +730,7 @@ function pintarRonda(r) {
   $("#vecinos").replaceChildren(...(r.vecinos.length ? [html("h2", "Puestos donde ya no cabe otra moto")] : []), ...r.vecinos.map(filaResumen));
   $("#avisos-ronda").replaceChildren(...r.avisos.map(a => html("p", a[0].toUpperCase() + a.slice(1))));
   const c = r.conteo;
-  $("#conteo").textContent = `En los 340 puestos: ${plural(c.aciertos, "acierto", "aciertos")}, ${plural(c.fallas, "falla", "fallas")}, ${plural(c.dudas, "duda", "dudas")}`;
+  $("#conteo").textContent = `${c.vistos ? `En los ${numero(c.vistos)} puestos que ven las cámaras` : "En los 364 puestos"}: ${textoConteo(c)}`;
   pintarMapaRonda(r);
 }
 
@@ -723,10 +748,10 @@ async function abrirRonda(id) {
 async function abrirHistorial() {
   const rondas = await pedir("/api/rondas");
   const inicio = app.estado?.inicio ?? "";
-  const suma = { acierto: 0, falla: 0, duda: 0 };
+  const suma = { acierto: 0, falla: 0, duda: 0, sin_camara: 0 };
   const tabla = html("table");
   const cabeza = html("tr");
-  for (const t of ["Ronda", "Escena", "Pregunta", "Respuesta", "En los 340 puestos"]) cabeza.append(html("th", t));
+  for (const t of ["Ronda", "Escena", "Pregunta", "Respuesta", "En los puestos vistos"]) cabeza.append(html("th", t));
   tabla.append(cabeza);
   for (const r of rondas) {
     const pregunta = r.respuestas[0] ?? r.pasillo.at(-1);
@@ -740,11 +765,12 @@ async function abrirHistorial() {
     const respuesta = html("td");
     if (a) respuesta.append(html("span", CALIFICACIONES[a.calificacion], `marca ${a.calificacion}`));
     tr.append(celda, html("td", `${r.semilla}, ${r.clima.hora}, ${nombreClima(r.clima.clima)}`),
-      html("td", a ? `Puesto ${a.puesto}: dijo ${ESTADOS[a.estado].toLowerCase()}` : "Solo el lote"), respuesta,
-      html("td", `${plural(r.conteo.aciertos, "acierto", "aciertos")}, ${plural(r.conteo.fallas, "falla", "fallas")}, ${plural(r.conteo.dudas, "duda", "dudas")}`));
+      html("td", a ? `Puesto ${a.puesto}: ${dicho(a)}` : "Solo el lote"), respuesta,
+      html("td", textoConteo(r.conteo)));
     tabla.append(tr);
   }
-  const titulo = `En esta demostración: ${plural(suma.acierto, "acierto", "aciertos")}, ${plural(suma.falla, "falla", "fallas")}, ${plural(suma.duda, "duda", "dudas")}`;
+  const titulo = `En esta demostración: ${plural(suma.acierto, "acierto", "aciertos")}, ${plural(suma.falla, "falla", "fallas")}, ${plural(suma.duda, "duda", "dudas")}`
+    + (suma.sin_camara ? `, ${numero(suma.sin_camara)} sin cámara` : "");
   const vacio = "Todavía no hay rondas guardadas. Pregúntale al modelo para crear la primera.";
   const h = $("#historial");
   h.replaceChildren(html("h2", titulo), rondas.length ? tabla : html("p", vacio));
@@ -784,6 +810,15 @@ function vigilar() {
 
 /* ---- Arranque ---- */
 
+function armarVistas() {
+  for (const c of app.plano.camaras) {
+    const boton = html("button", c);
+    boton.dataset.vista = c;
+    boton.setAttribute("data-accion", "");
+    $("#vistas").append(boton);
+  }
+}
+
 function conectarControles() {
   $("#mapa").addEventListener("click", clicEnMapa);
   $("#mapa-ronda").addEventListener("click", e => {
@@ -811,7 +846,7 @@ function conectarControles() {
       if (app.estado?.unreal === "listo" && !app.estado.ocupado) irA(`puesto:${id}`);
     } else {
       elegir(null);
-      app.errorLocal = texto ? "El puesto debe ser un número de 1 a 340" : null;
+      app.errorLocal = texto ? "El puesto debe ser un número de 1 a 364" : null;
       pintarAvisos();
     }
   });
@@ -865,6 +900,7 @@ async function arrancar() {
       await new Promise(r => setTimeout(r, 1500));
     }
   }
+  armarVistas();
   conectarControles();
   armarMapa($("#mapa"));
   armarMapa($("#mapa-ronda"));

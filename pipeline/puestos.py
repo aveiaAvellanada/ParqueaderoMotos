@@ -1,11 +1,13 @@
-"""De las detecciones de YOLO a los puestos: cuáles están libres, juntando las 3 cámaras.
+"""De las detecciones de YOLO a los puestos: cuáles están libres, juntando las cámaras (desde el 2026-11-11, A y C:
+las que existen en el lote real).
 
-1. Calibración (Vista): con la pose y el lente de cada cámara se calcula la caja en la que se vería una moto en cada
-   puesto, y la homografía de OpenCV entre la imagen y el piso.
+1. Calibración (Vista): con la pose y el modelo de cada cámara (modelo_camara: FOV, centro óptico y lente) se calcula
+   la caja en la que se vería una moto en cada puesto, y la homografía de OpenCV entre la imagen y el piso.
 2. Voto de cada cámara (rasgos): compara sus detecciones con esas cajas. Si ve una moto, cuenta qué tan bien encaja; si
    no, si el puesto estaba tapado, lejos o a oscuras.
-3. Unión (probabilidad): suma los votos de las 3 cámaras con los pesos aprendidos en validación (pesos_puestos.json) y
-   da la probabilidad de que el puesto esté ocupado: ocupado, libre o sin confirmar (clasificar).
+3. Unión (probabilidad): suma los votos de las cámaras con los pesos aprendidos en validación (pesos_puestos.json) y
+   da la probabilidad de que el puesto esté ocupado: ocupado, libre o sin confirmar (clasificar). Un puesto que no ve
+   ninguna cámara queda sin cámara y no se cuenta ni libre ni ocupado (con A y C son 86 de 364).
 4. Motos fuera de puesto (motos_fuera): las detecciones que no encajan se llevan al piso y se unen entre cámaras.
 5. Tiempo (Seguimiento): suaviza la probabilidad y solo cambia un puesto si el cambio se mantiene unos segundos.
 """
@@ -20,14 +22,17 @@ import numpy as np
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-from anotacion import ALTO, ANCHO, FOV_H, Camara  # noqa: E402
-from aspecto_camara import LENTES, Lente  # noqa: E402
+import modelo_camara as mc  # noqa: E402
+from anotacion import ALTO, ANCHO  # noqa: E402
+from entorno_parqueadero import camaras as camaras_entorno  # noqa: E402
 from layout_parqueadero import build_layout  # noqa: E402
 
-LIBRE, OCUPADO, SIN_CONFIRMAR = "libre", "ocupado", "sin_confirmar"
-CAMARAS = {"A": dict(ubicacion=(-81.96, 1217.3, 550.0), rotacion=(-29.0, 43.8, 0.0)),
-           "B": dict(ubicacion=(-80.71, 3084.1, 750.0), rotacion=(-36.0, -39.5, 0.0)),
-           "C": dict(ubicacion=(2783.8, 1197.32, 550.0), rotacion=(-25.0, 158.1, 0.0))}     # calibración fija (cm y grados)
+LIBRE, OCUPADO, SIN_CONFIRMAR, SIN_CAMARA = "libre", "ocupado", "sin_confirmar", "sin_camara"
+# Calibración fija (cm y grados): la pose de los actores CamaraVigilancia_* del nivel. Desde el 2026-11-11 A y C son
+# las cámaras reales 1 y 3 (camaras_reales.json) y B la apunta cobertura_camaras.py.
+CAMARAS = {p["camara"][-1]: dict(ubicacion=(p["cx"], p["cy"], p["cz"]), rotacion=(p["pitch"], p["yaw"], p["roll"]))
+           for p in camaras_entorno()}
+CAMARAS_LOTE = ("A", "C")       # las cámaras reales 1 y 3: B solo existe en el simulador y desde el 2026-11-11 no se usa
 ARCHIVO_PESOS = AQUI / "pesos_puestos.json"
 UMBRAL_LIBRE, UMBRAL_OCUPADO = 0.2, 0.8     # entre los dos, el puesto queda sin confirmar
 LUZ_LIBRE = 15                  # brillo mínimo (0-255) para afirmar que un puesto está libre
@@ -37,7 +42,7 @@ MARGEN_FUERA = 30.0             # cm que debe alejarse de todo puesto
 RADIO_UNION = 200.0             # cm: dos cámaras que ven una moto a esta distancia ven la misma
 LECTURAS_MEDIANA = 5            # lecturas seguidas que se comparan: hasta dos equivocadas no cambian un puesto
 ESCALA_MAPA = 0.3               # píxeles por cm en el mapa
-COLORES = {LIBRE: (90, 190, 70), OCUPADO: (60, 60, 215), SIN_CONFIRMAR: (0, 190, 240)}
+COLORES = {LIBRE: (90, 190, 70), OCUPADO: (60, 60, 215), SIN_CONFIRMAR: (0, 190, 240), SIN_CAMARA: (190, 190, 190)}
 
 MOTO = ((180.0, 20.0, 70.0), (110.0, 50.0, 120.0))     # moto típica: ruedas y cuerpo (largo, ancho y alto en cm)
 COBERTURA_MIN = 0.4             # parte de la caja esperada que debe caer en la imagen para que la cámara cubra el puesto
@@ -51,19 +56,11 @@ CONF_ALINEAR = 0.5              # confianza mínima de las motos que sirven de r
 ALINEAR_MIN = 8                 # con menos referencias se queda la calibración fija
 ALINEAR_BUSQUEDA = ((0.3, 3), (0.1, 2))     # (paso en grados, pasos a cada lado): primero grueso, después fino
 
-_lentes = {}
 _vecinos = None
 
 
-def lente(nombre):
-    """Lente de una cámara. Crearlo cuesta: se guarda."""
-    if nombre not in _lentes:
-        _lentes[nombre] = Lente(*LENTES[nombre])
-    return _lentes[nombre]
-
-
 def mapa_puestos():
-    """Los 340 puestos del layout, en orden de id."""
+    """Los 364 puestos del layout, en orden de id."""
     return build_layout()["puestos"]
 
 
@@ -80,18 +77,26 @@ def caja_moto(puesto, moto=MOTO, salida=0.0):
 
 
 class Vista:
-    """Una cámara calibrada: dónde se ve cada puesto y cómo pasar de píxel a piso."""
+    """Una cámara calibrada: dónde se ve cada puesto y cómo pasar de píxel a piso.
 
-    def __init__(self, nombre, ubicacion, rotacion, fov_h, puestos, moto=MOTO):
-        self.nombre, self.ubicacion, self.rotacion, self.fov_h = nombre, ubicacion, tuple(rotacion), fov_h
-        self.lente = lente(nombre)
+    modelo: modelo_camara.ModeloCamara (por omisión, el de la cámara con ese nombre). La cámara proyecta en el lienzo
+    (la imagen sin distorsión) y el lente lleva del lienzo a la imagen final, que es la que ve YOLO."""
+
+    def __init__(self, nombre, ubicacion, rotacion, puestos, moto=MOTO, modelo=None):
+        self.nombre, self.ubicacion, self.rotacion = nombre, tuple(ubicacion), tuple(rotacion)
+        self.modelo = modelo or mc.modelo(nombre)
+        self.lente, self.fov_h = self.modelo.lente, self.modelo.fov_h
         self.puestos = puestos
         self.esquinas = np.stack([caja_moto(p, moto) for p in puestos])
         self.esquinas_salidas = np.stack([caja_moto(p, moto, SALIDA) for p in puestos])
         self._fijar(self.rotacion)
 
+    def _camara(self, rotacion):
+        """La cámara con esa rotación (proyecta en el lienzo)."""
+        return self.modelo.camara(self.ubicacion, rotacion)
+
     def _fijar(self, rotacion):
-        self.camara = Camara(self.ubicacion, rotacion, fov_h=self.fov_h)
+        self.camara = self._camara(rotacion)
         self.cajas, self.cubre = self._cajas(self.esquinas, self.camara)
         self.cajas_salidas, _ = self._cajas(self.esquinas_salidas, self.camara)
         self.piso_a_imagen, self.imagen_a_piso = self._homografias()
@@ -103,6 +108,20 @@ class Vista:
         uv, z = self.camara.proyectar(puntos)
         return self.lente.distorsionar(uv), z
 
+    def ve_en_piso(self, xy, alto=60.0):
+        """Si la cámara ve cada punto (x, y) del piso, en cm, a `alto` cm del suelo (el cuerpo de una moto): delante de
+        ella y dentro de la imagen final. Es el lote visto para una moto fuera de puesto (los puestos usan `cubre`).
+        Antes de distorsionar se exige que el punto caiga en el lienzo: la distorsión doblaría hacia dentro puntos de
+        muy afuera."""
+        xy = np.asarray(xy, dtype=np.float64).reshape(-1, 2)
+        uv, z = self.camara.proyectar(np.column_stack([xy, np.full(len(xy), float(alto))]))
+        dentro = z >= 10
+        lienzo = getattr(self.lente, "lienzo", None)
+        if lienzo is not None:
+            dentro &= (uv[:, 0] >= 0) & (uv[:, 0] < lienzo[0]) & (uv[:, 1] >= 0) & (uv[:, 1] < lienzo[1])
+        f = self.lente.distorsionar(uv)
+        return dentro & (f[:, 0] >= 0) & (f[:, 0] < self.lente.w) & (f[:, 1] >= 0) & (f[:, 1] < self.lente.h)
+
     def _cajas(self, esquinas, camara):
         """Caja en la imagen de cada moto esperada y si la cámara cubre ese puesto."""
         n, k, _ = esquinas.shape
@@ -111,7 +130,8 @@ class Vista:
         delante = (z.reshape(n, k) >= 10).all(1)
         x0, y0 = uv.min(1).T
         x1, y1 = uv.max(1).T
-        cajas = np.column_stack([x0.clip(0, ANCHO), y0.clip(0, ALTO), x1.clip(0, ANCHO), y1.clip(0, ALTO)])
+        w, h = self.lente.w, self.lente.h
+        cajas = np.column_stack([x0.clip(0, w), y0.clip(0, h), x1.clip(0, w), y1.clip(0, h)])
         area = np.maximum(x1 - x0, 1e-6) * np.maximum(y1 - y0, 1e-6)
         cubre = delante & ((cajas[:, 2] - cajas[:, 0]) * (cajas[:, 3] - cajas[:, 1]) / area >= COBERTURA_MIN)
         cajas[~delante] = 0.0
@@ -127,7 +147,7 @@ class Vista:
         pitch, yaw, roll = self.rotacion
 
         def puntaje(giro):
-            camara = Camara(self.ubicacion, (pitch + giro[0], yaw + giro[1], roll), fov_h=self.fov_h)
+            camara = self._camara((pitch + giro[0], yaw + giro[1], roll))
             cajas, cubre = self._cajas(self.esquinas, camara)
             return iou(det, cajas[cubre]).max(1).sum()
 
@@ -141,8 +161,9 @@ class Vista:
     def _homografias(self):
         """Homografía con las esquinas de los puestos, como quien marca puntos del piso en la imagen."""
         piso = np.array([[x, y] for p in self.puestos for x in p["rect"][::2] for y in p["rect"][1::2]], dtype=np.float64)
-        uv, z = self.camara.proyectar(np.column_stack([piso, np.zeros(len(piso))]))
-        adentro = (z > 10) & (uv[:, 0] >= 0) & (uv[:, 1] >= 0) & (uv[:, 0] < ANCHO) & (uv[:, 1] < ALTO)
+        uv, z = self.camara.proyectar(np.column_stack([piso, np.zeros(len(piso))]))      # en el lienzo
+        w, h = self.camara.ancho, self.camara.alto
+        adentro = (z > 10) & (uv[:, 0] >= 0) & (uv[:, 1] >= 0) & (uv[:, 0] < w) & (uv[:, 1] < h)
         h, _ = cv2.findHomography(piso[adentro], uv[adentro])
         return h, np.linalg.inv(h)
 
@@ -301,16 +322,23 @@ def cargar_pesos():
     return {k: np.array(datos[k]) for k in ("votos", "contexto")}
 
 
-def vistas_fijas(puestos=None):
-    """Las 3 cámaras con su calibración fija."""
+def vistas_fijas(puestos=None, camaras=CAMARAS_LOTE):
+    """Las cámaras con su calibración fija, en el orden de camaras."""
     puestos = puestos or mapa_puestos()
-    return {c: Vista(c, d["ubicacion"], d["rotacion"], FOV_H, puestos) for c, d in CAMARAS.items()}
+    return {c: Vista(c, CAMARAS[c]["ubicacion"], CAMARAS[c]["rotacion"], puestos) for c in camaras}
 
 
-def clasificar(prob, luz):
-    """Estado de cada puesto según la probabilidad de que esté ocupado. Sin luz no se puede afirmar que esté libre."""
+def vistos(vistas):
+    """Los puestos que ve al menos una de las cámaras."""
+    return np.any([v.cubre for v in vistas], axis=0)
+
+
+def clasificar(prob, luz, visto=None):
+    """Estado de cada puesto según la probabilidad de que esté ocupado. Sin luz no se puede afirmar que esté libre.
+    Con visto (vistos(vistas)), el que no ve ninguna cámara queda sin cámara."""
     libre = (prob <= UMBRAL_LIBRE) & (luz >= LUZ_LIBRE)
-    return np.where(prob >= UMBRAL_OCUPADO, OCUPADO, np.where(libre, LIBRE, SIN_CONFIRMAR))
+    estados = np.where(prob >= UMBRAL_OCUPADO, OCUPADO, np.where(libre, LIBRE, SIN_CONFIRMAR))
+    return estados if visto is None else np.where(visto, estados, SIN_CAMARA)
 
 
 def luz_puestos(vistas, grises):
@@ -373,18 +401,18 @@ class Seguimiento:
         self.lecturas = deque(maxlen=lecturas)
         self.prob = None
 
-    def actualizar(self, prob, luz):
+    def actualizar(self, prob, luz, visto=None):
         """Agrega una lectura y devuelve el estado de cada puesto: el de la mediana de las últimas."""
         self.lecturas.append(prob)
         self.prob = np.median(self.lecturas, axis=0)
-        return clasificar(self.prob, luz)
+        return clasificar(self.prob, luz, visto)
 
 
 def informe(puestos, estados, prob, fuera):
     """Resumen de un instante, listo para guardar como JSON."""
     libres, ocupados = int((estados == LIBRE).sum()), int((estados == OCUPADO).sum())
     duda = estados == SIN_CONFIRMAR
-    return dict(libres=libres, ocupados=ocupados, sin_confirmar=int(duda.sum()),
+    return dict(libres=libres, ocupados=ocupados, sin_confirmar=int(duda.sum()), sin_camara=int((estados == SIN_CAMARA).sum()),
                 libres_estimados=int(round(libres + duda.sum() / 2)), motos_fuera_de_puesto=len(fuera),
                 motos=int(round(ocupados + len(fuera) + prob[duda].sum())),
                 puestos=[dict(id=p["id"], zona=p["modulo"], x_m=round(p["cx"] / 100, 2), y_m=round(p["cy"] / 100, 2),

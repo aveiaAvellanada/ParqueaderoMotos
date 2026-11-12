@@ -1,8 +1,8 @@
 """Anotación automática de las motos (sección 8 de la especificación): cámara, geometría y cajas YOLO.
 
 - Caja: los vértices reales del mesh de cada moto (no su caja global), llevados al mundo con la misma
-  colocación que usa poblar_motos.py y proyectados con el modelo de cámara (FOV horizontal 90°, 16:9);
-  se recorta al borde de la imagen.
+  colocación que usa poblar_motos.py y proyectados con el modelo de la cámara (modelo_camara: pose, FOV, centro
+  óptico y lente de la cámara real); se recorta al borde de la imagen final.
 - Visibilidad: la máscara que captura Unreal (M_MascaraMotos, generar_mascaras.py) trae en el canal rojo el
   stencil de la moto que se ve en cada píxel y en el verde el de la moto más cercana aunque la tape el
   escenario. Sobre la silueta proyectada de la moto: fracción visible = (píxeles con su stencil en rojo) /
@@ -29,7 +29,7 @@ from generar_mascaras import stencil  # noqa: E402
 from poblar_motos import colocacion, ejes  # noqa: E402
 
 ANCHO, ALTO = 1280, 720          # imagen final (16:9)
-FOV_H = 98.0                     # grados de la captura; la distorsión del lente la deja en los ~90° de las cámaras
+FOV_H = 98.0                     # modelo anterior al 2026-11-11 (recortar_captura); el actual es modelo_camara
 VISIBLE_MIN = 0.30               # fracción mínima visible para anotar una moto
 LADO_MIN_PX = 12                 # lado mínimo de la caja recortada
 LUZ_MIN = 14                     # brillo medio (0-255) de lo visible de la moto: más oscura no se distingue de noche
@@ -97,9 +97,12 @@ def al_mundo(vertices, moto, info):
 
 # --- cámara ------------------------------------------------------------------------------------
 class Camara:
-    """Cámara de Unreal (ubicación en cm, rotación (pitch, yaw, roll) en grados) con FOV horizontal fijo."""
+    """Cámara de Unreal (ubicación en cm, rotación (pitch, yaw, roll) en grados) con FOV horizontal fijo.
 
-    def __init__(self, ubicacion, rotacion, ancho=ANCHO, alto=ALTO, fov_h=FOV_H):
+    f y centro (distancia focal y centro óptico en píxeles) reemplazan a fov_h y al centro de la imagen: los usa
+    modelo_camara para proyectar en un lienzo que no está centrado en el eje óptico."""
+
+    def __init__(self, ubicacion, rotacion, ancho=ANCHO, alto=ALTO, fov_h=FOV_H, f=None, centro=None):
         p, y, r = (math.radians(a) for a in rotacion)
         cp, sp, cy, sy, cr, sr = math.cos(p), math.sin(p), math.cos(y), math.sin(y), math.cos(r), math.sin(r)
         # Ejes de FRotationMatrix: X adelante, Y derecha, Z arriba.
@@ -108,20 +111,24 @@ class Camara:
         self.arriba = np.array([-(cr * sp * cy + sr * sy), cy * sr - cr * sp * sy, cr * cp])
         self.c = np.asarray(ubicacion, dtype=np.float64)
         self.ancho, self.alto = ancho, alto
-        self.f = (ancho / 2) / math.tan(math.radians(fov_h) / 2)
+        self.f = f if f is not None else (ancho / 2) / math.tan(math.radians(fov_h) / 2)
+        self.cu, self.cv = centro if centro is not None else (ancho / 2, alto / 2)
 
     def proyectar(self, puntos):
         """(N, 3) en el mundo -> (N, 2) en píxeles (origen en la esquina superior izquierda) y profundidad."""
         d = np.asarray(puntos, dtype=np.float64) - self.c
         z = d @ self.adelante
         zs = np.where(z > 1e-6, z, 1e-6)
-        u = self.ancho / 2 + self.f * (d @ self.derecha) / zs
-        v = self.alto / 2 - self.f * (d @ self.arriba) / zs
+        u = self.cu + self.f * (d @ self.derecha) / zs
+        v = self.cv - self.f * (d @ self.arriba) / zs
         return np.stack([u, v], 1), z
 
 
 def recortar_captura(img, fov_visor, interpolacion=cv2.INTER_LINEAR):
     """Pasa una captura del visor (FOV horizontal fov_visor, cualquier tamaño) a ANCHO x ALTO con FOV_H.
+
+    Modelo anterior al 2026-11-11 (cámaras centradas de 98°): la captura usa ahora modelo_camara.ModeloCamara.a_lienzo.
+    Se conserva para los scripts de las figuras de docs/.
 
     Toma el rectángulo central que ve exactamente FOV_H en horizontal con relación 16:9 y lo escala. Falla si
     el visor no alcanza a cubrir ese alto (hay que subir el FOV del visor).
@@ -168,15 +175,18 @@ def adentro(uv, ancho, alto):
 def anotar(camara, motos, catalogo, visible, cercana, lente=None, gris=None):
     """Anota las motos de una imagen.
 
-    motos: lista del plan de escena (motos.plan_escena); visible / cercana: canales rojo y verde de la máscara
-    a ANCHO x ALTO (stencil de la moto que se ve / de la moto más cercana sin contar el escenario; 0 = ninguna).
-    lente: aspecto_camara.Lente; las cajas salen en la imagen ya distorsionada, y lo que el recorte del lente deja fuera
-    cuenta como no visible. La visibilidad se mide en la máscara, que no tiene distorsión. gris: la imagen sin distorsión
-    en grises, para descartar las motos que quedan en la oscuridad (de noche, lejos de los reflectores).
+    camara: la de modelo_camara (ModeloCamara.camara), que proyecta en el lienzo: la imagen sin distorsión, de
+    camara.ancho x camara.alto. motos: lista del plan de escena (motos.plan_escena); visible / cercana: canales rojo y
+    verde de la máscara en el lienzo (stencil de la moto que se ve / de la moto más cercana sin contar el escenario;
+    0 = ninguna). lente: modelo_camara.Lente (del lienzo a la imagen final de lente.w x lente.h); las cajas salen en la
+    imagen final, ya distorsionada, y lo que queda fuera de ella cuenta como no visible. La visibilidad se mide en la
+    máscara, que no tiene distorsión. gris: el lienzo en grises, para descartar las motos que quedan en la oscuridad
+    (de noche, lejos de los reflectores). Sin lente, la imagen final es el lienzo.
     Devuelve (anotadas, descartadas): anotadas con caja [x0, y0, x1, y1] en píxeles, caja YOLO normalizada y
     fracción visible; descartadas con el motivo. Las motos fuera del cuadro no aparecen.
     """
     anotadas, descartadas = [], []
+    W, H = (lente.w, lente.h) if lente else (camara.ancho, camara.alto)        # imagen final
     for m in motos:
         info = catalogo[m["modelo"]]
         g = geometria(m["modelo"])
@@ -186,10 +196,10 @@ def anotar(camara, motos, catalogo, visible, cercana, lente=None, gris=None):
             continue
         uvd = lente.distorsionar(uv) if lente else uv
         (x0, y0), (x1, y1) = uvd.min(0), uvd.max(0)
-        if x1 <= 0 or y1 <= 0 or x0 >= camara.ancho or y0 >= camara.alto:
+        if x1 <= 0 or y1 <= 0 or x0 >= W or y0 >= H:
             continue
         cx0, cy0 = max(x0, 0.0), max(y0, 0.0)
-        cx1, cy1 = min(x1, float(camara.ancho)), min(y1, float(camara.alto))
+        cx1, cy1 = min(x1, float(W)), min(y1, float(H))
         # Caja en la máscara, sin distorsión, para las comprobaciones.
         (ux0, uy0), (ux1, uy1) = np.maximum(uv.min(0), 0.0), uv.max(0)
         ux1, uy1 = min(ux1, float(camara.ancho)), min(uy1, float(camara.alto))
@@ -221,7 +231,7 @@ def anotar(camara, motos, catalogo, visible, cercana, lente=None, gris=None):
         fraccion = visibles / presentes if presentes else 0.0
         if lente:
             base = adentro(uv, camara.ancho, camara.alto)
-            fraccion *= min(1.0, adentro(uvd, camara.ancho, camara.alto) / base) if base else 0.0
+            fraccion *= min(1.0, adentro(uvd, W, H) / base) if base else 0.0
         caja = [round(float(v), 2) for v in (cx0, cy0, cx1, cy1)]
         reg = dict(id=m["id"], modelo=m["modelo"], caja=caja, caja_completa=[round(float(v), 2) for v in (x0, y0, x1, y1)],
                    visible=round(fraccion, 3), pixeles_visibles=visibles, coincidencia=coincidencia, luz=luz)
@@ -232,9 +242,8 @@ def anotar(camara, motos, catalogo, visible, cercana, lente=None, gris=None):
         elif cx1 - cx0 < LADO_MIN_PX or cy1 - cy0 < LADO_MIN_PX:
             descartadas.append(dict(reg, motivo=f"caja de {cx1 - cx0:.0f}x{cy1 - cy0:.0f} px"))
         else:
-            w, h = camara.ancho, camara.alto
-            reg["yolo"] = [0, round((cx0 + cx1) / 2 / w, 6), round((cy0 + cy1) / 2 / h, 6),
-                           round((cx1 - cx0) / w, 6), round((cy1 - cy0) / h, 6)]
+            reg["yolo"] = [0, round((cx0 + cx1) / 2 / W, 6), round((cy0 + cy1) / 2 / H, 6),
+                           round((cx1 - cx0) / W, 6), round((cy1 - cy0) / H, 6)]
             anotadas.append(reg)
     return anotadas, descartadas
 

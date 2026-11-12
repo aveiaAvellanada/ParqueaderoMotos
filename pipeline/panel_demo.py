@@ -33,8 +33,7 @@ TAMANOS = ("mapa", "preparacion", "resultado")
 REINTENTO = 5           # s entre intentos de conectar con Unreal
 ESPERA_AVISO = 115      # s sin Unreal antes de pensar en el cuadro "Restaurar paquetes": cabe en el primer TIMEOUT_UNREAL
 AVISO_PAQUETES = 'Si Unreal muestra "Restaurar paquetes", omite la restauración'
-ARCHIVOS = {"A.jpg": "image/jpeg", "B.jpg": "image/jpeg", "C.jpg": "image/jpeg", "A_lectura.jpg": "image/jpeg",
-            "B_lectura.jpg": "image/jpeg", "C_lectura.jpg": "image/jpeg", "mapa.png": "image/png"}
+ARCHIVOS = {**{f"{c}{fin}.jpg": "image/jpeg" for c in dr.CAMARAS for fin in ("", "_lectura")}, "mapa.png": "image/png"}
 
 
 class Ocupado(RuntimeError):
@@ -88,10 +87,10 @@ class Panel:
                     inicio=self.inicio)
 
     def plano(self):
-        """El lote y sus puestos, con cuántas cámaras ven cada uno. No cambia en toda la demostración."""
+        """El lote, las cámaras y los puestos, con cuántas cámaras ven cada uno. No cambia en toda la demostración."""
         if self._camaras is None:
-            self._camaras = sum(v.cubre.astype(int) for v in pu.vistas_fijas(self.mapa).values())
-        return dict(lote=ds._layout()["lote"], puestos=[dict(id=p["id"], rect=p["rect"], cx=p["cx"], cy=p["cy"], yaw=p["yaw"], modulo=p["modulo"],
+            self._camaras = sum(v.cubre.astype(int) for v in pu.vistas_fijas(self.mapa, dr.CAMARAS).values())
+        return dict(lote=ds._layout()["lote"], camaras=list(dr.CAMARAS), puestos=[dict(id=p["id"], rect=p["rect"], cx=p["cx"], cy=p["cy"], yaw=p["yaw"], modulo=p["modulo"],
                                                              camaras=int(n)) for p, n in zip(self.mapa, self._camaras)])
 
     def conectar(self, limite=None):

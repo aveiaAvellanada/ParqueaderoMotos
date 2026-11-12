@@ -1,12 +1,13 @@
-"""Vigila el parqueadero con 3 fuentes de video: cuántos puestos hay libres y dónde, en todo momento.
+"""Vigila el parqueadero simulado con una fuente de video por cámara: cuántos puestos hay libres y dónde, en todo momento.
 
-Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\vigilar_puestos.py <video A> <video B> <video C> [--cada 2]
-         [--salida runs/puestos/vivo] [--max-lecturas N]
+Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\vigilar_puestos.py <video A> <video C> [--cada 2]
+         [--salida runs/puestos/vivo] [--max-lecturas N] [--camaras A C]
 
-Cada fuente es un archivo de video o una dirección de cámara (rtsp://...), en el orden de las cámaras A, B y C. Cada
+Cada fuente es un archivo de video o una dirección de cámara (rtsp://...), en el orden de --camaras (desde el
+2026-11-11, A y C; los puestos que no ve ninguna quedan sin cámara). Para las cámaras reales está vigilar_reales.py. Cada
 --cada segundos toma un cuadro de cada una, detecta las motos y actualiza el estado. En <salida> deja estado.json (el
-informe de ese instante: conteos y, por puesto, zona, coordenadas en metros y estado) y mapa.png. Para calibrar otras
-cámaras hay que cambiar CAMARAS y LENTES.
+informe de ese instante: conteos y, por puesto, zona, coordenadas en metros y estado) y mapa.png. Para usar otras
+cámaras hay que calibrarlas (calibrar_reales.py) y darles su modelo (modelo_camara.py) y su pose (CAMARAS).
 
 Un archivo se lee a su propio ritmo (el tiempo sale de sus cuadros); una cámara en vivo, con el reloj.
 """
@@ -62,17 +63,20 @@ class Fuente:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("fuentes", nargs=3, help="video o dirección de las cámaras A, B y C")
+    parser.add_argument("fuentes", nargs="+", help="video o dirección de cada cámara, en el orden de --camaras")
+    parser.add_argument("--camaras", nargs="+", default=list(pu.CAMARAS_LOTE))
     parser.add_argument("--cada", type=float, default=2.0, help="segundos entre lecturas")
     parser.add_argument("--salida", type=Path, default=RAIZ / "runs" / "puestos" / "vivo")
     parser.add_argument("--pesos", type=Path, default=PESOS, help="pesos de YOLO")
     parser.add_argument("--max-lecturas", type=int, default=0, help="0 = hasta que se acabe el video o se detenga")
     args = parser.parse_args()
+    if len(args.fuentes) != len(args.camaras):
+        parser.error(f"hacen falta {len(args.camaras)} fuentes, una por cámara ({' '.join(args.camaras)})")
     from ultralytics import YOLO
 
     args.salida.mkdir(parents=True, exist_ok=True)
     mapa = pu.mapa_puestos()
-    vistas = list(pu.vistas_fijas(mapa).values())
+    vistas = list(pu.vistas_fijas(mapa, args.camaras).values())
     pesos = pu.cargar_pesos()
     modelo = YOLO(str(args.pesos))
     fuentes = [Fuente(f) for f in args.fuentes]
@@ -91,7 +95,7 @@ def main():
         resultados = modelo.predict(imagenes, imgsz=IMGSZ, conf=CONF_GUARDADA, max_det=MAX_DET, verbose=False)
         detecciones = [np.column_stack([r.boxes.xyxy.cpu().numpy(), r.boxes.conf.cpu().numpy()]) for r in resultados]
         prob, luz = pu.leer_puestos(vistas, detecciones, grises, pesos)
-        estados = seguimiento.actualizar(prob, luz)
+        estados = seguimiento.actualizar(prob, luz, pu.vistos(vistas))
         fuera = pu.motos_fuera(vistas, detecciones)
         informe = dict(segundo=round(t, 1), **pu.informe(mapa, estados, seguimiento.prob, fuera))
         guardar_atomico(args.salida / "estado.json",

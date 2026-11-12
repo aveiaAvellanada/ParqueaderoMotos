@@ -1,0 +1,66 @@
+{
+ "_leeme": "Calibración de las cámaras reales (2026-11-10), imagen de 1280x720. Modelo: anotacion.Camara (cm, grados, FOV horizontal) más distorsión radial k1, k2 alrededor del centro óptico, que está corrido (cx, cy) px del centro de la imagen. Ajustada con los topes de una fila (con su número), las filas como líneas y las líneas Norte-Sur de los puestos (LSD). Las dos cámaras coinciden en el piso con 15 cm de mediana. Ver puestos_reales.py.",
+ "cam1": {
+  "ubicacion": [
+   -297.2,
+   1396.6,
+   557.2
+  ],
+  "rotacion": [
+   -33.961,
+   52.264,
+   -3.005
+  ],
+  "fov_h": 68.815,
+  "k1": -0.0375,
+  "k2": -0.0107,
+  "cx": 210.72,
+  "cy": 148.38,
+  "parecida": "A",
+  "oclusion": [
+   [
+    1236,
+    330
+   ],
+   [
+    1280,
+    322
+   ],
+   [
+    1280,
+    720
+   ],
+   [
+    734,
+    720
+   ]
+  ],
+  "rms_topes_px": 2.01,
+  "rms_lineas_px": 0.79,
+  "segmentos": 244,
+  "notas": "Fila más cercana con topes: Doble_3. Esquina inferior derecha tapada por el techo de la caseta."
+ },
+ "cam3": {
+  "ubicacion": [
+   3227.9,
+   1291.7,
+   573.5
+  ],
+  "rotacion": [
+   -20.154,
+   148.144,
+   -6.857
+  ],
+  "fov_h": 52.919,
+  "k1": -0.1584,
+  "k2": 0.0551,
+  "cx": -206.59,
+  "cy": 48.42,
+  "parecida": "C",
+  "oclusion": [],
+  "rms_topes_px": 1.42,
+  "rms_lineas_px": 0.97,
+  "segmentos": 349,
+  "notas": "Topes numerados en Doble_3 desde el extremo Este."
+ }
+}

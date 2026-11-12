@@ -3,8 +3,10 @@
 # poder suspender el equipo porque ya nada lo mantiene despierto.
 # Con -Apagar lo apaga $Espera segundos después de cerrar, forzando el cierre de lo que siga abierto; mientras tanto lo
 # mantiene despierto, porque un equipo suspendido no llega a apagarse. Se cancela con: shutdown /a
-# Uso: pwsh -File pipeline\cerrar_al_terminar.ps1 [-Apagar] [-Espera 900]
-param([switch]$Apagar, [int]$Espera = 900)
+# Con -Relanzar N, si la cadena se detiene porque la captura no terminó ("Se detiene: hay N imágenes"), la vuelve a lanzar
+# con los mismos argumentos (sigue donde iba), hasta N veces, y solo cierra cuando la cadena termina de otra forma.
+# Uso: pwsh -File pipeline\cerrar_al_terminar.ps1 [-Apagar] [-Espera 900] [-Relanzar 0]
+param([switch]$Apagar, [int]$Espera = 900, [int]$Relanzar = 0)
 
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $registro = 'dataset\cadena_log.txt'
@@ -16,16 +18,26 @@ if ($Apagar) {
     [void][Cierre.Energia]::SetThreadExecutionState([uint32]"0x80000001")    # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
 }
 
-function CadenaActiva {
-    @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" |
-        Where-Object { $_.CommandLine -like '*cadena_final.ps1*' }).Count -gt 0
+function Cadenas {
+    @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object { $_.CommandLine -like '*cadena_final.ps1*' })
 }
+function CadenaActiva { (Cadenas).Count -gt 0 }
 
 if (-not (CadenaActiva)) {
     'La cadena no está corriendo: no se cierra nada.'
     exit 1
 }
-while (CadenaActiva) { Start-Sleep -Seconds 30 }
+# Lo que va después de cadena_final.ps1 en su línea de comandos: los mismos argumentos para relanzarla.
+$argumentos = ((Cadenas)[0].CommandLine -split 'cadena_final\.ps1', 2)[1].Trim().TrimStart('"', "'").Trim()
+for ($vez = 1; ; $vez++) {
+    while (CadenaActiva) { Start-Sleep -Seconds 30 }
+    $ultima = Get-Content -Path $registro -Tail 1
+    if ($vez -gt $Relanzar -or $ultima -notlike '*Se detiene: hay *') { break }
+    Add-Content -Path $registro -Value "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') Se relanza la cadena ($vez de $Relanzar): $argumentos"
+    Start-Process pwsh -WindowStyle Hidden -WorkingDirectory (Get-Location) `
+        -ArgumentList "-NoProfile -File pipeline\cadena_final.ps1 $argumentos"
+    Start-Sleep -Seconds 60
+}
 
 Get-Process UnrealEditor, LiveCodingConsole -ErrorAction SilentlyContinue | Stop-Process -Force
 Get-Process EpicWebHelper -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*UE_5.8*' } | Stop-Process -Force

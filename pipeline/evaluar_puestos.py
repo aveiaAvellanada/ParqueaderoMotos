@@ -1,13 +1,16 @@
-"""Ajusta y mide la etapa de puestos con las escenas del dataset: cada una tiene las 3 cámaras del mismo instante, y el
+"""Ajusta y mide la etapa de puestos con las escenas del dataset: cada una tiene las cámaras del mismo instante, y el
 plan de la escena (motos.plan_escena) dice qué puestos están ocupados y dónde está cada moto.
 
 Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\evaluar_puestos.py --ajustar
-     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\evaluar_puestos.py [--conjunto test] [--hojas 6]
+     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\evaluar_puestos.py [--conjunto test] [--hojas 6] [--camaras A C]
 
 - --ajustar aprende los pesos del voto con las escenas de validación y los guarda en pipeline/pesos_puestos.json.
 - Cada cámara arranca de su calibración fija y se alinea con las motos que ve; la pose real de la escena no se usa.
 - Un puesto cuenta como ocupado si su moto está en él, bien o mal puesta. Las motos en pasillos o circulando van aparte.
-- Salida en runs/puestos/: evaluacion_<conjunto>.json, detecciones_<conjunto>.npz (para no repetirlas) y hojas/.
+- Desde el 2026-11-11 usa las cámaras A y C (pu.CAMARAS_LOTE). Los puestos que no ve ninguna quedan sin cámara: no
+  entran al ajuste ni a los aciertos, y las cuentas reales de libres y motos son las de los puestos vistos.
+- Salida en runs/puestos/: evaluacion_<conjunto>.json, detecciones_<conjunto>.npz (para no repetirlas; llevan la huella
+  de los pesos de YOLO y se rehacen si los pesos cambian) y hojas/. Lo medido con 3 cámaras quedó en runs/puestos/v1_3camaras.
 """
 import argparse
 import csv
@@ -38,17 +41,35 @@ CERCA_FUERA = 300.0             # cm a los que debe quedar una moto fuera de pue
 GRUPOS_OCUPACION = (("casi_vacio", 0.0, 0.15), ("intermedio", 0.15, 0.85), ("casi_lleno", 0.85, 1.01))
 
 
-def escenas_de(conjunto):
-    with open(DATASET / "escenas.csv", encoding="utf-8") as f:
+def escenas_de(conjunto, dataset=DATASET):
+    with open(Path(dataset) / "escenas.csv", encoding="utf-8") as f:
         return sorted({int(fila["escena"]) for fila in csv.DictReader(f) if fila["conjunto"] == conjunto})
+
+
+def huella_pesos(pesos):
+    """Ruta, tamaño y fecha de unos pesos de YOLO: las detecciones guardadas solo valen con los mismos pesos."""
+    estado = Path(pesos).stat()
+    return f"{Path(pesos).resolve()}|{estado.st_size}|{int(estado.st_mtime)}"
+
+
+def detecciones_guardadas(cache, pesos=None):
+    """Las detecciones de cache, o None si no existe o (con pesos) si se hicieron con otros pesos."""
+    if not Path(cache).exists():
+        return None
+    with np.load(cache) as datos:
+        if pesos is not None and ("_pesos" not in datos.files or str(datos["_pesos"]) != huella_pesos(pesos)):
+            return None
+        return {k: datos[k] for k in datos.files if k != "_pesos"}
 
 
 def detectar(conjunto, pesos=PESOS):
     """{nombre de imagen: (N, 5) con x0, y0, x1, y1, confianza}."""
     cache = SALIDAS / f"detecciones_{conjunto}.npz"
+    guardadas = detecciones_guardadas(cache, pesos)
+    if guardadas is not None:
+        return guardadas
     if cache.exists():
-        with np.load(cache) as datos:
-            return {k: datos[k] for k in datos.files}
+        print(f"{cache.name} se hizo con otros pesos de YOLO: se rehace", flush=True)
     from ultralytics import YOLO
     SALIDAS.mkdir(parents=True, exist_ok=True)
     carpeta = str(DATASET / "images" / conjunto)
@@ -56,7 +77,7 @@ def detectar(conjunto, pesos=PESOS):
     for r in YOLO(str(pesos)).predict(carpeta, imgsz=IMGSZ, conf=CONF_GUARDADA, max_det=MAX_DET, batch=4, stream=True, verbose=False):
         cajas = r.boxes
         salida[Path(r.path).stem] = np.column_stack([cajas.xyxy.cpu().numpy(), cajas.conf.cpu().numpy()])
-    np.savez_compressed(cache, **salida)
+    np.savez_compressed(cache, _pesos=np.array(huella_pesos(pesos)), **salida)
     return salida
 
 
@@ -79,7 +100,7 @@ def recorrer(conjunto, vistas, pesos_yolo=PESOS):
             imagenes.append(imagen)
             dets.append(det)
         yield dict(semilla=semilla, plan=plan, clima=clima, imagenes=imagenes, detecciones=dets, rasgos=lista,
-                   segundos=time.perf_counter() - inicio)
+                   visto=pu.vistos(vistas), segundos=time.perf_counter() - inicio)
 
 
 def ocupados_reales(plan, mapa):
@@ -88,23 +109,26 @@ def ocupados_reales(plan, mapa):
 
 
 def ajustar(vistas, mapa, pesos_yolo):
-    x, y = [], []
+    """Aprende los pesos con los puestos que ve alguna cámara: los demás no tienen rasgos y solo moverían el sesgo."""
+    x, y, vistos = [], [], []
     for e in recorrer("val", vistas, pesos_yolo):
         x.append(np.sum(e["rasgos"], axis=0))
         y.append(ocupados_reales(e["plan"], mapa))
+        vistos.append(e["visto"])
     escenas = len(x)
-    y_todas = np.concatenate(y).astype(np.float64)
-    votos = pu.ajustar_pesos(np.vstack(x), y_todas)
-    rasgos_contexto = np.vstack([pu.contexto(pu.logistica(xe, votos), mapa) for xe in x])
+    visto = np.concatenate(vistos)
+    y_todas = np.concatenate(y).astype(np.float64)[visto]
+    votos = pu.ajustar_pesos(np.vstack(x)[visto], y_todas)
+    rasgos_contexto = np.vstack([pu.contexto(pu.logistica(xe, votos), mapa) for xe in x])[visto]
     contexto = pu.ajustar_pesos(rasgos_contexto, y_todas, regularizacion=1.0)
-    salida = dict(escenas=escenas, bordes=pu.BORDES, votos=[round(float(w), 5) for w in votos],
+    salida = dict(escenas=escenas, camaras=[v.nombre for v in vistas], bordes=pu.BORDES, votos=[round(float(w), 5) for w in votos],
                   contexto=[round(float(w), 5) for w in contexto])
     pu.ARCHIVO_PESOS.write_text(json.dumps(salida, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Pesos ajustados con {escenas} escenas: {pu.ARCHIVO_PESOS}")
 
 
 def hoja(e, vistas, mapa, estados, real, fuera, carpeta):
-    """Las 3 cámaras con los puestos coloreados y, al lado, el plano; los puestos mal leídos van con borde negro."""
+    """Las cámaras con los puestos coloreados y, al lado, el plano; los puestos mal leídos van con borde negro."""
     plano = pu.dibujar_mapa(mapa, estados, fuera)
     for p, estado, r in zip(mapa, estados, real):
         if (estado == pu.OCUPADO and not r) or (estado == pu.LIBRE and r):
@@ -115,7 +139,8 @@ def hoja(e, vistas, mapa, estados, real, fuera, carpeta):
     salida = np.hstack([camaras, plano])
     cuenta = Counter(str(s) for s in estados)
     texto = (f"Escena {e['semilla']} {e['clima']['hora']} {e['clima']['franja']}: libres {cuenta[pu.LIBRE]}, ocupados {cuenta[pu.OCUPADO]}, "
-             f"sin confirmar {cuenta[pu.SIN_CONFIRMAR]}. Libres reales {int((~real).sum())}")
+             f"sin confirmar {cuenta[pu.SIN_CONFIRMAR]}, sin camara {cuenta[pu.SIN_CAMARA]}. Libres reales vistos "
+             f"{int((~real & (estados != pu.SIN_CAMARA)).sum())}")
     cv2.rectangle(salida, (0, 0), (960, 30), (0, 0, 0), -1)
     cv2.putText(salida, texto, (8, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -130,7 +155,7 @@ def resumir(registros):
     definidos_ocupados = s["ocupado_bien"] + s["ocupado_mal"]
     libres = np.array([r["libres_dichos"] + r["dudas"] / 2 - r["libres_reales"] for r in registros])
     motos = np.array([r["motos_dichas"] + r["dudas_ocupadas_prob"] - r["motos_reales"] for r in registros])
-    return dict(escenas=len(registros),
+    return dict(escenas=len(registros), puestos_vistos=round(s["puestos"] / len(registros), 1),
                 acierto_sin_dudar=round(100 * s["forzado_bien"] / s["puestos"], 2),
                 sin_confirmar=round(100 * s["dudas"] / s["puestos"], 2),
                 acierto_libre=round(100 * s["libre_bien"] / max(definidos_libres, 1), 2),
@@ -139,7 +164,8 @@ def resumir(registros):
                 error_libres_p90=round(float(np.percentile(np.abs(libres), 90)), 1),
                 libres_reales_en_rango=round(100 * s["en_rango"] / len(registros), 1),
                 error_motos_medio=round(float(np.abs(motos).mean()), 1),
-                fuera_reales=s["fuera_reales"], fuera_dichas=s["fuera_dichas"], fuera_bien=s["fuera_bien"])
+                fuera_reales=s["fuera_reales"], fuera_dichas=s["fuera_dichas"], fuera_bien=s["fuera_bien"],
+                fuera_sin_camara=s["fuera_sin_camara"])
 
 
 def evaluar(conjunto, vistas, mapa, pesos_yolo, n_hojas):
@@ -151,23 +177,28 @@ def evaluar(conjunto, vistas, mapa, pesos_yolo, n_hojas):
         inicio = time.perf_counter()
         prob = pu.probabilidad(e["rasgos"], pesos, mapa)
         grises = [cv2.cvtColor(i, cv2.COLOR_BGR2GRAY) for i in e["imagenes"]]
-        estados = pu.clasificar(prob, pu.luz_puestos(vistas, grises))
+        visto = e["visto"]
+        estados = pu.clasificar(prob, pu.luz_puestos(vistas, grises), visto)
         fuera = pu.motos_fuera(vistas, e["detecciones"])
         tiempos.append(e["segundos"] + time.perf_counter() - inicio)
         real = ocupados_reales(e["plan"], mapa)
         libre, ocupado, duda = estados == pu.LIBRE, estados == pu.OCUPADO, estados == pu.SIN_CONFIRMAR
         sueltas = [(m["x"], m["y"]) for m in e["plan"]["motos"] if m["estado"] not in EN_PUESTO]
+        # Como los puestos, solo cuentan las sueltas que alguna cámara puede ver (con A y C, parte del lote no se ve).
+        vistas_sueltas = np.any([v.ve_en_piso(sueltas) for v in vistas], axis=0) if sueltas else np.zeros(0, bool)
+        fuera_sin_camara = int((~vistas_sueltas).sum())
+        sueltas = [s for s, ve in zip(sueltas, vistas_sueltas) if ve]
         fuera_reales = len(sueltas)
         fuera_bien = sum(any(np.hypot(x - a, y - b) <= CERCA_FUERA for a, b in sueltas) for x, y in fuera)
         fallos += (libre & real) | (ocupado & ~real)
         registros.append(dict(
-            puestos=len(mapa), forzado_bien=int(((prob >= 0.5) == real).sum()), dudas=int(duda.sum()),
+            puestos=int(visto.sum()), forzado_bien=int(((prob >= 0.5) == real)[visto].sum()), dudas=int(duda.sum()),
             libre_bien=int((libre & ~real).sum()), libre_mal=int((libre & real).sum()),
             ocupado_bien=int((ocupado & real).sum()), ocupado_mal=int((ocupado & ~real).sum()),
-            libres_dichos=int(libre.sum()), libres_reales=int((~real).sum()), motos_reales=len(e["plan"]["motos"]),
+            libres_dichos=int(libre.sum()), libres_reales=int((~real & visto).sum()), motos_reales=int((real & visto).sum()) + fuera_reales,
             motos_dichas=int(ocupado.sum()) + len(fuera), dudas_ocupadas_prob=float(prob[duda].sum()),
-            en_rango=int(libre.sum() <= (~real).sum() <= libre.sum() + duda.sum()), fuera_reales=fuera_reales,
-            fuera_dichas=len(fuera), fuera_bien=fuera_bien, franja=e["clima"]["franja"],
+            en_rango=int(libre.sum() <= (~real & visto).sum() <= libre.sum() + duda.sum()), fuera_reales=fuera_reales,
+            fuera_dichas=len(fuera), fuera_bien=fuera_bien, fuera_sin_camara=fuera_sin_camara, franja=e["clima"]["franja"],
             lluvia=e["clima"]["clima"].startswith("lluvia"),
             ocupacion=float(real.mean())))
         if e["semilla"] in con_hoja:
@@ -189,7 +220,8 @@ def evaluar(conjunto, vistas, mapa, pesos_yolo, n_hojas):
             print(f"{nombre}: {r['escenas']} escenas, acierto {r['acierto_sin_dudar']} %, sin confirmar {r['sin_confirmar']} %, "
                   f"libre {r['acierto_libre']} %, ocupado {r['acierto_ocupado']} %, error en libres {r['error_libres_medio']} "
                   f"(p90 {r['error_libres_p90']}), real dentro del rango {r['libres_reales_en_rango']} %, error en motos {r['error_motos_medio']}, "
-                  f"fuera de puesto: {r['fuera_dichas']} dichas, {r['fuera_bien']} bien, {r['fuera_reales']} reales")
+                  f"fuera de puesto: {r['fuera_dichas']} dichas, {r['fuera_bien']} bien, {r['fuera_reales']} reales vistas "
+                  f"(más {r['fuera_sin_camara']} que no ve ninguna cámara)")
     print("Puestos con más fallos:", resultado["puestos_con_mas_fallos"])
     print(f"Lectura de una escena sin contar YOLO: {resultado['segundos_por_lectura']} s")
 
@@ -200,9 +232,10 @@ def main():
     parser.add_argument("--pesos", type=Path, default=PESOS, help="pesos de YOLO")
     parser.add_argument("--ajustar", action="store_true", help="aprende los pesos del voto con validación")
     parser.add_argument("--hojas", type=int, default=0, help="escenas de las que guardar una hoja de control")
+    parser.add_argument("--camaras", nargs="+", default=list(pu.CAMARAS_LOTE), help="cámaras que se juntan")
     args = parser.parse_args()
     mapa = pu.mapa_puestos()
-    vistas = list(pu.vistas_fijas(mapa).values())
+    vistas = list(pu.vistas_fijas(mapa, args.camaras).values())
     if args.ajustar:
         ajustar(vistas, mapa, args.pesos)
     else:

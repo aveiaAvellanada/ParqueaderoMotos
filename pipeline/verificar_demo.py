@@ -8,6 +8,7 @@ Uso (editor abierto con /Game/Mapas/Parqueadero):
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py seguidas --rondas 10
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py rondas --rondas 30
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py integridad
+    pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\verificar_demo.py fijar
 
 - tiempos: rondas con semillas desde la 1001: segundos por paso y pico de memoria de video.
 - ventana: la misma vista con y sin una ventana encima del editor.
@@ -16,6 +17,9 @@ Uso (editor abierto con /Game/Mapas/Parqueadero):
 - seguidas: rondas seguidas por la sesión del panel, sin intervenir a mano.
 - rondas: como seguidas, con hora, clima, ocupación y colocación sorteados, desde la semilla 5001.
 - integridad: los pesos y la evaluación de validación siguen iguales. No necesita el editor.
+- fijar: toma los pesos y la evaluación de validación de ahora como la línea base de integridad (después de reentrenar y
+  de volver a medir los puestos). No necesita el editor.
+- equivalencia y los aciertos cuentan solo los puestos que ve alguna cámara (desde el 2026-11-11, A y C).
 """
 import argparse
 import datetime as dt
@@ -35,12 +39,11 @@ import numpy as np
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "Scripts"))
 sys.path.insert(0, str(RAIZ / "pipeline"))
-import anotacion as an  # noqa: E402
 import demo_escena as ds  # noqa: E402
 import demo_ronda as dr  # noqa: E402
 import evaluar_puestos as ev  # noqa: E402
 import visor  # noqa: E402
-from capturar_dataset import (ESPERA_ESCENA, ajustar_fov, capturar, cargar_recursos, mover_visor,  # noqa: E402
+from capturar_dataset import (ESPERA_ESCENA, ajustar_fov, cargar_recursos, mover_visor,  # noqa: E402
                               preparar_visor, restaurar_visor)
 from capturar_vistas import marcadores_visibles  # noqa: E402
 from clima import CLIMAS  # noqa: E402
@@ -89,24 +92,26 @@ def abrir(inmersivo=dr.INMERSIVO):
         sys.exit(f"Abre {NIVEL} en el editor")
     r = cargar_recursos(u, dr.CAMARAS)
     marcadores_visibles(u, False)
-    preparar_visor(u, r.pp_mascara, r.poses)
+    r.toma = preparar_visor(u, r.pp_mascara, r.poses, dr.CAMARAS)
+    visor.porcentaje(u, dr.SUPERMUESTREO)    # como Sesion.conectar: capturar_escena ya no lo cambia por toma
     if inmersivo:           # esconde la consola del editor, que preparar_visor necesita
         visor.inmersivo(u, True)
-        ajustar_fov(u, r.poses)
+        r.toma = ajustar_fov(u, r.poses, dr.CAMARAS)
     return r
 
 
 def cerrar(r):
     """Deja el editor como estaba y sin cargar la GPU."""
     visor.inmersivo(r.u, False)
+    visor.porcentaje(r.u, 100)
     visor.fijar_fov(r.u, dr.FOV_NORMAL)
     restaurar_visor(r.u)
     visor._poner_casilla(r.u, 2, "Visor en tiempo real", False)
 
 
 def tamano_visor(r):
-    img, fov = capturar(r.u, *r.poses["A"])
-    return f"{img.shape[1]}x{img.shape[0]}", fov
+    t = r.toma
+    return f"{t.ancho}x{t.alto}", {c: f for c, f in t.objetivo.items()}
 
 
 def ronda(r, lector, semilla, armado=None):
@@ -152,12 +157,11 @@ def medir_ventana(args):
     r = abrir()
     try:
         dr.aplicar_escena(r, ds.armado_base(SEMILLA_RONDAS, catalogo=r.catalogo, **ESCENA_VENTANA))
-        mover_visor(r.u, *r.poses["A"])
+        r.toma.mover("A", r.poses["A"])
         time.sleep(ESPERA_ESCENA)
 
         def foto():
-            img, fov = capturar(r.u, *r.poses["A"])
-            return an.recortar_captura(img, fov).astype(np.int16)
+            return r.toma.tomar("A", r.poses["A"])[1].astype(np.int16)
 
         primera, segunda = foto(), foto()
         panel = tk.Tk()
@@ -191,8 +195,8 @@ def medir_equivalencia(args):
     try:
         tamano, fov = tamano_visor(r)
         semillas = ev.escenas_de("val")[:args.semillas]
-        with np.load(ev.SALIDAS / "detecciones_val.npz") as datos:
-            guardadas = {s: [datos[f"e{s:05d}_{c}"] for c in dr.CAMARAS] for s in semillas}
+        datos = ev.detectar("val")         # las guardadas si son de los pesos de ahora
+        guardadas = {s: [datos[f"e{s:05d}_{c}"] for c in dr.CAMARAS] for s in semillas}
         libre = dr.vista_general()
         filas = []
         for s in semillas:
@@ -205,9 +209,10 @@ def medir_equivalencia(args):
             originales = {c: cv2.imread(str(ev.DATASET / "images" / "val" / f"e{s:05d}_{c}.jpg")) for c in dr.CAMARAS}
             dataset = dr.Lector(lambda ims, d=guardadas[s]: d).leer(originales)
             real = ev.ocupados_reales(armado["escena"], lector_nuevo.mapa)
+            v = nueva["visto"]
             fila = dict(semilla=s, hora=armado["clima"]["hora"], clima=armado["clima"]["clima"],
-                        acierto_nuevo=100 * float(((nueva["prob"] >= 0.5) == real).mean()),
-                        acierto_dataset=100 * float(((dataset["prob"] >= 0.5) == real).mean()),
+                        acierto_nuevo=100 * float(((nueva["prob"] >= 0.5) == real)[v].mean()),
+                        acierto_dataset=100 * float(((dataset["prob"] >= 0.5) == real)[v].mean()),
                         brillo_nuevo=float(np.mean(nueva["grises"])), brillo_dataset=float(np.mean(dataset["grises"])))
             filas.append(fila)
             print(f"Semilla {s} ({fila['hora']} {fila['clima']}): acierto {fila['acierto_nuevo']:.2f} % nueva, "
@@ -259,7 +264,7 @@ def pedido_sorteado(azar, semilla, pasillo, catalogo):
     while True:
         desde, hasta = (int(h[:2]) * 60 + int(h[3:]) for h in (ds.HORA_MIN, ds.HORA_MAX))
         minuto = azar.randrange(desde, hasta + 1)
-        puesto = azar.randint(1, 340)
+        puesto = azar.randint(1, len(ds._layout()["puestos"]))
         cambio = (dict(tipo="pasillo", x=azar.randrange(300, 2300), y=pasillo) if pasillo else
                   dict(tipo="poner", puesto=puesto, colocacion=azar.choice(sorted(ds.COLOCACIONES)), lado=azar.choice((-1, 1))))
         pedido = ds.Pedido(semilla=semilla, ocupacion=azar.choice(OCUPACIONES), hora=f"{minuto // 60:02d}:{minuto % 60:02d}",
@@ -317,6 +322,15 @@ def medir_integridad(args):
         sys.exit(1)
 
 
+def fijar_integridad(args):
+    rutas = ("pipeline/pesos_puestos.json", str(ev.PESOS.relative_to(RAIZ)).replace("\\", "/"))
+    huellas = {ruta: sha256(ruta) for ruta in rutas}
+    (dr.CARPETA / "huellas.json").write_text(json.dumps(huellas, ensure_ascii=False, indent=1), encoding="utf-8")
+    (dr.CARPETA / "linea_base_val.json").write_text((RAIZ / "runs/puestos/evaluacion_val.json").read_text(encoding="utf-8"),
+                                                     encoding="utf-8")
+    print("Línea base de integridad:", huellas)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="comando", required=True)
@@ -344,6 +358,8 @@ def main():
     p.set_defaults(funcion=medir_pasillos)
     p = sub.add_parser("integridad")
     p.set_defaults(funcion=medir_integridad)
+    p = sub.add_parser("fijar")
+    p.set_defaults(funcion=fijar_integridad)
     args = ap.parse_args()
     args.funcion(args)
 

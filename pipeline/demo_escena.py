@@ -29,7 +29,6 @@ SEMILLA_INICIAL = 1001          # las semillas 1 a 1000 son el dataset
 HORA_MIN, HORA_MAX = "05:30", "22:30"
 # (a lo largo, a lo ancho, giro), dentro de los rangos de motos.poner_torcida. El lado multiplica lo ancho y el giro.
 COLOCACIONES = {"bien": (0, 0, 0), "torcida": (0, 0, 22), "afuera": (-75, 0, 0), "sobre_linea": (0, 40, 0)}
-X_FRANJA_OESTE = 215.0          # cm: a la izquierda, una moto en el piso queda a lo largo de la franja oeste
 PASO_TOPE, CORRIDA_TOPE = 5.0, 30.0     # cm que se corre hacia el pasillo una moto que toca su tope
 CERCA = 300.0                   # cm: dos motos más lejos que esto no se pueden tocar
 HOLGURA_TOPE = 2.0              # cm, la de motos.agregar_desorden
@@ -221,8 +220,8 @@ def _pasillo(a, cambio, k, semilla, catalogo):
         _sacar(a, quitada)
         ident = quitada["id"]
         a["avisos"].append(f"se quitó la moto del puesto {ident} para usar su actor en el pasillo")
-    lugar = dict(x=round(float(cambio["x"]), 3), y=round(float(cambio["y"]), 3), yaw=90 if cambio["x"] < X_FRANJA_OESTE else 0,
-                 estado="pasillo")
+    # Los pasillos van de Oeste a Este (desde el 2026-11-11 no hay franja Norte-Sur al Oeste de las filas).
+    lugar = dict(x=round(float(cambio["x"]), 3), y=round(float(cambio["y"]), 3), yaw=0, estado="pasillo")
     _meter(a, _moto_nueva(semilla, k, catalogo, ident, lugar), catalogo)
 
 
@@ -267,7 +266,10 @@ def verdad_puestos(escena, mapa, catalogo):
 
 
 def calificar(verdad, estado):
-    """Compara lo que hay en un puesto con lo que dijo el modelo. Sin confirmar es duda, no falla."""
+    """Compara lo que hay en un puesto con lo que dijo el modelo. Sin confirmar es duda, no falla; un puesto que no ve
+    ninguna cámara no se califica."""
+    if estado == "sin_camara":
+        return "sin_camara"
     if estado == "sin_confirmar":
         return "duda"
     return "acierto" if (verdad == "libre") == (estado == "libre") else "falla"

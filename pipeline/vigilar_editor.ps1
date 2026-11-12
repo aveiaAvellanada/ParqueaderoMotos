@@ -2,8 +2,9 @@
 # sin quitar el foco y anota la hora. Cada 5 minutos anota la temperatura de la GPU y la velocidad del ventilador.
 # Con el editor minimizado las capturas salen con la exposición desajustada, así que las escenas de esas horas hay que
 # revisarlas (compararlas con el log de la generación).
-# Uso: pwsh -File pipeline\vigilar_editor.ps1 dataset\crudo_restauraciones.txt [dataset\crudo_temperaturas.txt]
-param([string]$registro, [string]$temperaturas = 'dataset\crudo_temperaturas.txt')
+# Con -Proceso vigila mientras corre otro script de Python (p. ej. verificar_demo.py, que también necesita el editor).
+# Uso: pwsh -File pipeline\vigilar_editor.ps1 dataset\crudo_restauraciones.txt [dataset\crudo_temperaturas.txt] [-Proceso capturar_dataset.py]
+param([string]$registro, [string]$temperaturas = 'dataset\crudo_temperaturas.txt', [string]$Proceso = 'capturar_dataset.py')
 
 Add-Type -Namespace Vigilancia -Name Ventanas -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n);
@@ -16,7 +17,7 @@ Add-Type -Namespace Vigilancia -Name Ventanas -MemberDefinition @'
 
 function Capturando {
     @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
-        Where-Object { $_.CommandLine -like '*capturar_dataset.py*' }).Count -gt 0
+        Where-Object { $_.CommandLine -like "*$Proceso*" }).Count -gt 0
 }
 
 Start-Sleep -Seconds 30

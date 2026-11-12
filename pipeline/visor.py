@@ -65,6 +65,24 @@ def _esperar_menu(u, segundos=1.5):
     return ""
 
 
+VENTANAS_FLOTANTES = ("Registro de mensajes", "Message Log", "Explorador de contenido", "Content Browser")
+
+
+def cerrar_ventanas_flotantes(u):
+    """Cierra las ventanas flotantes del editor que tapan la barra del visor ("Registro de mensajes" se abre sola
+    tras importar). Devuelve los títulos cerrados."""
+    import json
+    cerradas = []
+    for _ in range(len(VENTANAS_FLOTANTES) + 1):
+        ventanas = json.loads(_h(u, "Windows"))
+        flotante = next((w for w in ventanas if w.get("title") in VENTANAS_FLOTANTES), None)
+        if flotante is None:
+            break
+        _h(u, "Windows", action="close", index=flotante["index"])
+        cerradas.append(flotante["title"])
+    return cerradas
+
+
 def cerrar_menus(u):
     # La lista de ventanas siempre trae una ventana oculta: se mira si hay un menú en la instantánea.
     for _ in range(6):
@@ -120,19 +138,33 @@ def _abrir_perspectiva(u):
     return menu
 
 
-def _escribir_en_campo(u, leer_tramo, valor):
+def _ref(patron, texto, que):
+    """El ref que captura `patron` en el texto de un menú. Si no está (el menú se cerró o aún no lo muestra),
+    ErrorVisor: quien llama puede cerrar los menús y repetir."""
+    m = re.search(patron, texto)
+    if not m:
+        raise ErrorVisor(f"No encuentro {que} en el menú del visor (se ve: {texto[:150]!r})")
+    return m.group(1)
+
+
+def _escribir_en_campo(u, leer_tramo, valor, espera=2.0):
     """Escribe un número en un campo numérico (slider) de un menú abierto y lo confirma quitándole el foco."""
     t = leer_tramo()
     if "textbox" not in t.split("image")[0]:
-        _h(u, "Click", ref=re.search(r"slider[^\n]*\[ref=(sl\d+)\]", t).group(1))
+        _h(u, "Click", ref=_ref(r"slider[^\n]*\[ref=(sl\d+)\]", t, "el campo numérico"))
+        # La caja de texto tarda en aparecer cuando el editor va cargado (captura del 2026-11-11, escena 142).
+        fin = time.time() + espera
         time.sleep(0.4)
         t = leer_tramo()
-    caja = re.search(r"textbox[^\n]*\[ref=(tb\d+)\]", t).group(1)
+        while "textbox" not in t.split("image")[0] and time.time() < fin:
+            time.sleep(0.2)
+            t = leer_tramo()
+    caja = _ref(r"textbox[^\n]*\[ref=(tb\d+)\]", t, "la caja de texto del campo")
     _h(u, "PressKey", key="Ctrl+A")
     _h(u, "Type", ref=caja, text=str(valor), submit=True)
     time.sleep(0.3)
     # Escape revertiría el valor: se confirma haciendo clic en la etiqueta del campo.
-    _h(u, "Click", ref=re.search(r'text "[^"]*"[^\n]*\[ref=(x\d+)\]', leer_tramo()).group(1))
+    _h(u, "Click", ref=_ref(r'text "[^"]*"[^\n]*\[ref=(x\d+)\]', leer_tramo(), "la etiqueta del campo"))
     time.sleep(0.3)
 
 
@@ -173,10 +205,21 @@ def _abrir_pantalla(u):
     raise ErrorVisor("No se abrió el submenú 'Porcentaje de pantalla' del visor")
 
 
-def pantalla_100(u):
-    """Anulación del porcentaje de pantalla del visor en 100 (render = salida, sin reescalar)."""
+def _resolucion(t):
+    """("Resolución: 3046x1616 -> 1523x808") -> ((3046, 1616), (1523, 808)), o None."""
+    m = re.search(r"Resolución: (\d+)x(\d+) -> (\d+)x(\d+)", t)
+    return ((int(m.group(1)), int(m.group(2))), (int(m.group(3)), int(m.group(4)))) if m else None
+
+
+def pantalla(u, porcentaje=100):
+    """Anulación del porcentaje de pantalla del visor: con 100 el render es la salida; con 200 se renderiza al doble y
+    se reduce (como la cámara real, que graba a 2560 x 1440 y se usa a 1280 x 720)."""
+    def correcto(t):
+        r = _resolucion(t)
+        return r and abs(r[0][0] - r[1][0] * porcentaje / 100) <= 2
+
     t, cb = _abrir_pantalla(u)
-    if re.search(r"Resolución: (\d+x\d+) -> \1", t) and cb.group(1) == "checked":
+    if correcto(t) and cb.group(1) == "checked":
         cerrar_menus(u)
         return
     if cb.group(1) == "unchecked":
@@ -190,11 +233,45 @@ def pantalla_100(u):
         i = t.find('text "Porcentaje de pantalla"')
         return t[i:i + 400] if i >= 0 else ""
 
-    _escribir_en_campo(u, tramo, 100)
+    _escribir_en_campo(u, tramo, porcentaje)
     t = _submenu_pantalla(u)
     cerrar_menus(u)
-    if not re.search(r"Resolución: (\d+x\d+) -> \1", t):
-        raise ErrorVisor("El visor sigue reescalando: fija 'Porcentaje de pantalla' en 100 (anulación personalizada)")
+    if not correcto(t):
+        raise ErrorVisor(f"El visor no quedó al {porcentaje} %: fija 'Porcentaje de pantalla' (anulación personalizada)")
+
+
+def pantalla_100(u):
+    pantalla(u, 100)
+
+
+def porcentaje(u, valor):
+    """Porcentaje de pantalla del visor por consola (r.Editor.Viewport.ScreenPercentage), confirmado en el log. Vale
+    solo con la anulación personalizada apagada y el modo manual (pantalla_por_consola)."""
+    consola(u, f"r.Editor.Viewport.ScreenPercentage {valor}")
+    fin = time.time() + 3
+    while time.time() < fin:
+        if _ultimo_valor_log("r.Editor.Viewport.ScreenPercentage") == str(valor):
+            return
+        time.sleep(0.1)
+    raise ErrorVisor(f"La consola no confirmó r.Editor.Viewport.ScreenPercentage {valor}")
+
+
+def pantalla_por_consola(u):
+    """Deja el porcentaje de pantalla en manos de la consola (sin anulación personalizada, modo manual) y en 100, y lo
+    comprueba en el menú: así las imágenes se renderizan al doble y las máscaras 1:1 sin pasar por los menús."""
+    t, cb = _abrir_pantalla(u)
+    if cb.group(1) == "checked":
+        _h(u, "Click", ref=cb.group(2))
+        time.sleep(0.5)
+    cerrar_menus(u)
+    consola(u, "r.Editor.Viewport.ScreenPercentageMode.RealTime 0")
+    porcentaje(u, 100)
+    time.sleep(0.5)
+    t, cb = _abrir_pantalla(u)
+    r = _resolucion(t)
+    cerrar_menus(u)
+    if cb.group(1) == "checked" or not r or r[0] != r[1]:
+        raise ErrorVisor(f"El porcentaje de pantalla no quedó en manos de la consola ({cb.group(1)}, {r})")
 
 
 def _casilla(menu, nombre):

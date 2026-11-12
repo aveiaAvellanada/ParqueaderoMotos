@@ -1,5 +1,8 @@
-"""Una ronda de la demostración: aplica la escena en Unreal, captura las 3 cámaras por la misma ruta del dataset y lee
+"""Una ronda de la demostración: aplica la escena en Unreal, captura las cámaras por la misma ruta del dataset y lee
 los puestos con YOLO y la etapa de puestos, sin tocar nada de lo entrenado.
+
+Desde el 2026-11-11 las cámaras son A y C, las que existen en el lote real (pu.CAMARAS_LOTE). Los puestos que no ve
+ninguna (86 de 364) quedan sin cámara: no se califican ni entran en las cuentas del lote.
 """
 import argparse
 import json
@@ -26,8 +29,8 @@ import aspecto_camara as aspecto  # noqa: E402
 import demo_escena as ds  # noqa: E402
 import puestos as pu  # noqa: E402
 import visor  # noqa: E402
-from capturar_dataset import (ESPERA_ESCENA, ajustar_fov, capturar_imagenes, cargar_recursos, mover_visor,  # noqa: E402
-                              preparar_visor, restaurar_visor, variar_camaras)
+from capturar_dataset import (ESPERA_ESCENA, SUPERMUESTREO, ajustar_fov, capturar_imagenes, cargar_recursos,  # noqa: E402
+                              mover_visor, preparar_visor, restaurar_visor, variar_camaras)
 from capturar_vistas import marcadores_visibles  # noqa: E402
 from clima import aplicar_clima  # noqa: E402
 from evaluar_puestos import CONF_GUARDADA, IMGSZ, MAX_DET, PESOS  # noqa: E402
@@ -38,7 +41,7 @@ from unreal_mcp import NIVEL, SCENE, URL, ErrorUnreal, Unreal, rotacion_hacia  #
 from vigilar_puestos import guardar_atomico  # noqa: E402
 
 CARPETA = RAIZ / "runs" / "demo"
-CAMARAS = ("A", "B", "C")
+CAMARAS = pu.CAMARAS_LOTE
 TIMEOUT_UNREAL = 120            # s: una llamada al editor no tarda tanto salvo que esté detenido
 AVISO_PROCESADOR = "YOLO corre en el procesador: falta memoria de video"
 INMERSIVO = True            # solo la vista: 0,32 puntos de diferencia con el dataset, con el FOV en 104 (visor 1920x980)
@@ -67,10 +70,16 @@ def aplicar_escena(r, armado):
 
 def capturar_escena(r, armado):
     """{cámara: imagen BGR}, tal como la vio el modelo: decodificada del JPEG de aspecto.degradar."""
-    mover_visor(r.u, *r.poses[CAMARAS[-1]])     # en el dataset, la exposición se adaptaba desde la cámara C
+    grupos = r.toma.grupos(CAMARAS)
+    # En el dataset, la exposición se adaptaba desde la última cámara de la escena anterior.
+    r.toma.mover(grupos[-1][-1], r.poses[grupos[-1][-1]])
     time.sleep(ESPERA_ESCENA)
     var = variar_camaras(armado["semilla"], CAMARAS, r.poses)
-    crudas = capturar_imagenes(r.u, r.pp, armado["clima"], var)
+    crudas = {}
+    for grupo in grupos:
+        # El porcentaje de pantalla ya está en SUPERMUESTREO desde conectar (en inmersivo no se ve la consola).
+        crudas.update(capturar_imagenes(r.u, r.pp, armado["clima"], {c: var[c] for c in grupo}, r.toma,
+                                        supermuestreo=False))
     imagenes = {}
     for c in CAMARAS:
         lente, mancha = r.lentes[c]
@@ -112,8 +121,7 @@ class Lector:
     def __init__(self, detector, camaras=CAMARAS):
         self.detector, self.camaras = detector, camaras
         self.mapa = pu.mapa_puestos()
-        fijas = pu.vistas_fijas(self.mapa)
-        self.vistas = [fijas[c] for c in camaras]
+        self.vistas = list(pu.vistas_fijas(self.mapa, camaras).values())
         self.pesos = pu.cargar_pesos()
 
     def leer(self, imagenes, avance=lambda paso: None):
@@ -125,8 +133,9 @@ class Lector:
         rasgos = pu.rasgos_camaras(self.vistas, detecciones, grises)
         prob = pu.probabilidad(rasgos, self.pesos, self.mapa)
         luz = pu.luz_puestos(self.vistas, grises)
-        return dict(prob=prob, luz=luz, estados=pu.clasificar(prob, luz), fuera=pu.motos_fuera(self.vistas, detecciones),
-                    detecciones=detecciones, rasgos=rasgos, grises=grises)
+        visto = pu.vistos(self.vistas)
+        return dict(prob=prob, luz=luz, visto=visto, estados=pu.clasificar(prob, luz, visto),
+                    fuera=pu.motos_fuera(self.vistas, detecciones), detecciones=detecciones, rasgos=rasgos, grises=grises)
 
 
 def armar_resultado(pedido, armado, lectura, mapa, catalogo, vistas, pesos, puestos_elegidos=()):
@@ -148,15 +157,21 @@ def armar_resultado(pedido, armado, lectura, mapa, catalogo, vistas, pesos, pues
     informe = pu.informe(mapa, lectura["estados"], lectura["prob"], lectura["fuera"])
     fuera = informe.pop("fuera_de_puesto")
     informe.pop("puestos")
-    informe["verdad"] = dict(libres=int((verdad == "libre").sum()), ocupados=int((verdad == "ocupado").sum()),
-                             invadidos=int((verdad == "invadido").sum()), motos=len(motos),
-                             fuera_de_puesto=sum(m["estado"] not in ds.EN_PUESTO for m in motos))
+    # La escena, en los puestos que ve alguna cámara: los demás no los puede leer el modelo.
+    visto = np.array([e != pu.SIN_CAMARA for e in lectura["estados"]])
+    ids_vistos = {p["id"] for p, v in zip(mapa, visto) if v}
+    fuera_reales = sum(m["estado"] not in ds.EN_PUESTO for m in motos)
+    informe["verdad"] = dict(libres=int((verdad[visto] == "libre").sum()), ocupados=int((verdad[visto] == "ocupado").sum()),
+                             invadidos=int((verdad[visto] == "invadido").sum()), fuera_de_puesto=fuera_reales,
+                             motos=sum(m["estado"] in ds.EN_PUESTO and m["id"] in ids_vistos for m in motos) + fuera_reales,
+                             sin_camara=int((~visto).sum()), libres_sin_camara=int((verdad[~visto] == "libre").sum()))
     calificaciones = Counter(f["calificacion"] for f in filas)
     return dict(id=f"{datetime.now():%Y%m%d-%H%M%S}_s{pedido.semilla}", semilla=pedido.semilla, pedido=asdict(pedido),
                 clima={k: armado["clima"][k] for k in ("hora", "clima", "franja")}, avisos=list(armado["avisos"]),
                 respuestas=respuestas, vecinos=[f for f in filas if f["verdad"] == "invadido"], pasillo=pasillo, lote=informe,
                 puestos=[{"id" if k == "puesto" else k: v for k, v in f.items()} for f in filas], fuera_de_puesto=fuera,
-                conteo=dict(aciertos=calificaciones["acierto"], fallas=calificaciones["falla"], dudas=calificaciones["duda"]),
+                conteo=dict(aciertos=calificaciones["acierto"], fallas=calificaciones["falla"], dudas=calificaciones["duda"],
+                            sin_camara=calificaciones["sin_camara"], vistos=int(visto.sum())),
                 tiempos={})
 
 
@@ -286,10 +301,13 @@ class Sesion:
             r = cargar_recursos(u, CAMARAS)
             visor.inmersivo(u, False)       # la consola que usa preparar_visor no se ve en inmersivo
             marcadores_visibles(u, False)
-            preparar_visor(u, r.pp_mascara, r.poses)
+            r.toma = preparar_visor(u, r.pp_mascara, r.poses, CAMARAS)
+            # Las imágenes van con supermuestreo, como el dataset. Se pone por la consola, que en inmersivo no se ve:
+            # queda puesto toda la sesión y cerrar lo devuelve al 100 %.
+            visor.porcentaje(u, SUPERMUESTREO)
             if INMERSIVO:
                 visor.inmersivo(u, True)
-            ajustar_fov(u, r.poses)
+            r.toma = ajustar_fov(u, r.poses, CAMARAS)
         except FALLOS_UNREAL as e:
             self._perder()
             raise SinUnreal("Unreal no responde") from e
@@ -320,7 +338,7 @@ class Sesion:
             self.avance(nombre)
 
         def camaras():
-            ajustar_fov(self.r.u, self.r.poses)     # el escritorio pudo cambiar de tamaño con la conexión remota
+            self.r.toma = ajustar_fov(self.r.u, self.r.poses, CAMARAS)  # el escritorio pudo cambiar de tamaño
             return capturar_escena(self.r, self.armado)
 
         paso("escena")
@@ -358,7 +376,7 @@ class Sesion:
         self._con_unreal(lambda: mover_visor(self.r.u, *pose))
 
     def ir_a(self, vista):
-        """Lleva el visor a "general", "A", "B", "C" o "puesto:124". Una ronda termina volviendo a esta vista."""
+        """Lleva el visor a "general", una cámara ("A", "C") o "puesto:124". Una ronda termina volviendo a esta vista."""
         self._ir(vista)
         self.vista = vista
 
@@ -367,16 +385,29 @@ class Sesion:
         def devolver():
             u = self.r.u
             visor.inmersivo(u, False)
+            visor.porcentaje(u, 100)
             visor.fijar_fov(u, FOV_NORMAL)
             restaurar_visor(u)
             visor._poner_casilla(u, 2, "Visor en tiempo real", False)
 
         if self.r is None:
             return
-        try:
-            self._con_unreal(devolver)
-        except SinUnreal:
-            pass
+        # Con la GPU cargada la interfaz puede tardar más de lo que espera visor (el 2026-11-12 el editor se quedó en
+        # inmersivo, al 200 % y en tiempo real): un fallo de la interfaz se reintenta una vez, y si sigue, se avisa.
+        fallo = None
+        for _ in range(2):
+            try:
+                devolver()
+                fallo = None
+                break
+            except FALLOS_UNREAL as e:
+                fallo = e
+                if not isinstance(e, visor.ErrorVisor):
+                    break       # Unreal no responde: otro intento solo alargaría la espera
+        if fallo is not None:
+            print(f"Aviso: no pude dejar el editor como estaba ({type(fallo).__name__}: {str(fallo)[:200]}). Revisa en "
+                  "Unreal el modo inmersivo, el porcentaje de pantalla y el tiempo real del visor.", file=sys.stderr,
+                  flush=True)
         self._perder()
 
 

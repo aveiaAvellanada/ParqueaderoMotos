@@ -1,5 +1,8 @@
 """Una Sesion sin Unreal ni GPU, para probar el panel: siempre lee la misma escena de validación con sus detecciones
 guardadas. Lo que responde no tiene que ver con la escena pedida.
+
+Las detecciones son las de runs/puestos si se hicieron con los pesos de YOLO de ahora; si no (mientras no haya modelo
+nuevo y no se haya medido), las del dataset de 3 cámaras, del que usa A y C.
 """
 import sys
 import time
@@ -18,17 +21,27 @@ import evaluar_puestos as ev  # noqa: E402
 from motos import modelos  # noqa: E402
 
 PAUSA = 0.4                     # s por paso: se ve avanzar el panel
+V1 = (RAIZ / "dataset" / "v1_3camaras" / "motos_yolo", ev.SALIDAS / "v1_3camaras" / "detecciones_val.npz")    # de antes del 2026-11-11
 INESPERADO = "inesperado"       # valor de fallar_en que lanza un error cualquiera, en vez de SinUnreal
+
+
+def datos_guardados():
+    """(carpeta del dataset, detecciones de validación) con los que se lee sin GPU."""
+    actuales = ev.SALIDAS / "detecciones_val.npz"
+    if ev.PESOS.exists() and ev.detecciones_guardadas(actuales, ev.PESOS) is not None:
+        return ev.DATASET, actuales
+    return V1
 
 
 @lru_cache(maxsize=1)
 def _escena():
     """(Lector, imágenes) de la primera escena de validación."""
-    semilla = ev.escenas_de("val")[0]
+    dataset, cache = datos_guardados()
+    semilla = ev.escenas_de("val", dataset)[0]
     nombres = {c: f"e{semilla:05d}_{c}" for c in dr.CAMARAS}
-    with np.load(ev.SALIDAS / "detecciones_val.npz") as datos:
+    with np.load(cache) as datos:
         detecciones = [datos[nombres[c]] for c in dr.CAMARAS]
-    imagenes = {c: cv2.imread(str(ev.DATASET / "images" / "val" / f"{n}.jpg")) for c, n in nombres.items()}
+    imagenes = {c: cv2.imread(str(dataset / "images" / "val" / f"{n}.jpg")) for c, n in nombres.items()}
     return dr.Lector(lambda lista: detecciones), imagenes
 
 

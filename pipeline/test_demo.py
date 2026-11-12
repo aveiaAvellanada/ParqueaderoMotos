@@ -1,7 +1,10 @@
-"""Pruebas de la demostración, sin Unreal ni GPU. Usan dataset/motos_yolo y runs/puestos/detecciones_val.npz.
+"""Pruebas de la demostración, sin Unreal ni GPU. Usan una escena de validación con sus detecciones guardadas
+(sesion_falsa.datos_guardados: las de ahora si ya se midieron con el modelo de ahora; si no, las del dataset de 3
+cámaras, del que se usan A y C) y la captura en curso de dataset/crudo.
 
 Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\test_demo.py [Clase] [-v]
 """
+import io
 import json
 import math
 import socket
@@ -26,6 +29,7 @@ sys.path.insert(0, str(RAIZ / "pipeline"))
 import demo_escena as ds  # noqa: E402
 import demo_ronda as dr  # noqa: E402
 import evaluar_puestos as ev  # noqa: E402
+import modelo_camara as mc  # noqa: E402
 import panel_demo as pd  # noqa: E402
 import puestos as pu  # noqa: E402
 import ventanas_demo as vd  # noqa: E402
@@ -34,11 +38,19 @@ from clima import plan_clima  # noqa: E402
 from generar_hojas import capas_hojas  # noqa: E402
 from motos import ACTORES_LIBRES, modelos, poligono_moto, separados  # noqa: E402
 from personas import plan_completo  # noqa: E402
-from sesion_falsa import SesionFalsa  # noqa: E402
+from sesion_falsa import SesionFalsa, datos_guardados  # noqa: E402
 
 mapa = pu.mapa_puestos()
 pesos = pu.cargar_pesos()
 catalogo = modelos()
+
+
+def dataset_del_plano_actual():
+    """El dataset se capturó con el plano y las cámaras de ahora (364 puestos, cámaras reales; desde el 2026-11-11 su
+    meta trae el lienzo). Las pruebas que reproducen mediciones hechas en él no valen con el dataset anterior."""
+    dataset = datos_guardados()[0]
+    meta = dataset / "meta" / f"e{ev.escenas_de('val', dataset)[0]:05d}_A.json"
+    return meta.exists() and "lienzo" in json.loads(meta.read_text(encoding="utf-8"))["pose"]
 
 
 @lru_cache(maxsize=None)
@@ -48,12 +60,13 @@ def vistas():
 
 @lru_cache(maxsize=None)
 def escena_val():
-    """Primera escena de validación: (imágenes, detecciones guardadas, grises), en orden A, B, C."""
-    semilla = ev.escenas_de("val")[0]
-    nombres = [f"e{semilla:05d}_{c}" for c in "ABC"]
-    with np.load(ev.SALIDAS / "detecciones_val.npz") as datos:
+    """Primera escena de validación: (imágenes, detecciones guardadas, grises), en el orden de dr.CAMARAS."""
+    dataset, cache = datos_guardados()
+    semilla = ev.escenas_de("val", dataset)[0]
+    nombres = [f"e{semilla:05d}_{c}" for c in dr.CAMARAS]
+    with np.load(cache) as datos:
         detecciones = [datos[n] for n in nombres]
-    imagenes = [cv2.imread(str(ev.DATASET / "images" / "val" / f"{n}.jpg")) for n in nombres]
+    imagenes = [cv2.imread(str(dataset / "images" / "val" / f"{n}.jpg")) for n in nombres]
     return imagenes, detecciones, [cv2.cvtColor(i, cv2.COLOR_BGR2GRAY) for i in imagenes]
 
 
@@ -72,17 +85,51 @@ class PruebasLectura(unittest.TestCase):
         k_ocupado, k_libre = int(np.argmax(prob)), int(np.argmin(prob))
         self.assertGreaterEqual(prob[k_ocupado], 0.9)
         self.assertLessEqual(prob[k_libre], 0.1)
-        self.assertEqual(len(pu.votos(lista, pesos, k_ocupado)), 3)
+        self.assertEqual(len(pu.votos(lista, pesos, k_ocupado)), len(dr.CAMARAS))
         self.assertGreater(sum(pu.votos(lista, pesos, k_ocupado)), 0)
         self.assertLess(sum(pu.votos(lista, pesos, k_libre)), 0)
+
+
+    def test_clasificar_sin_camara(self):
+        prob, luz = np.array([0.9, 0.1, 0.5, 0.1]), np.full(4, 50.0)
+        visto = np.array([True, True, True, False])
+        self.assertEqual(pu.clasificar(prob, luz, visto).tolist(), ["ocupado", "libre", "sin_confirmar", "sin_camara"])
+        self.assertEqual(pu.clasificar(prob, luz).tolist()[-1], "libre")
+
+    def test_las_camaras_del_lote(self):
+        self.assertEqual(dr.CAMARAS, ("A", "C"))
+        self.assertEqual(list(pu.vistas_fijas(mapa)), ["A", "C"])
+        self.assertEqual(int(pu.vistos(vistas()).sum()), 278)      # los mismos 278 puestos que se ven en el lote real
+
+    def test_ve_en_piso(self):
+        # Una moto suelta cuenta como vista si alguna cámara ve ese punto: en el centro de los puestos coincide con cubre.
+        # Vistas recién hechas: las de vistas() las alinean otras pruebas y cubren un poco distinto.
+        nuevas = list(pu.vistas_fijas(mapa).values())
+        centros = np.array([[(p["rect"][0] + p["rect"][2]) / 2, (p["rect"][1] + p["rect"][3]) / 2] for p in mapa])
+        ve = np.any([v.ve_en_piso(centros) for v in nuevas], axis=0)
+        np.testing.assert_array_equal(ve, pu.vistos(nuevas))
+        for v in nuevas:                                            # justo debajo de su lente: fuera de su imagen
+            self.assertFalse(v.ve_en_piso(v.ubicacion[:2])[0])      # (la C sí ve el pie del poste de la A)
+
+    def test_detecciones_guardadas_de_otros_pesos(self):
+        with tempfile.TemporaryDirectory() as d:
+            pesos, cache = Path(d) / "best.pt", Path(d) / "det.npz"
+            pesos.write_bytes(b"uno")
+            np.savez_compressed(cache, _pesos=np.array(ev.huella_pesos(pesos)), e00001_A=np.zeros((0, 5)))
+            self.assertEqual(list(ev.detecciones_guardadas(cache, pesos)), ["e00001_A"])
+            pesos.write_bytes(b"otros")
+            self.assertIsNone(ev.detecciones_guardadas(cache, pesos))
+            np.savez_compressed(cache, e00001_A=np.zeros((0, 5)))      # sin huella: de antes del 2026-11-11
+            self.assertIsNone(ev.detecciones_guardadas(cache, pesos))
+            self.assertEqual(list(ev.detecciones_guardadas(cache)), ["e00001_A"])
 
 
 class PruebasCaptura(unittest.TestCase):
     def test_variar_camaras_igual_al_dataset(self):
         import capturar_dataset as cd
-        poses = {c: ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)) for c in "ABC"}
-        var = cd.variar_camaras(3, "ABC", poses)
-        for c in "ABC":
+        poses = {c: ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)) for c in dr.CAMARAS}
+        var = cd.variar_camaras(3, dr.CAMARAS, poses)
+        for c in dr.CAMARAS:
             meta = json.loads((RAIZ / "dataset" / "crudo" / "meta" / f"e00003_{c}.json").read_text(encoding="utf-8"))
             for clave in ("dpitch", "dyaw", "exposicion_ev"):
                 self.assertEqual(var[c][clave], meta["variacion"][clave])
@@ -134,13 +181,13 @@ class PruebasRuta(unittest.TestCase):
         self.assertEqual((a["clima"]["hora"], b["clima"]["hora"]), ("08:00", "20:30"))
 
     def test_lector_con_escena_de_validacion(self):
-        lectura = dr.Lector(detector=detector_guardado).leer(dict(zip("ABC", escena_val()[0])))
-        self.assertEqual(lectura["estados"].shape, (340,))
+        lectura = dr.Lector(detector=detector_guardado).leer(dict(zip(dr.CAMARAS, escena_val()[0])))
+        self.assertEqual(lectura["estados"].shape, (len(mapa),))
         self.assertTrue(((lectura["prob"] >= 0) & (lectura["prob"] <= 1)).all())
 
     def test_lector_sin_ninguna_deteccion(self):
         lector = dr.Lector(detector=lambda ims: [np.zeros((0, 5)) for _ in ims])
-        lectura = lector.leer(dict(zip("ABC", escena_val()[0])))
+        lectura = lector.leer(dict(zip(dr.CAMARAS, escena_val()[0])))
         self.assertEqual(lectura["fuera"], [])
         self.assertNotIn("ocupado", set(lectura["estados"].tolist()))
 
@@ -160,16 +207,20 @@ class PruebasRuta(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "otra cosa"):
             detectar([np.zeros((720, 1280, 3), np.uint8)])
 
-    def test_capturar_escena_empieza_en_la_camara_c(self):
-        poses = {c: ((float(i), 0.0, 0.0), (0.0, 0.0, 0.0)) for i, c in enumerate("ABC")}
-        r = mock.Mock(poses=poses, lentes=dr.aspecto.lentes("ABC"))
-        crudas = {c: np.full((720, 1280, 3), 90, np.uint8) for c in "ABC"}
-        with (mock.patch.object(dr, "mover_visor") as mover, mock.patch.object(dr, "capturar_imagenes", return_value=crudas),
+    def test_capturar_escena_empieza_en_la_ultima_camara(self):
+        poses = {c: ((float(i), 0.0, 0.0), (0.0, 0.0, 0.0)) for i, c in enumerate(dr.CAMARAS)}
+        r = mock.Mock(poses=poses, lentes=dr.aspecto.lentes(dr.CAMARAS))
+        r.toma.grupos.return_value = [[c] for c in dr.CAMARAS]
+        lienzos = {c: np.full((mc.modelo(c).alto, mc.modelo(c).ancho, 3), 90, np.uint8) for c in dr.CAMARAS}
+        captura = lambda u, pp, clima, var, toma, supermuestreo=True: {c: lienzos[c] for c in var}  # noqa: E731
+        with (mock.patch.object(dr, "capturar_imagenes", side_effect=captura) as capturar,
               mock.patch.object(dr.time, "sleep") as dormir):
             imagenes = dr.capturar_escena(r, dict(semilla=1001, clima=plan_clima(1001)))
-        self.assertEqual(mover.call_args_list[0].args[1:], poses["C"])
+        self.assertEqual(r.toma.mover.call_args_list[0].args, ("C", poses["C"]))
         dormir.assert_called_once_with(dr.ESPERA_ESCENA)
-        self.assertEqual(imagenes["B"].shape, (720, 1280, 3))
+        self.assertEqual({c: i.shape for c, i in imagenes.items()}, {c: (720, 1280, 3) for c in dr.CAMARAS})
+        # En inmersivo no hay consola: el supermuestreo lo deja puesto conectar y la captura no toca el porcentaje.
+        self.assertTrue(all(c.kwargs.get("supermuestreo") is False for c in capturar.call_args_list))
 
 
 def armar(**campos):
@@ -281,9 +332,9 @@ class PruebasMotos(unittest.TestCase):
         self.assertEqual(len({m["id"] for m in a["escena"]["motos"]}), len(a["escena"]["motos"]))
 
     def test_pasillo_con_el_lote_vacio(self):
-        a = armar(ocupacion=0.0, cambios=[{"tipo": "pasillo", "x": 100.0, "y": 2000.0}])
+        a = armar(ocupacion=0.0, cambios=[{"tipo": "pasillo", "x": 1000.0, "y": 2264.0}])
         m = next(m for m in a["escena"]["motos"] if m["id"] in a["manuales"])
-        self.assertEqual((m["estado"], m["yaw"]), ("pasillo", 90))
+        self.assertEqual((m["estado"], m["yaw"]), ("pasillo", 0))
 
     def test_pasillo_dentro_de_un_puesto_se_rechaza(self):
         with self.assertRaisesRegex(ds.ErrorEscena, "dentro del puesto"):
@@ -300,7 +351,7 @@ class PruebasMotos(unittest.TestCase):
         for pedido in (dict(hora="25:00"), dict(hora="8:30"), dict(hora="04:00"), dict(hora="23:00"), dict(hora="12:61"),
                        dict(clima="nieve"), dict(ocupacion=1.5), dict(ocupacion=-0.1), dict(ocupacion="mucho"),
                        dict(ocupacion=True), dict(fecha="ayer"),
-                       dict(cambios=[poner(0, "bien")]), dict(cambios=[poner(341, "bien")]),
+                       dict(cambios=[poner(0, "bien")]), dict(cambios=[poner(len(mapa) + 1, "bien")]),
                        dict(cambios=[poner("abc", "bien")]), dict(cambios=[poner(True, "bien")]),
                        dict(cambios=[poner(5, "volando")]), dict(cambios=[poner(5, "torcida", 2)]),
                        dict(cambios=[{"tipo": "otra"}]), dict(cambios=["124"]),
@@ -314,11 +365,13 @@ class PruebasMotos(unittest.TestCase):
 
     def test_pedidos_validos(self):
         for pedido in (dict(hora="05:30"), dict(hora="22:30"), dict(clima="lluvia_fuerte"), dict(ocupacion=0), dict(ocupacion=1.0),
-                       dict(fecha="2026-11-02"), dict(cambios=[poner(1, "bien"), poner(340, "sobre_linea", -1)])):
+                       dict(fecha="2026-11-02"), dict(cambios=[poner(1, "bien"), poner(len(mapa), "sobre_linea", -1)])):
             ds.validar_pedido(ds.Pedido(semilla=1001, **pedido))
 
 
 class PruebasVerdad(unittest.TestCase):
+    @unittest.skipUnless(dataset_del_plano_actual(), "el dataset es del plano anterior (340 puestos): hay que capturar "
+                         "el nuevo, medir con evaluar_puestos.py y poner aquí sus cuentas")
     def test_reproduce_la_medicion_de_validacion(self):
         invadidos = propias = 0
         for s in ev.escenas_de("val"):
@@ -327,8 +380,9 @@ class PruebasVerdad(unittest.TestCase):
             polys = [poligono_moto(catalogo[m["modelo"]], m["x"], m["y"], m["yaw"]) for m in escena["motos"]]
             propias += sum(not ds.cabe_referencia(puesto(m["id"]), polys) for m in escena["motos"]
                            if m["estado"] == "mal_puesta")
-        self.assertEqual(invadidos, 234)
-        self.assertEqual(propias, 1858)
+        # Las 201 escenas de validación del dataset de A y C (2026-11-12).
+        self.assertEqual(invadidos, 260)
+        self.assertEqual(propias, 1961)
 
     def test_lote_vacio_todo_libre(self):
         self.assertEqual(set(ds.verdad_puestos({"motos": []}, mapa, catalogo)), {"libre"})
@@ -337,7 +391,8 @@ class PruebasVerdad(unittest.TestCase):
         for verdad, estado, esperado in (("ocupado", "ocupado", "acierto"), ("invadido", "ocupado", "acierto"),
                                          ("ocupado", "libre", "falla"), ("invadido", "libre", "falla"),
                                          ("libre", "libre", "acierto"), ("libre", "ocupado", "falla"),
-                                         ("ocupado", "sin_confirmar", "duda"), ("libre", "sin_confirmar", "duda")):
+                                         ("ocupado", "sin_confirmar", "duda"), ("libre", "sin_confirmar", "duda"),
+                                         ("ocupado", "sin_camara", "sin_camara"), ("libre", "sin_camara", "sin_camara")):
             self.assertEqual(ds.calificar(verdad, estado), esperado)
 
     def test_pasillo_a_tres_metros(self):
@@ -382,16 +437,18 @@ class PruebasResultado(unittest.TestCase):
 
     def test_resultado_de_una_escena(self):
         r = resultado_de_prueba(cambios=[poner(124, "sobre_linea", 1)])
-        self.assertEqual(sum(r["conteo"].values()), 340)
-        self.assertEqual(len(r["puestos"]), 340)
+        c = r["conteo"]
+        self.assertEqual(c["aciertos"] + c["fallas"] + c["dudas"] + c["sin_camara"], len(mapa))
+        self.assertEqual(c["aciertos"] + c["fallas"] + c["dudas"], c["vistos"])
+        self.assertEqual(len(r["puestos"]), len(mapa))
         self.assertEqual(r["respuestas"][0]["puesto"], 124)
         self.assertEqual(r["respuestas"][0]["verdad"], "ocupado")
-        self.assertEqual(set(r["respuestas"][0]["camaras"]), {"A", "B", "C"})
+        self.assertEqual(set(r["respuestas"][0]["camaras"]), set(dr.CAMARAS))
         json.dumps(r)       # todo debe poder guardarse en JSON
 
     def test_el_conteo_coincide_con_los_puestos(self):
         r = resultado_de_prueba()
-        for clave, calificacion in (("aciertos", "acierto"), ("fallas", "falla"), ("dudas", "duda")):
+        for clave, calificacion in (("aciertos", "acierto"), ("fallas", "falla"), ("dudas", "duda"), ("sin_camara", "sin_camara")):
             self.assertEqual(r["conteo"][clave], sum(p["calificacion"] == calificacion for p in r["puestos"]))
 
     def test_respuestas_sin_repetir_cambios_y_elegidos(self):
@@ -409,7 +466,8 @@ class PruebasResultado(unittest.TestCase):
 
     def test_vecino_invadido(self):
         p = puesto(124)
-        vecino = next(q for q in mapa if q["cx"] == p["cx"] - 100 and q["cy"] == p["cy"])["id"]
+        hacia = -round(math.sin(math.radians(p["yaw"])))          # "sobre_linea" con lado 1 corre la moto hacia ahí
+        vecino = next(q for q in mapa if q["cx"] == p["cx"] + 100 * hacia and q["cy"] == p["cy"])["id"]
         cambios = [{"tipo": "quitar", "puesto": vecino}, poner(124, "sobre_linea", 1)]
 
         def invadido(semilla):      # solo una moto ancha deja al vecino sin lugar: depende del modelo que toque
@@ -420,7 +478,8 @@ class PruebasResultado(unittest.TestCase):
         fila = next(v for v in r["vecinos"] if v["puesto"] == vecino)
         self.assertEqual(fila["verdad"], "invadido")
         self.assertNotIn("camaras", fila)
-        self.assertEqual(r["lote"]["verdad"]["invadidos"], len(r["vecinos"]))
+        vistos = [v for v in r["vecinos"] if v["estado"] != pu.SIN_CAMARA]      # la verdad del lote cuenta solo los vistos
+        self.assertEqual(r["lote"]["verdad"]["invadidos"], len(vistos))
 
     def test_moto_en_el_pasillo(self):
         r = resultado_de_prueba(cambios=[{"tipo": "pasillo", "x": 1000, "y": 356}])
@@ -433,18 +492,30 @@ class PruebasResultado(unittest.TestCase):
         self.assertNotIn("puestos", r["lote"])
         self.assertNotIn("fuera_de_puesto", r["lote"])
         verdad = r["lote"]["verdad"]
-        self.assertEqual(verdad["libres"] + verdad["ocupados"] + verdad["invadidos"], 340)
+        self.assertEqual(verdad["libres"] + verdad["ocupados"] + verdad["invadidos"] + verdad["sin_camara"], len(mapa))
+        self.assertEqual(verdad["sin_camara"], r["lote"]["sin_camara"])
         escena = ds.armado_base(1001, catalogo=catalogo)["escena"]
-        self.assertEqual(verdad["motos"], len(escena["motos"]))
+        vistos = {p["id"] for p in r["puestos"] if p["estado"] != pu.SIN_CAMARA}
+        en_vistos = sum(m["estado"] in ds.EN_PUESTO and m["id"] in vistos for m in escena["motos"])
+        self.assertEqual(verdad["motos"], en_vistos + verdad["fuera_de_puesto"])
+        self.assertLess(verdad["motos"], len(escena["motos"]))         # con A y C, una parte del lote no se ve
         self.assertEqual(verdad["fuera_de_puesto"], verdad["motos"] - verdad["ocupados"])
+
+    def test_puesto_sin_camara(self):
+        sin_camara = next(p["id"] for p, v in zip(mapa, pu.vistos(lector_guardado().vistas)) if not v)
+        r = resultado_de_prueba(cambios=[poner(sin_camara, "bien")])
+        a = r["respuestas"][0]
+        self.assertEqual((a["puesto"], a["estado"], a["calificacion"]), (sin_camara, pu.SIN_CAMARA, "sin_camara"))
+        self.assertFalse(any(v["cubre"] for v in a["camaras"].values()))
 
     def test_dibujar_lectura_no_toca_la_imagen(self):
         imagenes, lectura = lectura_val()
         lector = lector_guardado()
         original = imagenes["A"].copy()
+        visto = mapa[int(np.flatnonzero(lector.vistas[0].cubre)[0])]["id"]      # un puesto que ve la cámara A
         comun = pu.dibujar_vista(lector.vistas[0], original, lectura["estados"])
         salida = dr.dibujar_lectura(lector.vistas[0], original, lectura["estados"], lectura["detecciones"][0])
-        resaltada = dr.dibujar_lectura(lector.vistas[0], original, lectura["estados"], lectura["detecciones"][0], {124})
+        resaltada = dr.dibujar_lectura(lector.vistas[0], original, lectura["estados"], lectura["detecciones"][0], {visto})
         np.testing.assert_array_equal(original, imagenes["A"])
         self.assertEqual(salida.shape, original.shape)
         self.assertTrue((salida != comun).any())
@@ -452,8 +523,9 @@ class PruebasResultado(unittest.TestCase):
 
     def test_guardar_y_listar(self):
         r = guardar_prueba(self.carpeta)
-        for nombre in ("A.jpg", "B.jpg", "C.jpg", "A_lectura.jpg", "B_lectura.jpg", "C_lectura.jpg", "mapa.png", "ronda.json"):
+        for nombre in [f"{c}{fin}.jpg" for c in dr.CAMARAS for fin in ("", "_lectura")] + ["mapa.png", "ronda.json"]:
             self.assertTrue((self.carpeta / r["id"] / nombre).exists(), nombre)
+        self.assertFalse((self.carpeta / r["id"] / "B.jpg").exists())
         self.assertEqual(dr.listar_rondas(self.carpeta)[0]["id"], r["id"])
         self.assertEqual(dr.leer_ronda(self.carpeta, r["id"])["semilla"], r["semilla"])
 
@@ -494,7 +566,7 @@ class PruebasSesion(unittest.TestCase):
         self.m = {}
         for dueno, nombres in ((dr, ("aplicar_escena", "capturar_escena", "preparar_visor", "cargar_recursos", "mover_visor",
                                      "restaurar_visor", "ajustar_fov", "marcadores_visibles")),
-                               (dr.visor, ("inmersivo", "fijar_fov", "_poner_casilla"))):
+                               (dr.visor, ("inmersivo", "fijar_fov", "_poner_casilla", "porcentaje"))):
             for nombre in nombres:
                 parche = mock.patch.object(dueno, nombre)
                 self.m[nombre] = parche.start()
@@ -502,7 +574,7 @@ class PruebasSesion(unittest.TestCase):
                 self.m[nombre].side_effect = self._anotar(nombre)
         self.m["capturar_escena"].return_value = lectura_val()[0]
         self.m["capturar_escena"].side_effect = None
-        poses = {c: ((float(i), 0.0, 0.0), (0.0, 0.0, 0.0)) for i, c in enumerate("ABC")}
+        poses = {c: ((float(i), 0.0, 0.0), (0.0, 0.0, 0.0)) for i, c in enumerate(dr.CAMARAS)}
         self.m["cargar_recursos"].side_effect = None
         self.m["cargar_recursos"].return_value = mock.Mock(catalogo=catalogo, poses=poses)
         self.fabrica = mock.Mock()
@@ -529,7 +601,7 @@ class PruebasSesion(unittest.TestCase):
 
     def _anotar(self, nombre):
         def funcion(*args, **campos):
-            self.orden.append((nombre, args[1]) if nombre == "inmersivo" else nombre)
+            self.orden.append((nombre, args[1]) if nombre in ("inmersivo", "porcentaje") else nombre)
             return mock.DEFAULT
         return funcion
 
@@ -635,19 +707,57 @@ class PruebasSesion(unittest.TestCase):
         self.assertFalse(s.conectada)
 
     def test_conectar_sale_de_inmersivo_antes_de_preparar_el_visor(self):
-        self.assertEqual(self.orden[:6], [("inmersivo", False), "marcadores_visibles", "preparar_visor", ("inmersivo", dr.INMERSIVO),
-                                          "ajustar_fov", "mover_visor"])
+        # El supermuestreo va por la consola, que no se ve en inmersivo: se fija antes de entrar y queda toda la sesión.
+        self.assertEqual(self.orden[:7], [("inmersivo", False), "marcadores_visibles", "preparar_visor",
+                                          ("porcentaje", dr.SUPERMUESTREO), ("inmersivo", dr.INMERSIVO), "ajustar_fov",
+                                          "mover_visor"])
 
     def test_cerrar_devuelve_el_editor(self):
         del self.orden[:]
         self.s.cerrar()
-        self.assertEqual(self.orden, [("inmersivo", False), "fijar_fov", "restaurar_visor", "_poner_casilla"])
+        self.assertEqual(self.orden, [("inmersivo", False), ("porcentaje", 100), "fijar_fov", "restaurar_visor",
+                                      "_poner_casilla"])
         self.assertEqual(self.m["_poner_casilla"].call_args.args[1:], (2, "Visor en tiempo real", False))
+        self.assertFalse(self.s.conectada)
+
+
+    def _inmersivo_que_falla(self, veces):
+        """inmersivo anota su llamada y lanza ErrorVisor las primeras `veces`, como cuando la interfaz tarda."""
+        anotar, fallos = self._anotar("inmersivo"), [veces]
+
+        def funcion(*args, **campos):
+            anotar(*args, **campos)
+            if fallos[0] > 0:
+                fallos[0] -= 1
+                raise dr.visor.ErrorVisor("No pude salir del modo inmersivo")
+            return mock.DEFAULT
+        self.m["inmersivo"].side_effect = funcion
+
+    def test_cerrar_reintenta_si_la_interfaz_tarda(self):
+        del self.orden[:]
+        self._inmersivo_que_falla(1)
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.s.cerrar()
+        self.assertEqual(self.orden, [("inmersivo", False), ("inmersivo", False), ("porcentaje", 100), "fijar_fov",
+                                      "restaurar_visor", "_poner_casilla"])
+        self.assertEqual(err.getvalue(), "")
+        self.assertFalse(self.s.conectada)
+
+    def test_cerrar_avisa_si_no_puede_devolver_el_editor(self):
+        del self.orden[:]
+        self._inmersivo_que_falla(2)
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.s.cerrar()
+        self.assertIn("no pude dejar el editor como estaba", err.getvalue())
+        self.assertEqual(self.orden, [("inmersivo", False), ("inmersivo", False)])
         self.assertFalse(self.s.conectada)
 
     def test_cerrar_sin_unreal_no_falla(self):
         self.m["restaurar_visor"].side_effect = URLError("refused")
-        self.s.cerrar()
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            self.s.cerrar()
+        self.assertIn("URLError", err.getvalue())
+        self.assertEqual(self.m["restaurar_visor"].call_count, 1)      # sin Unreal no se reintenta
         self.assertFalse(self.s.conectada)
         self.s.cerrar()
 
@@ -661,15 +771,17 @@ class PruebasSesion(unittest.TestCase):
     def test_vistas(self):
         self.s.ir_a("general")
         self.assertEqual(self.m["mover_visor"].call_args.args[1:], dr.vista_general())
-        self.s.ir_a("B")
-        self.assertEqual(self.m["mover_visor"].call_args.args[1:], self.s.r.poses["B"])
+        self.s.ir_a("C")
+        self.assertEqual(self.m["mover_visor"].call_args.args[1:], self.s.r.poses["C"])
         self.s.ir_a("puesto:124")
         origen, rotacion = self.m["mover_visor"].call_args.args[1:]
-        np.testing.assert_allclose(origen, (370.0, 1838.0 - 600.0, 260.0), atol=1e-6)
+        p = puesto(124)
+        c, s = math.cos(math.radians(p["yaw"])), math.sin(math.radians(p["yaw"]))
+        np.testing.assert_allclose(origen, (p["cx"] - 600.0 * c, p["cy"] - 600.0 * s, 260.0), atol=1e-6)
         self.assertLess(rotacion[0], 0)
 
     def test_vista_invalida(self):
-        for vista in ("puesto:999", "D", "puesto:", "", None):
+        for vista in ("puesto:999", "B", "D", "puesto:", "", None):
             with self.assertRaises(ds.ErrorEscena):
                 self.s.ir_a(vista)
 
@@ -722,7 +834,7 @@ class PruebasPanel(unittest.TestCase):
 
     def test_estado_inicial(self):
         e = self.get("/api/estado")
-        self.assertEqual(len(e["verdad"]), 340)
+        self.assertEqual(len(e["verdad"]), len(mapa))
         self.assertEqual(e["pedido"]["semilla"], 1001)
         self.assertEqual(e["opciones"]["hora_min"], "05:30")
         self.assertEqual(e["opciones"]["hora_max"], "22:30")
@@ -739,7 +851,7 @@ class PruebasPanel(unittest.TestCase):
         for ruta, cuerpo in (("/api/escena", {"hora": "25:00"}), ("/api/escena", {"ocupacion": 1.5}),
                              ("/api/escena", {"clima": ["lluvia"]}), ("/api/escena", {"clima": "nieve"}),
                              ("/api/moto", {"tipo": "poner", "puesto": 0, "colocacion": "bien"}),
-                             ("/api/moto", {"tipo": "poner", "puesto": 341, "colocacion": "bien"}),
+                             ("/api/moto", {"tipo": "poner", "puesto": len(mapa) + 1, "colocacion": "bien"}),
                              ("/api/moto", {"tipo": "poner", "puesto": "abc", "colocacion": "bien"}),
                              ("/api/moto", {"tipo": "poner", "puesto": [1], "colocacion": "bien"}),
                              ("/api/moto", {"tipo": "poner", "puesto": 124, "colocacion": ["bien"]}),
@@ -841,9 +953,13 @@ class PruebasPanel(unittest.TestCase):
     def test_mapa(self):
         m = self.get("/api/mapa")
         self.assertEqual(m["lote"], [2640, 4528])
-        self.assertEqual(len(m["puestos"]), 340)
+        self.assertEqual(len(m["puestos"]), len(mapa))
         self.assertEqual(set(m["puestos"][0]), {"id", "rect", "cx", "cy", "yaw", "modulo", "camaras"})
-        self.assertEqual(sum(p["camaras"] == 1 for p in m["puestos"]), 55)
+        self.assertEqual(m["camaras"], list(dr.CAMARAS))
+        self.assertEqual(sum(p["camaras"] == 0 for p in m["puestos"]), int((~pu.vistos(pu.vistas_fijas(mapa).values())).sum()))
+        # Calibración fija: las de vistas() pueden haber quedado alineadas por otras pruebas.
+        una = sum(v.cubre.astype(int) for v in pu.vistas_fijas(mapa).values()) == 1
+        self.assertEqual(sum(p["camaras"] == 1 for p in m["puestos"]), int(una.sum()))
 
     def test_ventana(self):
         self.assertEqual(self.post("/api/ventana", {"tamano": "resultado"})[0], 200)
