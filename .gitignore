@@ -48,3 +48,7 @@ runs/
 
 # --- Claude Code (ajustes personales) ---
 .claude/settings.local.json
+
+# --- Respaldo bajado de la Release (RestaurarRespaldo.ps1) ---
+/descarga_respaldo/
+/descarga/

@@ -15,16 +15,17 @@ Con 8 GB de VRAM y 16 GB de RAM, evita tener el editor de Unreal y un entrenamie
 | `Config/`, `Content/` | Configuración y assets de Unreal | sí |
 | `AbrirUnreal.bat` | Abre el editor con el servidor MCP activo (no bloquea la consola) | sí |
 | `AbrirDemo.bat` | Abre la demostración: Unreal si hace falta y el panel encima (`docs/GUIA_DEMO.md`) | sí |
+| `RestaurarRespaldo.ps1` | En un clon nuevo, baja y extrae la Release `respaldo-2026-11-12` (todo lo que no va en git; sección "Respaldo en GitHub") | sí |
 | `.mcp.json` | Conexión de Claude Code al MCP de Unreal (`unreal-mcp`) | sí |
 | `.claude/settings.json` | Activa el plugin `unreal-engine-skills-for-claude-code@claude-plugins-official` | sí |
 | `Scripts/` | Construcción y verificación del nivel a través del MCP (`generar_*.py`, `verificar_*.py`, `captura_cenital.py`); `layout_parqueadero.py` es el apéndice A de la especificación | sí |
 | `docs/` | `ESPECIFICACION_PARQUEADERO_UNREAL.md` (fuente de verdad del proyecto) y `capturas/` de cada fase | sí |
 | `pipeline/` | Scripts de Python (captura, conversión a formato YOLO, entrenamiento, puestos libres, demostración) | sí |
-| `pipeline/.venv/` | Entorno virtual de Python 3.11 | no |
+| `pipeline/.venv/` | Entorno virtual de Python 3.11 (versiones exactas en `pipeline/requirements_congelado.txt`) | no |
 | `dataset/` | Dataset sintético generado | no (solo `.gitkeep`) |
 | `fotos_reales/` | Sin uso (el 2026-11-01 no iba a haber material real; el video real llegó después a `grabacionesReales/`) | no (solo `.gitkeep`) |
-| `grabacionesReales/` | Video de las cámaras reales 1 y 3 (sección "Cámaras reales") | no (tampoco está en `.gitignore`: no agregarlo) |
-| `parkinglot.dxf` (y `parkinglot.dxf~`) | Plano del lote en DXF (2026-10-30); ningún script lo lee | no (no agregarlo) |
+| `grabacionesReales/` | Video de las cámaras reales 1 y 3 (sección "Cámaras reales") | no (está en la Release `respaldo-2026-11-12`; tampoco está en `.gitignore`: no agregarlo) |
+| `parkinglot.dxf` (y `parkinglot.dxf~`) | Plano del lote en DXF (2026-10-30); ningún script lo lee | no (está en la Release `respaldo-2026-11-12`; no agregarlo) |
 | `runs/`, `weights/` | Salidas de entrenamiento y pesos de Ultralytics | no |
 | `personas/` | Zips de los modelos de personas (Sketchfab) | no |
 | `Balance_grabaciones_reales.pdf`, `Modelo_grabaciones_reales.pdf`, `Ocupacion_sin_modelo.pdf` | Informes en PDF para el profesor y el equipo (2026-11-11 y 2026-11-12) | sí |
@@ -91,7 +92,7 @@ Nada de datos ni del pipeline va dentro de `Content/`.
 - Prueba del 2026-11-01 (1002 imágenes, 40 épocas, datos sintéticos): mAP50 0,973 y mAP50-95 0,761 en prueba. Día 0,979, transición 0,979, noche 0,947. Las pérdidas se concentran en las motos lejanas de noche (recall del 86 % entre 24 y 40 px) y en la fila apretada del fondo. Unos 40-55 % de los falsos positivos caen sobre motos que existen pero se descartaron a propósito.
 - Modelo final del 2026-11-12 (cámaras A y C, simulador igual al lote real): `runs/motos/final/weights/best.pt`. 2000 imágenes de 1000 escenas, semillas 1-1000: train 1398, val 402, test 200, con 186 006 motos. 40 épocas a `--imgsz 1280 --batch 3` en 1 h 34 min. La captura tardó 7 h 50 min y se cayó dos veces por el campo del FOV. En prueba (200 imágenes sintéticas del simulador nuevo): mAP50 0,990, mAP50-95 0,897, precisión 0,961, recall 0,964. mAP50 / mAP50-95: día 0,991 / 0,902, transición 0,990 / 0,893, lluvia 0,987 / 0,870, noche 0,988 / 0,887, cámara A 0,991 / 0,891, C 0,988 / 0,904. No es comparable uno a uno con el anterior: el conjunto de prueba es de otro simulador. En el video real (los 146 cuadros de prueba de las 13:00, contra las etiquetas de los maestros; `runs/reales/reales_v1/prueba_modelos_2026-11-12.json`): mAP50 0,823, mAP50-95 0,626, precisión 0,939, recall 0,752. El de 3 cámaras sacaba ahí 0,478, el adaptado `reales_v1`, 0,947, y `reales_v2` (adaptado desde este modelo), 0,931.
 - Modelo anterior, del 2026-11-02, hoy en `runs/motos/final_v1_3camaras` (3000 imágenes de 1000 escenas, semillas 1-1000; 40 épocas a `--imgsz 1280 --batch 3`, 2 h, 3 min por época, GPU a 72 °C como máximo). En prueba (300 imágenes sintéticas): mAP50 0,987, mAP50-95 0,843, precisión 0,955, recall 0,954. mAP50 / mAP50-95: día 0,990 / 0,855, transición 0,989 / 0,846, lluvia 0,982 / 0,813, noche 0,980 / 0,811, cámara A 0,984 / 0,812, B 0,992 / 0,864, C 0,984 / 0,849. Detalle en `runs/motos/final_v1_3camaras/evaluacion.json`.
-- Copia en GitHub: Release `modelo-final-v1` con `best.pt` y `motos_yolo.tar` (`dataset/motos_yolo` sin los `.cache`, hecho con `tar -cf dataset/motos_yolo.tar --exclude='*.cache' -C dataset motos_yolo`). Para recuperarlos: `gh release download modelo-final-v1 --repo aveiaAvellanada/ParqueaderoMotos --dir descarga` y `tar -xf descarga/motos_yolo.tar -C dataset`. `dataset/crudo` no está en la Release: tiene las mismas imágenes con otra estructura.
+- Copia en GitHub: Release `modelo-final-v1` con `best.pt` y `motos_yolo.tar` (`dataset/motos_yolo` sin los `.cache`, hecho con `tar -cf dataset/motos_yolo.tar --exclude='*.cache' -C dataset motos_yolo`). Para recuperarlos: `gh release download modelo-final-v1 --repo aveiaAvellanada/ParqueaderoMotos --dir descarga` y `tar -xf descarga/motos_yolo.tar -C dataset`. `dataset/crudo` no está en esa Release: tiene las mismas imágenes con otra estructura (sí está en `respaldo-2026-11-12`).
 - La GPU tiene objetivo de 83 °C (`nvidia-smi -q -d TEMPERATURE`). La captura la lleva a 76-87 °C y por encima del objetivo baja un poco la frecuencia: 10,6 min acumulados de `SW Thermal Slowdown` en `nvidia-smi -q -d PERFORMANCE` tras la captura de las 3000 imágenes, 0 de `HW Thermal Slowdown`.
 
 ## Puestos libres (pipeline/, fase 7)
@@ -216,6 +217,15 @@ Las cámaras A y C del simulador son las reales 1 y 3. El lote, el piso, la pint
   - A las 07:00: el piso al sol da R/B 1,53 / 1,45 contra 1,65 / 1,27, y la sombra B/R 2,65 contra 1,73 / 4,95 (cada cámara real balancea distinto a esa hora). Las líneas al sol salen más frías que en el video (+0,3 de croma).
   - De noche no hay video para comparar.
 - Para probar un cambio de aspecto sin capturar un dataset: una toma cruda, ya en el lienzo, pasada por `aspecto_camara.degradar`. Los bytes del JPEG se guardan tal cual: `cv2.imwrite` les pone 4:2:0 y les quita el color a las líneas finas (eso descalibró la amarilla un tiempo).
+
+## Respaldo en GitHub (2026-11-12)
+
+Para seguir desde otro equipo, todo lo que no va en git quedó en la Release `respaldo-2026-11-12` (~8 GB en `.tar`, con `SHA256SUMS.txt`; la lista está en las notas de la Release). En un clon nuevo: `powershell -ExecutionPolicy Bypass -File RestaurarRespaldo.ps1 [-Solo grabaciones_reales,unreal_content,recursos,runs] [-BorrarTars]`, que baja a `descarga_respaldo/`, comprueba las sumas y extrae en la raíz.
+
+- Trae `grabacionesReales/` y el DXF, los assets importados de Unreal (`Content/Motos/*/`, `Arboles`, `Eco`, `Personas`: sin ellos el nivel abre con mallas faltantes), `Recursos/`, los zips de Sketchfab, todo `dataset/` (sin `.cache`), `runs/` (con los pesos de los maestros) y `weights/`.
+- No trae `pipeline/.venv` (hay que rehacerlo, ver abajo), las cachés de Unreal (`Intermediate/`, `Saved/`, `DerivedDataCache/`) ni `runs/demo/perfil_edge`. En el equipo nuevo hay que volver a activar "Auto Start Server" del MCP o usar `AbrirUnreal.bat`.
+- `docs/memoria_claude/` es una copia de la memoria de Claude Code de este equipo (su README dice dónde ponerla).
+- Es una foto del 2026-11-12: lo que cambie después en esas carpetas no se sube solo.
 
 ## Python (pipeline/.venv)
 
