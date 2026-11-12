@@ -16,10 +16,11 @@ Para mostrar el parqueadero sin saber Unreal. Unreal se ve de fondo y todo se pi
 - **Mapa:** antes de preguntar muestra el plan de la escena, no lo que dijo el modelo. Clic en un puesto lo elige y lleva allá la vista de Unreal. Clic en un pasillo deja poner una moto ahí.
 - **Escena:** hora, ocupación y clima, y luego **Aplicar escena**. **Nueva escena** sortea otra.
 - **Moto:** elige el puesto y la colocación: bien puesta, torcida, salida hacia el pasillo o sobre la línea. Las torcidas y las de la línea usan la flecha **Mover hacia**. Luego **Poner moto** o **Quitar moto**.
-- **Vista de Unreal:** todo el lote o cada cámara. **Ver Unreal** deja solo un mapa pequeño y **Abrir controles** lo devuelve.
+- **Vista de Unreal:** todo el lote o cada cámara (A y C, las dos que hay en el lote real). **Ver Unreal** deja solo un mapa pequeño y **Abrir controles** lo devuelve.
+- **Puestos sin cámara:** en el plan salen atenuados los 86 puestos que no ve ninguna cámara (la fila del Norte, Doble_1 y unos pocos de Doble_2), igual que en el lote real. Si eliges uno, el panel avisa. El modelo responde "Ninguna cámara lo ve" y no cuenta ni como acierto ni como falla.
 - **Preguntar al modelo:** unos 15 segundos. Si hay un puesto elegido, responde sobre él.
 - **Resultado:** qué dijo el modelo, qué había de verdad, lo que vio cada cámara y el mapa del lote con las fallas en borde negro.
-- **Historial:** las rondas guardadas y la suma de aciertos, fallas y dudas de esta demostración.
+- **Historial:** las rondas guardadas y la suma de aciertos, fallas y dudas de esta demostración. Las cuentas son de los puestos que ven las cámaras.
 
 Cambiar la ocupación rehace las motos, así que borra las puestas a mano. El panel pregunta antes.
 
@@ -28,13 +29,13 @@ Cambiar la ocupación rehace las motos, así que borra las puestas a mano. El pa
 Di antes de empezar que el sistema puede responder "sin confirmar", y que todo se midió solo en simulación.
 
 1. Ocupación entre 40 y 70 %, una hora de día y clima despejado. Aplica la escena.
-2. Una moto bien puesta en un puesto vacío. Pregunta. Es el caso fuerte.
+2. Una moto bien puesta en un puesto vacío que vean las cámaras (no atenuado en el plan). Pregunta. Es el caso fuerte.
 3. La misma moto torcida. Pregunta.
 4. Cambia a noche o lluvia y pregunta otra vez.
 5. Una moto en un pasillo entre los puestos 51 y 242.
 6. El profesor elige. Deja para el final los casos difíciles.
 
-Qué esperar, medido en validación:
+Qué esperar, medido en validación con las 3 cámaras y el modelo anterior (falta repetirlo con A y C y el modelo nuevo):
 
 | Caso | Qué pasa |
 |---|---|
