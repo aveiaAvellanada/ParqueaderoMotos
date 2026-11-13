@@ -63,8 +63,6 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:-.015em;line-height:1.15;ma
 .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
 .side nav a.is-done .dot{background:var(--ok);border-color:var(--ok)}
 .side nav a.is-current .dot{background:var(--accent);border-color:var(--accent)}
-.side-tools{margin-top:auto;display:flex;flex-direction:column;gap:8px}
-.hint{font-size:12px;color:var(--muted);margin:2px 0 0}
 .topbar{display:none}
 main{padding:28px 40px 80px;min-width:0}
 .wrap{max-width:960px;margin-inline:auto;display:flex;flex-direction:column;gap:64px}
@@ -164,20 +162,6 @@ main{padding:28px 40px 80px;min-width:0}
 .lb-cap{color:#d8e2e7;font-size:15px;max-width:90ch;text-align:center;margin:0}
 .lb-close{position:absolute;top:12px;right:16px;font-size:30px;line-height:1;background:none;border:0;color:#fff;cursor:pointer;padding:6px 10px}
 
-/* presentation mode */
-.pres-bar{position:fixed;bottom:16px;right:16px;z-index:50;display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 8px;box-shadow:var(--shadow)}
-#pres-n{font-family:var(--f-mono);font-size:13px;color:var(--muted);min-width:56px;text-align:center}
-body.present .layout{grid-template-columns:1fr}
-body.present .side,body.present .topbar{display:none}
-body.present main{padding:0 48px}
-body.present .wrap{max-width:1180px;gap:0}
-body.present .sec{min-height:100vh;min-height:100dvh;justify-content:center;padding:40px 0}
-body.present .sec:not(.is-shown){display:none}
-body.present .foot{display:none}
-body.present .prose p{font-size:19px}
-body.present .fig img{max-height:52vh;width:auto;margin-inline:auto}
-body.present .figs.two .fig img{max-height:42vh}
-
 /* responsive */
 @media (max-width:980px){
   .layout{grid-template-columns:1fr}
@@ -193,23 +177,17 @@ body.present .figs.two .fig img{max-height:42vh}
   .hb-l{grid-column:1/-1}
   .rd{grid-template-columns:1fr}
   .rd span:last-child{grid-column:1}
-  body.present main{padding:0 16px}
 }
 @media (max-width:520px){.kpis{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="topbar"><button type="button" class="btn-ghost" id="nav-open" aria-controls="side" aria-expanded="false">Secciones</button><b>Parqueadero de motos</b><button type="button" class="btn" id="present-top">Presentar</button></div>
+<div class="topbar"><button type="button" class="btn-ghost" id="nav-open" aria-controls="side" aria-expanded="false">Secciones</button><b>Parqueadero de motos</b></div>
 <div class="layout">
 <aside class="side" id="side" aria-label="Secciones">
   <div class="brand"><b>Parqueadero de motos</b><span>Inteligencia Computacional 2 · Universidad de la Amazonia</span></div>
   <div class="prog"><div class="bar"><span id="prog-bar"></span></div><span id="prog-txt"></span></div>
   <nav><p class="nav-group">Contexto</p><ul><li><a href="#problema" data-nav="problema"><span class="dot" aria-hidden="true"></span>01 · El problema</a></li><li><a href="#camino" data-nav="camino"><span class="dot" aria-hidden="true"></span>02 · Tres caminos</a></li></ul><p class="nav-group">Cómo se hizo</p><ul><li><a href="#simulador" data-nav="simulador"><span class="dot" aria-hidden="true"></span>03 · Simulador y etiquetas</a></li></ul><p class="nav-group">Hallazgos</p><ul><li><a href="#brecha" data-nav="brecha"><span class="dot" aria-hidden="true"></span>04 · Simulador igualado al real</a></li><li><a href="#puestos" data-nav="puestos"><span class="dot" aria-hidden="true"></span>05 · Puestos libres</a></li><li><a href="#real" data-nav="real"><span class="dot" aria-hidden="true"></span>06 · El lote real</a></li><li><a href="#sinmodelo" data-nav="sinmodelo"><span class="dot" aria-hidden="true"></span>07 · Método sin modelo</a></li><li><a href="#demo" data-nav="demo"><span class="dot" aria-hidden="true"></span>08 · Demostración</a></li></ul><p class="nav-group">Cierre</p><ul><li><a href="#limites" data-nav="limites"><span class="dot" aria-hidden="true"></span>09 · Logros y límites</a></li></ul></nav>
-  <div class="side-tools">
-    <button type="button" class="btn" id="present">Modo presentación</button>
-    <button type="button" class="btn-ghost" id="theme">Cambiar tema</button>
-    <p class="hint">En presentación: ← → o espacio para avanzar, Esc para salir.</p>
-  </div>
 </aside>
 <div class="scrim" hidden></div>
 <main>
@@ -401,20 +379,11 @@ cifras se comparan con etiquetas automáticas, no con un conteo manual.</footer>
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Imagen ampliada">
   <button type="button" class="lb-close" aria-label="Cerrar">×</button><img alt=""><p class="lb-cap"></p>
 </div>
-<div class="pres-bar" id="pres-bar" hidden><button type="button" class="btn-ghost" id="prev" aria-label="Anterior">←</button><span id="pres-n"></span><button type="button" class="btn-ghost" id="next" aria-label="Siguiente">→</button><button type="button" class="btn-ghost" id="exit">Salir</button></div>
 <script>(function(){
-  var root=document.documentElement, body=document.body;
+  var body=document.body;
   var secs=[].slice.call(document.querySelectorAll('.sec'));
   var links=[].slice.call(document.querySelectorAll('[data-nav]'));
   var navSecs=secs.filter(function(s){return s.id!=='inicio';});
-
-  // tema (preferencia del visitante, con respaldo si no hay almacenamiento)
-  try{var t=localStorage.getItem('tema');if(t)root.setAttribute('data-theme',t);}catch(e){}
-  document.getElementById('theme').addEventListener('click',function(){
-    var dark=root.getAttribute('data-theme')==='dark'||(!root.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
-    var n=dark?'light':'dark';root.setAttribute('data-theme',n);
-    try{localStorage.setItem('tema',n);}catch(e){}
-  });
 
   // sección actual y progreso
   function actual(){
@@ -456,41 +425,7 @@ cifras se comparan con etiquetas automáticas, no con un conteo manual.</footer>
   function cerrarLb(){lb.hidden=true;lbImg.src='';if(lastBtn)lastBtn.focus();}
   lb.addEventListener('click',function(e){if(e.target!==lbImg)cerrarLb();});
 
-  // modo presentación: una sección por pantalla
-  var bar=document.getElementById('pres-bar'), pn=document.getElementById('pres-n'), i=0;
-  function mostrar(n){
-    i=Math.max(0,Math.min(secs.length-1,n));
-    secs.forEach(function(s,k){s.classList.toggle('is-shown',k===i);});
-    pn.textContent=(i+1)+' / '+secs.length;window.scrollTo(0,0);
-  }
-  function entrar(){
-    var y=window.scrollY+window.innerHeight*0.35;i=0;
-    secs.forEach(function(s,k){if(s.offsetTop<=y)i=k;});
-    body.classList.add('present');bar.hidden=false;nav(false);mostrar(i);
-    if(document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(function(){});}
-  }
-  function salir(){
-    var s=secs[i];body.classList.remove('present');bar.hidden=true;
-    secs.forEach(function(x){x.classList.remove('is-shown');});
-    if(document.fullscreenElement&&document.exitFullscreen){document.exitFullscreen().catch(function(){});}
-    s.scrollIntoView();
-  }
-  document.getElementById('present').addEventListener('click',entrar);
-  document.getElementById('present-top').addEventListener('click',entrar);
-  document.getElementById('exit').addEventListener('click',salir);
-  document.getElementById('prev').addEventListener('click',function(){mostrar(i-1);});
-  document.getElementById('next').addEventListener('click',function(){mostrar(i+1);});
-  document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&body.classList.contains('present'))salir();});
-
-  document.addEventListener('keydown',function(e){
-    if(!lb.hidden){if(e.key==='Escape')cerrarLb();return;}
-    if(!body.classList.contains('present'))return;
-    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();mostrar(i+1);}
-    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();mostrar(i-1);}
-    else if(e.key==='Home'){mostrar(0);}
-    else if(e.key==='End'){mostrar(secs.length-1);}
-    else if(e.key==='Escape'){salir();}
-  });
+  document.addEventListener('keydown',function(e){if(!lb.hidden&&e.key==='Escape')cerrarLb();});
 })();
 </script>
 </body>

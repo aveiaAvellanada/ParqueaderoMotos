@@ -31,7 +31,7 @@ Con 8 GB de VRAM y 16 GB de RAM, evita tener el editor de Unreal y un entrenamie
 | `Balance_grabaciones_reales.pdf`, `Modelo_grabaciones_reales.pdf`, `Ocupacion_sin_modelo.pdf` | Informes en PDF para el profesor y el equipo (2026-11-11 y 2026-11-12) | sí |
 | `Guia_estudio_sustentacion.pdf` | Guía de estudio del equipo para la sustentación (2026-11-12): todo el proyecto explicado fácil, resultados, límites, lo que dijo el profesor, preguntas probables y cifras | sí |
 | `Informe_tercera_entrega.docx` | Informe de la tercera entrega (2026-11-13) con el formato APA de la segunda (Inteligencia Computacional 2): índices, listas de figuras y tablas y referencias cruzadas con vínculos; si cambian los números de página, Ctrl+E y F9 en Word | sí |
-| `Sustentacion_parqueadero_motos.html` | Página para la sustentación (2026-11-13): un solo archivo con las imágenes dentro, se abre sin internet; problema, tres caminos, hallazgos y límites, con modo presentación (← → para avanzar, Esc para salir) | sí |
+| `Sustentacion_parqueadero_motos.html` | Página para la sustentación (2026-11-13): un solo archivo con las imágenes dentro, se abre sin internet; problema, tres caminos, hallazgos y límites | sí |
 
 Nada de datos ni del pipeline va dentro de `Content/`.
 
