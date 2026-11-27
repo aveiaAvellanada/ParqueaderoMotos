@@ -1,26 +1,42 @@
 ---
 name: respaldo-github
-description: Release respaldo-2026-11-12 en GitHub con todo lo que no va en git (~8 GB en .tar) y RestaurarRespaldo.ps1 para otro equipo; pedido el 2026-11-12 para seguir desde otra PC
+description: "Release respaldo-2026-11-26 en GitHub (antes respaldo-2026-11-12) con todo lo que no va en git en .tar.zst, y RestaurarRespaldo.ps1 para otro equipo"
 metadata:
   node_type: memory
   type: reference
-  originSessionId: ce68f9e0-e15a-4155-8841-0eaca7f3f5e4
-  modified: 2026-11-12T22:36:45.296Z
+  originSessionId: e8c8d741-9acb-4479-baaf-07f63b3610f4
+  modified: 2026-11-27T02:28:44.590Z
 ---
 
-El 2026-11-12 Camilo pidió subir "con todo, incluso imágenes", porque iba a seguir desde otra PC, y pasar la sesión a la nube.
+**Respaldos pedidos por Camilo**
+- 2026-11-12: lo pidió "con todo, incluso imágenes", porque iba a seguir desde otra PC.
+- 2026-11-26: lo pidió de nuevo ("comprime este proyecto y súbelo completo a un repo"). Eligió el mismo repo privado, que fuera todo menos los entornos y las cachés, y que solo lo vea el equipo, así que se dejan `CLAUDE.md` y la memoria.
 
-Lo que no va en git quedó en la Release `respaldo-2026-11-12` de `aveiaAvellanada/ParqueaderoMotos`, en archivos `.tar` con `SHA256SUMS.txt`. Ahí están:
-- `grabacionesReales/` y el DXF;
-- los assets importados de Unreal;
-- `Recursos/` y los zips de Sketchfab;
-- todo `dataset/` y `runs/`.
+**Qué hay en GitHub**
+- En `aveiaAvellanada/ParqueaderoMotos`, que es privado.
+- El código va en la rama `fase-8-demo`.
+- Lo que no va en git está en la Release `respaldo-2026-11-26`: 13 archivos `.tar.zst` con `SHA256SUMS.txt`.
+- La Release vieja, `respaldo-2026-11-12`, está en `.tar` sin comprimir. `RestaurarRespaldo.ps1 -Tag respaldo-2026-11-12` la sigue bajando.
 
-En un clon nuevo, `RestaurarRespaldo.ps1` (en la raíz) los baja, comprueba las sumas y los extrae. No se subieron:
-- `pipeline/.venv` (versiones en `pipeline/requirements_congelado.txt`);
-- las cachés de Unreal;
-- el perfil de Edge de la demo.
+**Qué trae la Release `respaldo-2026-11-26`**
+- `grabacionesReales/` y el DXF.
+- Los assets importados de Unreal.
+- `Recursos/` y los zips de Sketchfab.
+- Todo `dataset/` y `runs/`.
+- `weights/` y `.superpowers/`.
+- El modelo de voz y el registro de `asistente_voz/`.
+
+**Qué no trae**
+- Los `.venv`.
+- Las cachés de Unreal.
+- El perfil de Edge de la demo.
+- `.claude/settings.local.json`.
 
 `docs/memoria_claude/` es una copia de esta memoria.
 
-**How to apply:** es una foto del 2026-11-12. Si cambian `dataset/`, `runs/` o los assets, la Release no se actualiza sola: rearmar el `.tar` afectado y subirlo con `gh release upload respaldo-2026-11-12 <tar> --clobber`, y rehacer `SHA256SUMS.txt`. Los videos y el DXF siguen fuera de git y del `.gitignore`; solo están en la Release. Ver [[sin-fotos-reales]] y [[dataset-primera-tanda]].
+**How to apply:** cada Release es una foto de ese día. Si cambian `dataset/`, `runs/` o los assets:
+1. Rearmar el archivo del grupo afectado con el `tar` de Windows y `--zstd`.
+2. Subirlo con `gh release upload respaldo-2026-11-26 <archivo> --clobber`.
+3. Rehacer `SHA256SUMS.txt`.
+
+Los videos y el DXF siguen fuera de git y del `.gitignore`: solo están en las Releases. Ver [[sin-fotos-reales]], [[dataset-primera-tanda]] y [[cuarta-entrega-asistente-voz]].

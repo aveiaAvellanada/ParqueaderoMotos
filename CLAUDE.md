@@ -15,7 +15,7 @@ Con 8 GB de VRAM y 16 GB de RAM, evita tener el editor de Unreal y un entrenamie
 | `Config/`, `Content/` | Configuración y assets de Unreal | sí |
 | `AbrirUnreal.bat` | Abre el editor con el servidor MCP activo (no bloquea la consola) | sí |
 | `AbrirDemo.bat` | Abre la demostración: Unreal si hace falta y el panel encima (`docs/GUIA_DEMO.md`) | sí |
-| `RestaurarRespaldo.ps1` | En un clon nuevo, baja y extrae la Release `respaldo-2026-11-12` (todo lo que no va en git; sección "Respaldo en GitHub") | sí |
+| `RestaurarRespaldo.ps1` | En un clon nuevo, baja y extrae la Release `respaldo-2026-11-26` (todo lo que no va en git; sección "Respaldo en GitHub") | sí |
 | `.mcp.json` | Conexión de Claude Code al MCP de Unreal (`unreal-mcp`) | sí |
 | `.claude/settings.json` | Activa el plugin `unreal-engine-skills-for-claude-code@claude-plugins-official` | sí |
 | `Scripts/` | Construcción y verificación del nivel a través del MCP (`generar_*.py`, `verificar_*.py`, `captura_cenital.py`); `layout_parqueadero.py` es el apéndice A de la especificación | sí |
@@ -24,12 +24,13 @@ Con 8 GB de VRAM y 16 GB de RAM, evita tener el editor de Unreal y un entrenamie
 | `pipeline/.venv/` | Entorno virtual de Python 3.11 (versiones exactas en `pipeline/requirements_congelado.txt`) | no |
 | `dataset/` | Dataset sintético generado | no (solo `.gitkeep`) |
 | `fotos_reales/` | Sin uso (el 2026-11-01 no iba a haber material real; el video real llegó después a `grabacionesReales/`) | no (solo `.gitkeep`) |
-| `grabacionesReales/` | Video de las cámaras reales 1 y 3 (sección "Cámaras reales") | no (está en la Release `respaldo-2026-11-12`; tampoco está en `.gitignore`: no agregarlo) |
-| `parkinglot.dxf` (y `parkinglot.dxf~`) | Plano del lote en DXF (2026-10-30); ningún script lo lee | no (está en la Release `respaldo-2026-11-12`; no agregarlo) |
+| `grabacionesReales/` | Video de las cámaras reales 1 y 3 (sección "Cámaras reales") | no (está en la Release `respaldo-2026-11-26`; tampoco está en `.gitignore`: no agregarlo) |
+| `parkinglot.dxf` (y `parkinglot.dxf~`) | Plano del lote en DXF (2026-10-30); ningún script lo lee | no (está en la Release `respaldo-2026-11-26`; no agregarlo) |
 | `runs/`, `weights/` | Salidas de entrenamiento y pesos de Ultralytics | no |
 | `personas/` | Zips de los modelos de personas (Sketchfab) | no |
 | `Balance_grabaciones_reales.pdf`, `Modelo_grabaciones_reales.pdf`, `Ocupacion_sin_modelo.pdf` | Informes en PDF para el profesor y el equipo (2026-11-11 y 2026-11-12) | sí |
 | `Guia_estudio_sustentacion.pdf` | Guía de estudio del equipo para la sustentación (2026-11-12): todo el proyecto explicado fácil, resultados, límites, lo que dijo el profesor, preguntas probables y cifras | sí |
+| `asistente_voz/` | Cuarta entrega (procesamiento de lenguaje natural, 2026-11-26): asistente de voz sin internet ni Unreal (sección "Asistente de voz") | sí, salvo `.venv/`, `modelos/` y `registro/` |
 
 Nada de datos ni del pipeline va dentro de `Content/`.
 
@@ -218,14 +219,31 @@ Las cámaras A y C del simulador son las reales 1 y 3. El lote, el piso, la pint
   - De noche no hay video para comparar.
 - Para probar un cambio de aspecto sin capturar un dataset: una toma cruda, ya en el lienzo, pasada por `aspecto_camara.degradar`. Los bytes del JPEG se guardan tal cual: `cv2.imwrite` les pone 4:2:0 y les quita el color a las líneas finas (eso descalibró la amarilla un tiempo).
 
-## Respaldo en GitHub (2026-11-12)
+## Asistente de voz (asistente_voz/, cuarta entrega, 2026-11-26)
 
-Para seguir desde otro equipo, todo lo que no va en git quedó en la Release `respaldo-2026-11-12` (~8 GB en `.tar`, con `SHA256SUMS.txt`; la lista está en las notas de la Release). En un clon nuevo: `powershell -ExecutionPolicy Bypass -File RestaurarRespaldo.ps1 [-Solo grabaciones_reales,unreal_content,recursos,runs] [-BorrarTars]`, que baja a `descarga_respaldo/`, comprueba las sumas y extrae en la raíz.
+Cuarta y última entrega del curso: procesamiento de lenguaje natural sobre el mismo proyecto. Se pregunta por voz o escrito y responde hablando, con el plano del lote desde arriba. Debe correr en un portátil medio y sin internet (en la ciudad hay cortes de luz y de conexión): no usa Unreal, ni GPU, ni el simulador. Diseño: `docs/superpowers/specs/2026-11-26-asistente-voz-design.md`; uso e instalación: `asistente_voz/LEEME.md`.
 
-- Trae `grabacionesReales/` y el DXF, los assets importados de Unreal (`Content/Motos/*/`, `Arboles`, `Eco`, `Personas`: sin ellos el nivel abre con mallas faltantes), `Recursos/`, los zips de Sketchfab, todo `dataset/` (sin `.cache`), `runs/` (con los pesos de los maestros) y `weights/`.
-- No trae `pipeline/.venv` (hay que rehacerlo, ver abajo), las cachés de Unreal (`Intermediate/`, `Saved/`, `DerivedDataCache/`) ni `runs/demo/perfil_edge`. En el equipo nuevo hay que volver a activar "Auto Start Server" del MCP o usar `AbrirUnreal.bat`.
+- Entorno propio `asistente_voz/.venv` (Python 3.11) con `Instalar.bat`: vosk 0.3.45 (modelo `vosk-model-small-es-0.42` en `modelos/`), sounddevice 0.5.6, spaCy 3.8.18 + `es_core_news_sm` 3.8.0, comtypes 1.5.0 (SAPI; la voz es Helena, es-ES), Pillow 13.0.0, Tkinter. `Iniciar.bat` abre `app.py` con `pythonw`.
+- Datos: `datos/puestos.json` (geometría de `layout_parqueadero`) y `datos/lecturas/{0701,1001,1301}.json` (los `estado.json` de `runs/puestos/reales/clip1..3`, rotulados 07:01, 10:01 y 13:01). Los saca `exportar_datos.py`, que es lo único que necesita el resto del proyecto.
+- Entradas (`lote.ENTRADAS`, en m): la 1 en el borde Oeste (x 0), en el pasillo 4 (y 21,54 a 23,74); la 2 en el borde Este (x 26,40), de y 36,46 a 40,62 (de borde de abajo del pasillo 6 al de arriba del pasillo 7: el bloque Doble 6). Recomendar = el puesto `libre` más cercano en línea recta a la abertura; nunca uno sin confirmar (dice cuántos de esos quedan más cerca). A las 13:01 da el 157 por la 1 y el 312 por la 2.
+- `lenguaje.py`: tokens, palabras de parada y lemas con spaCy; entidades antes de quitar las de parada (spaCy marca como de parada «dónde», «cuántos» y los números); conceptos por sinónimos y comienzos de palabra (los lemas de spaCy fallan en «estaciono» o «recomiéndame»); intención por puntajes (`REGLAS`, `UMBRAL` 2, desempate por el orden de `INTENCIONES`). «un/una/uno» solo son número tras `CONTEXTO_UNO`. Horas: 1-6 sin «de la mañana» son de la tarde; sin lectura a esa hora se usa la más cercana y se dice.
+- `voz.py`: el reconocedor se limita a ~470 palabras (las del modelo, leídas de la tabla de símbolos de `graph/Gr.fst`, que coinciden sin tildes con las de `lenguaje.palabras_conocidas`, sin variantes falsas como «lá» o «pór»). Con eso, 20 de 20 frases dichas por SAPI a un WAV salen igual que escritas; sin limitar, «hay cupo» salía «hay chupa». SAPI habla asíncrono y una respuesta corta la anterior.
+- Pruebas: `asistente_voz\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` desde `asistente_voz` (26 pruebas). Cada pregunta real queda en `registro/preguntas.txt`.
+
+## Respaldo en GitHub (2026-11-26)
+
+Para seguir desde otro equipo, todo lo que no va en git quedó en la Release `respaldo-2026-11-26` del repositorio privado. Son 13 archivos `.tar.zst` (comprimidos con zstd) con `SHA256SUMS.txt`, y la lista está en las notas de la Release. En un clon nuevo se corre `powershell -ExecutionPolicy Bypass -File RestaurarRespaldo.ps1 [-Solo grabaciones_reales,unreal_content,recursos,runs] [-BorrarTars]`: baja a `descarga_respaldo/`, comprueba las sumas y extrae en la raíz. Usa el `tar` de Windows, que abre `.zst` en Windows 11. El respaldo anterior, `respaldo-2026-11-12` (en `.tar` sin comprimir), sigue en GitHub y se baja con `-Tag respaldo-2026-11-12`.
+
+- Trae:
+  - `grabacionesReales/` y el DXF;
+  - los assets importados de Unreal (`Content/Motos/*/`, `Arboles`, `Eco`, `Personas`): sin ellos el nivel abre con mallas faltantes;
+  - `Recursos/` y los zips de Sketchfab;
+  - todo `dataset/` (sin `.cache`) y `runs/` (con los pesos de los maestros);
+  - `weights/` y `.superpowers/`;
+  - el modelo de voz y el registro del asistente (`asistente_voz/modelos`, `asistente_voz/registro`).
+- No trae los entornos de Python (`pipeline/.venv` se rehace con los pasos de abajo y `asistente_voz/.venv` con `asistente_voz\Instalar.bat`), las cachés de Unreal (`Intermediate/`, `Saved/`, `DerivedDataCache/`), `runs/demo/perfil_edge` ni `.claude/settings.local.json`. En el equipo nuevo hay que volver a activar "Auto Start Server" del MCP o usar `AbrirUnreal.bat`.
 - `docs/memoria_claude/` es una copia de la memoria de Claude Code de este equipo (su README dice dónde ponerla).
-- Es una foto del 2026-11-12: lo que cambie después en esas carpetas no se sube solo.
+- Es una foto del 2026-11-26: lo que cambie después en esas carpetas no se sube solo. Para rehacer un grupo: `tar --zstd -cf <grupo>.tar.zst ...` con el `tar` de Windows, `gh release upload respaldo-2026-11-26 <archivo> --clobber`, y rehacer `SHA256SUMS.txt`.
 
 ## Python (pipeline/.venv)
 

@@ -1,4 +1,4 @@
-# Memoria de Claude Code (copia del 2026-11-12)
+# Memoria de Claude Code (copia del 2026-11-26)
 
 Copia de las notas que Claude Code guarda fuera del repositorio, en
 `C:\Users\camil\.claude\projects\C--Users-camil-Documents-ParqueaderoMotos\memory\`.
