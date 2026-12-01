@@ -35,7 +35,27 @@ automáticas. El profesor exige OpenCV (se usa para verificar las cajas).
 | Entorno de Camilo (caseta, postes, 12 árboles, vegetación) | hecho | `cec1cc2` |
 | Realismo (charcos, manchas, fondo) | hecho | `e0f98ad` |
 | Personas, motos en desorden, flechas, entrada, hojas por todo el lote | hecho (2026-11-01) | `77be69a` |
-| 6. Dataset completo y modelo final | hecha (2026-11-02): 3000 imágenes y `runs/motos/final/weights/best.pt` | posterior a `77be69a` |
+| 6. Dataset completo y modelo final | hecha (2026-11-02): 3000 imágenes y `runs/motos/final/weights/best.pt` | `6d2b294`, `726d291` |
+| 7. Puestos libres con las 3 cámaras | hecha (2026-11-02): `pipeline/puestos.py`, `pipeline/vigilar_puestos.py`, `pipeline/evaluar_puestos.py` | rama `fase-7-puestos-libres` |
+| 8. Demostración de la entrega final | construida (2026-11-02), falta la comprobación final y lo que pide Chrome Remote Desktop: `AbrirDemo.bat`, `pipeline/panel_demo.py`, `docs/GUIA_DEMO.md`; pendientes en `.superpowers/sdd/2026-11-02-demo-entrega-final/progress.md` | rama `fase-8-demo` |
+
+### Fase 7: puestos libres
+
+Camilo aclaró el 2026-11-02 que el objetivo del trabajo no es solo detectar motos: es saber en todo momento cuántos
+puestos hay libres, dónde están y cuántas motos hay. Método, comandos, resultados y límites en la sección "Puestos
+libres" de `CLAUDE.md`. Decisiones tomadas por el camino:
+
+- Las cajas del dataset son amodales (malla completa recortada a la imagen), así que la moto se compara con la caja
+  que ocuparía parada en el puesto, y no con la huella en el piso.
+- El dataset mueve cada cámara hasta 1° (`JITTER_GRADOS`, rms 0,57°), lo que a 40 m son más de 70 cm: por eso cada
+  lectura se alinea con las detecciones. El error que queda es de 0,11-0,14° rms.
+- La ponderación se aprendió con 201 escenas de validación. Las escenas de prueba se usaron solo para medir. La regla de
+  oscuridad nació de mirar hojas de prueba, aunque su umbral se eligió solo en validación: **el conjunto de prueba se
+  midió dos veces**, y la segunda no es del todo independiente. La regla no toca el acierto obligado a decidir
+  (96,34 %): subió de 87 % a 98 % las escenas con la cuenta real dentro del rango, de 98,14 % a 98,53 % el acierto
+  cuando dice libre, y de 5,61 % a 6,75 % los puestos sin confirmar.
+- `scipy` no está instalado: la regresión logística (IRLS) y la asignación voraz están hechas con numpy.
+- `predict` con una lista de rutas agota la VRAM: hay que pasarle la carpeta (`evaluar_puestos.detectar`).
 
 ### Fase 6: estado al cerrar la sesión
 
@@ -369,6 +389,9 @@ Con el editor abierto en `/Game/Mapas/Parqueadero` (ver `CLAUDE.md` para detalle
    estos actores
 9. Personas: `descomprimir_personas.py` → `personas_mallas.py` → `importar_personas.py` → `generar_personas.py`
 10. Dataset: `pipeline/capturar_dataset.py` → `pipeline/dibujar_cajas.py` → `pipeline/armar_dataset.py`
+11. Modelo y puestos (sin el editor): `pipeline/entrenar.py` → `pipeline/evaluar_puestos.py --ajustar` →
+    `pipeline/evaluar_puestos.py --conjunto test --hojas 6`. Si cambian las cámaras o el lente, cambiar `CAMARAS` en
+    `puestos.py` y volver a ajustar
 
 Fuera de git (se regeneran o los tiene Camilo): `Recursos/`, `motos_glTF/`, `trees/`, `eco/`, `personas/`,
 `Content/Motos/*/`, `Content/Arboles/`, `Content/Eco/`, `Content/Personas/`, `dataset/*`, `pipeline/.venv/`. Los modelos
@@ -404,8 +427,10 @@ citar al autor; Adrian y Jason son CC-BY-NC-SA: sin uso comercial y compartir ig
 
 ## 12. Pendientes y riesgos conocidos
 
-- Terminar la fase 6 (sección 2): generar, revisar muestra, armar dataset y commit de lo pendiente.
-- Decidir el tamaño final con Camilo.
+- Todo se midió en imágenes sintéticas. En las cámaras reales hace falta al menos una imagen de cada una para calibrar
+  `CAMARAS` y `LENTES`: la autoalineación corrige hasta ±1°, no una calibración hecha sin verlas.
+- `pipeline/vigilar_puestos.py` se probó con videos armados a partir de escenas fijas y con la rama en vivo leyendo un
+  archivo, no con una cámara `rtsp://` ni con video real con motos moviéndose.
 - Supuestos sin confirmar: dirección de los reflectores, alturas de la caseta, radios de copa de los árboles 4-12, la
   vía Norte-Sur a la que sale la carretera (posición y sentido), tamaño de las flechas (estimado de la foto), si la
   franja oeste también lleva flechas (se les pusieron), si las cámaras reales pasan a infrarrojo de noche, y los

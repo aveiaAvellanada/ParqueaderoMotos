@@ -1,4 +1,4 @@
-"""Fase 3: crea el mesh placeholder de moto, sus materiales y el pool de 340 motos (una por puesto, ocultas).
+"""Fase 3: crea el mesh placeholder de moto, sus materiales y el pool de 364 motos (una por puesto, ocultas).
 
 Uso (editor abierto con /Game/Mapas/Parqueadero):
     pipeline\\.venv\\Scripts\\python.exe -I Scripts\\generar_motos.py              # todo

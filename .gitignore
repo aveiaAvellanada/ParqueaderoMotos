@@ -48,3 +48,12 @@ runs/
 
 # --- Claude Code (ajustes personales) ---
 .claude/settings.local.json
+
+# --- Respaldo bajado de la Release (RestaurarRespaldo.ps1) ---
+/descarga_respaldo/
+/descarga/
+
+# --- Asistente de voz (cuarta entrega): entorno, modelo de voz y registro de preguntas ---
+/asistente_voz/.venv/
+/asistente_voz/modelos/
+/asistente_voz/registro/

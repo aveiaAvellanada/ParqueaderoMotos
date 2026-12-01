@@ -9,7 +9,7 @@ Actividades:
 - empujando: al lado izquierdo de cada moto empujada.
 - horcajadas, bajandose, sentado_lado: sobre una moto de un puesto (junto a ella debe haber sitio).
 - de_pie: junto a una moto, en parejas conversando en un pasillo, o el vigilante frente a la caseta.
-- caminando: por los pasillos, la franja oeste o la entrada.
+- caminando: por los pasillos o la entrada.
 """
 import json
 import math
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from entorno_parqueadero import CASETA, ENTRADA
 from layout_parqueadero import build_layout
-from motos import X_FRANJA_OESTE, bandas_pasillo, libre, modelos, plan_escena, poligono_moto
+from motos import bandas_pasillo, libre, modelos, plan_escena, poligono_moto
 
 RUTA_MALLAS = Path(__file__).resolve().parent / "datos" / "personas_mallas.json"
 POOL = 16                       # actores Persona_##
@@ -138,9 +138,7 @@ def plan_personas(semilla, escena, catalogo=None):
             break
         tipo = rng.choices(tipos, pesos)[0]
         if tipo == "caminando":
-            if rng.random() < 0.2:
-                x, y, yaw = X_FRANJA_OESTE + rng.uniform(-60, 60), rng.uniform(bandas[0][0], bandas[-1][1]), rng.choice((90, -90))
-            elif rng.random() < 0.1:
+            if rng.random() < 0.1:
                 x, y = rng.uniform(-1200, -50), rng.uniform(ENTRADA["y0"] + 40, ENTRADA["y1"] - 40)
                 yaw = rng.choice((0, 180))
             else:

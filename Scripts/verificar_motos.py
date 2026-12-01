@@ -1,4 +1,4 @@
-"""Verifica la fase 3: relee las 340 Moto_### desde el editor y las compara con el plan de la escena.
+"""Verifica la fase 3: relee las 364 Moto_### desde el editor y las compara con el plan de la escena.
 
 Uso: pipeline\\.venv\\Scripts\\python.exe -I Scripts\\verificar_motos.py --semilla 42 [--ocupacion 0.4]
 
@@ -85,7 +85,7 @@ def main():
         if not cond:
             errores.append(msg)
 
-    check(sorted(refs) == list(range(1, 341)), f"{len(refs)} actores Moto_001 ... Moto_340")
+    check(sorted(refs) == list(range(1, len(puestos) + 1)), f"{len(refs)} actores Moto_001 ... Moto_{len(puestos):03d}")
     visibles = {k for k, e in estado.items() if e["props"]["bVisible"]}
     check(visibles == set(por_id), f"{len(visibles)} motos visibles = plan ({len(por_id)}, ocupacion {plan['ocupacion']:.1%})")
     check(all({"moto", f"puesto:{k:03d}"} <= set(e["tags"]) for k, e in estado.items()), "tags 'moto' y 'puesto:###'")

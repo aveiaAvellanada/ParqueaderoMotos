@@ -1,0 +1,413 @@
+{
+ "recorte": {
+  "visor": [
+   1523,
+   808
+  ],
+  "fov_visor": 104,
+  "recorte": [
+   1369,
+   770
+  ],
+  "escala": 0.9351,
+  "pixeles_invalidos_lineal": 9263,
+  "pixeles_invalidos_cercano": 0
+ },
+ "lente": {
+  "A": {
+   "k1": -0.12,
+   "k2": 0.015,
+   "grados": [
+    47.9,
+    30.0
+   ]
+  },
+  "B": {
+   "k1": -0.1,
+   "k2": 0.012,
+   "grados": [
+    48.1,
+    30.5
+   ]
+  },
+  "C": {
+   "k1": -0.14,
+   "k2": 0.018,
+   "grados": [
+    47.6,
+    29.5
+   ]
+  }
+ },
+ "aspecto": {
+  "35": {
+   "parametros": {
+    "desenfoque_sigma": 0.74,
+    "saturacion": 0.806,
+    "pedestal": 0.022,
+    "gamma": 0.927,
+    "vineta": 0.258,
+    "ruido_sigma": 2.88,
+    "definicion": 0.819,
+    "enfoque": 0.752,
+    "calidad_video": 56,
+    "jpeg_calidad": 90
+   },
+   "igual_al_capturado": true,
+   "hora": "12:21",
+   "clima": "despejado",
+   "franja": "dia",
+   "pasos": [
+    "0. Imagen limpia de Unreal (recortada)",
+    "1. Lente gran angular (cv2.remap)",
+    "2. Desenfoque de la óptica (cv2.GaussianBlur, sigma 0.74)",
+    "4. Color pobre: balance, saturación 0.806 (cv2.cvtColor a gris), negros levantados",
+    "5. Viñeta (0.258) y lente sucio (ruido + cv2.GaussianBlur sigma 45)",
+    "6. Ruido del sensor (sigma 2.88; el de color se agranda con cv2.resize)",
+    "7. Menos definición (82%, cv2.resize ida y vuelta) y enfoque digital",
+    "8. Fecha, hora y cámara (cv2.putText)",
+    "9. Compresión de video (JPEG 56) y JPEG final (90)"
+   ]
+  },
+  "15": {
+   "parametros": {
+    "desenfoque_sigma": 0.5,
+    "gotas": 25,
+    "saturacion": 0.841,
+    "pedestal": 0.022,
+    "gamma": 1.021,
+    "vineta": 0.147,
+    "ruido_sigma": 2.22,
+    "definicion": 0.746,
+    "enfoque": 0.619,
+    "calidad_video": 33,
+    "jpeg_calidad": 88
+   },
+   "igual_al_capturado": true,
+   "hora": "10:01",
+   "clima": "lluvia_fuerte",
+   "franja": "dia",
+   "pasos": [
+    "0. Imagen limpia de Unreal (recortada)",
+    "1. Lente gran angular (cv2.remap)",
+    "2. Desenfoque de la óptica (cv2.GaussianBlur, sigma 0.5)",
+    "3. Gotas en el domo (25 elipses con cv2.ellipse + cv2.GaussianBlur)",
+    "4. Color pobre: balance, saturación 0.841 (cv2.cvtColor a gris), negros levantados",
+    "5. Viñeta (0.147) y lente sucio (ruido + cv2.GaussianBlur sigma 45)",
+    "6. Ruido del sensor (sigma 2.22; el de color se agranda con cv2.resize)",
+    "7. Menos definición (75%, cv2.resize ida y vuelta) y enfoque digital",
+    "8. Fecha, hora y cámara (cv2.putText)",
+    "9. Compresión de video (JPEG 33) y JPEG final (88)"
+   ]
+  },
+  "131": {
+   "parametros": {
+    "desenfoque_sigma": 0.78,
+    "saturacion": 0.729,
+    "pedestal": 0.044,
+    "gamma": 1.025,
+    "vineta": 0.145,
+    "ruido_sigma": 7.74,
+    "definicion": 0.893,
+    "enfoque": 0.458,
+    "calidad_video": 44,
+    "jpeg_calidad": 78
+   },
+   "igual_al_capturado": true,
+   "hora": "21:54",
+   "clima": "despejado",
+   "franja": "noche",
+   "pasos": [
+    "0. Imagen limpia de Unreal (recortada)",
+    "1. Lente gran angular (cv2.remap)",
+    "2. Desenfoque de la óptica (cv2.GaussianBlur, sigma 0.78)",
+    "4. Color pobre: balance, saturación 0.729 (cv2.cvtColor a gris), negros levantados",
+    "5. Viñeta (0.145) y lente sucio (ruido + cv2.GaussianBlur sigma 45)",
+    "6. Ruido del sensor (sigma 7.74; el de color se agranda con cv2.resize)",
+    "7. Menos definición (89%, cv2.resize ida y vuelta) y enfoque digital",
+    "8. Fecha, hora y cámara (cv2.putText)",
+    "9. Compresión de video (JPEG 44) y JPEG final (78)"
+   ]
+  }
+ },
+ "mascara": {
+  "pixeles_moto": 266146,
+  "pixeles_visibles": 242761,
+  "pixeles_tapados": 23385
+ },
+ "caja_lente": {
+  "id": 83,
+  "sin_lente": [
+   52.2,
+   322.6,
+   234.2,
+   418.5
+  ],
+  "con_lente": [
+   24.17,
+   319.72,
+   193.98,
+   422.44
+  ],
+  "corrimiento_px": 40.3,
+  "yolo": [
+   0,
+   0.085213,
+   0.51539,
+   0.132667,
+   0.142656
+  ]
+ },
+ "anotacion": {
+  "anotadas": 171,
+  "descartadas": 12,
+  "motivos": {
+   "poco visible": 12
+  },
+  "dataset_anotadas": 171,
+  "dataset_descartadas": 12,
+  "lineas": [
+   "0 0.167713 0.847026 0.160439 0.181249",
+   "0 0.131591 0.691855 0.160193 0.198273",
+   "0 0.115318 0.612378 0.099288 0.131912",
+   "0 0.085213 0.515390 0.132667 0.142656"
+  ]
+ },
+ "coincidencia": {
+  "motos": 341661,
+  "mediana": 1.0,
+  "p1": 0.999,
+  "sobre_95": 1.0
+ },
+ "tintes": {
+  "concreto": {
+   "textura": "concreto_lote",
+   "factor_lineal": [
+    1.0389,
+    1.0343,
+    1.0328
+   ],
+   "color_foto_srgb": [
+    177,
+    167,
+    149
+   ],
+   "color_textura_srgb": [
+    174,
+    164,
+    147
+   ]
+  },
+  "pintura": {
+   "textura": "Paint006",
+   "factor_lineal": [
+    1.5689,
+    1.1632,
+    9.4791
+   ],
+   "color_foto_srgb": [
+    228,
+    203,
+    73
+   ],
+   "color_textura_srgb": [
+    186,
+    190,
+    26
+   ]
+  },
+  "tope": {
+   "textura": "Concrete046",
+   "factor_lineal": [
+    0.8805,
+    0.9161,
+    1.1469
+   ],
+   "color_foto_srgb": [
+    192,
+    197,
+    196
+   ],
+   "color_textura_srgb": [
+    204,
+    205,
+    184
+   ]
+  }
+ },
+ "integral_ejemplo": {
+  "suma": 37,
+  "d": 60,
+  "b": 9,
+  "c": 17,
+  "a": 3
+ },
+ "yolo": {
+  "imagen": "e00279_A",
+  "detecciones": 183,
+  "etiquetas": 171,
+  "aciertos_iou50": 169,
+  "conf_media": 0.769
+ },
+ "puestos": {
+  "escena": 279,
+  "libres": 92,
+  "ocupados": 231,
+  "sin_confirmar": 17,
+  "aciertos": 319,
+  "decididos": 323,
+  "verdad_libres": 100,
+  "verdad_ocupados": 238,
+  "verdad_invadidos": 2,
+  "fuera": 3,
+  "detecciones": {
+   "A": 183,
+   "B": 183,
+   "C": 160
+  }
+ },
+ "homografia": {
+  "H": [
+   [
+    -0.067701,
+    -1.988649,
+    1972.432953
+   ],
+   [
+    -0.066473,
+    -0.061987,
+    -851.175845
+   ],
+   [
+    -0.001606,
+    -0.001498,
+    1.0
+   ]
+  ],
+  "puntos": 160
+ },
+ "luz": {
+  "escena": 70,
+  "cubiertos": 265,
+  "oscuros": 27,
+  "ejemplo": [
+   2,
+   6,
+   14,
+   9,
+   20,
+   35,
+   19,
+   38,
+   59
+  ]
+ },
+ "silueta": {
+  "visible": {
+   "id": 100,
+   "modelo": "Naked 125cc",
+   "vertices": 16744,
+   "triangulos": 9481,
+   "pixeles_silueta": 6296,
+   "dentro_imagen": 6296,
+   "fuera_imagen": 0,
+   "visibles": 5907,
+   "tapados_moto": 0,
+   "tapados_escenario": 0,
+   "borde": 389,
+   "camara": "A",
+   "presentes": 5907,
+   "fraccion": 1.0,
+   "coincidencia": 1.0,
+   "caja": [
+    387.48,
+    496.65,
+    565.58,
+    628.8
+   ],
+   "motivo": null,
+   "yolo": [
+    0,
+    0.372292,
+    0.781563,
+    0.139139,
+    0.183529
+   ]
+  },
+  "otra_moto": {
+   "id": 108,
+   "modelo": "Scooter eléctrico de domicilios",
+   "vertices": 46237,
+   "triangulos": 17668,
+   "pixeles_silueta": 1231,
+   "dentro_imagen": 1231,
+   "fuera_imagen": 0,
+   "visibles": 269,
+   "tapados_moto": 918,
+   "tapados_escenario": 0,
+   "borde": 44,
+   "camara": "C",
+   "presentes": 1187,
+   "fraccion": 0.227,
+   "coincidencia": 1.0,
+   "caja": [
+    766.21,
+    236.76,
+    841.15,
+    294.71
+   ],
+   "motivo": "se ve el 23%",
+   "yolo": null
+  },
+  "escenario": {
+   "id": 213,
+   "modelo": "Naked 125cc",
+   "vertices": 16744,
+   "triangulos": 9481,
+   "pixeles_silueta": 1845,
+   "dentro_imagen": 1845,
+   "fuera_imagen": 0,
+   "visibles": 352,
+   "tapados_moto": 0,
+   "tapados_escenario": 1267,
+   "borde": 226,
+   "camara": "C",
+   "presentes": 1619,
+   "fraccion": 0.217,
+   "coincidencia": 1.0,
+   "caja": [
+    102.22,
+    289.99,
+    162.83,
+    347.39
+   ],
+   "motivo": "se ve el 22%",
+   "yolo": null
+  },
+  "borde": {
+   "id": 75,
+   "modelo": "Yamaha DT 125",
+   "vertices": 11071,
+   "triangulos": 9306,
+   "pixeles_silueta": 20461,
+   "dentro_imagen": 7793,
+   "fuera_imagen": 12668,
+   "visibles": 7101,
+   "tapados_moto": 0,
+   "tapados_escenario": 0,
+   "borde": 692,
+   "camara": "A",
+   "presentes": 7101,
+   "fraccion": 0.214,
+   "coincidencia": 1.0,
+   "caja": [
+    137.34,
+    636.63,
+    420.02,
+    720.0
+   ],
+   "motivo": "se ve el 21%",
+   "yolo": null
+  }
+ }
+}

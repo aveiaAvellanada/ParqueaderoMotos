@@ -1,0 +1,149 @@
+{
+ "hora": "2026-11-09T07:00:00",
+ "sol": [
+  17.11,
+  107.91
+ ],
+ "antes": {
+  "sombra_real": 0.462,
+  "sombra_sim": 0.027,
+  "acierto": 0.545,
+  "sombra_real_cubierta": 0.037,
+  "sol_real_oscurecido": 0.019
+ },
+ "despues": {
+  "sombra_real": 0.462,
+  "sombra_sim": 0.457,
+  "acierto": 0.913,
+  "sombra_real_cubierta": 0.901,
+  "sol_real_oscurecido": 0.077
+ },
+ "arboles": [
+  {
+   "malla": "/Game/Arboles/Arbol_11/SM_Arbol_11",
+   "x": 3450,
+   "y": 2730,
+   "escala": 1.6,
+   "yaw": 162.9,
+   "alto": 1904,
+   "ganancia": 2490
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_10/SM_Arbol_10",
+   "x": 4150,
+   "y": 5670,
+   "escala": 1.3,
+   "yaw": 201.5,
+   "alto": 1313,
+   "ganancia": 1338
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+   "x": 4150,
+   "y": 4970,
+   "escala": 1.0,
+   "yaw": 332.7,
+   "alto": 800,
+   "ganancia": 1318
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_06/SM_Arbol_06",
+   "x": 3450,
+   "y": 1890,
+   "escala": 1.6,
+   "yaw": 167.6,
+   "alto": 1792,
+   "ganancia": 1036
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+   "x": 3730,
+   "y": 4410,
+   "escala": 0.7,
+   "yaw": 182.8,
+   "alto": 560,
+   "ganancia": 478
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_04/SM_Arbol_04",
+   "x": 3870,
+   "y": 2870,
+   "escala": 1.6,
+   "yaw": 211.5,
+   "alto": 1072,
+   "ganancia": 332
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_02/SM_Arbol_02",
+   "x": 4150,
+   "y": 3990,
+   "escala": 0.7,
+   "yaw": 66.5,
+   "alto": 560,
+   "ganancia": 244
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_09/SM_Arbol_09",
+   "x": 3590,
+   "y": 5110,
+   "escala": 0.7,
+   "yaw": 184.3,
+   "alto": 749,
+   "ganancia": 235
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+   "x": 2890,
+   "y": 2590,
+   "escala": 1.6,
+   "yaw": 226.8,
+   "alto": 1920,
+   "ganancia": 154
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_04/SM_Arbol_04",
+   "x": 4010,
+   "y": 3290,
+   "escala": 0.7,
+   "yaw": 285.5,
+   "alto": 469,
+   "ganancia": 118
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+   "x": 4150,
+   "y": 3010,
+   "escala": 0.7,
+   "yaw": 33.9,
+   "alto": 511,
+   "ganancia": 83
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_07/SM_Arbol_07",
+   "x": 4150,
+   "y": 4270,
+   "escala": 0.7,
+   "yaw": 109.2,
+   "alto": 511,
+   "ganancia": 52
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_04/SM_Arbol_04",
+   "x": 4150,
+   "y": 3710,
+   "escala": 0.7,
+   "yaw": 32.6,
+   "alto": 469,
+   "ganancia": 48
+  },
+  {
+   "malla": "/Game/Arboles/Arbol_01/SM_Arbol_01",
+   "x": 3450,
+   "y": 5530,
+   "escala": 1.0,
+   "yaw": 291.5,
+   "alto": 1200,
+   "ganancia": 44
+  }
+ ]
+}

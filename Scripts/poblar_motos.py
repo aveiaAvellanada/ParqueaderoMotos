@@ -1,4 +1,4 @@
-"""Pobla el parqueadero para una escena: aplica el plan de motos.plan_escena() a las 340 Moto_### del nivel.
+"""Pobla el parqueadero para una escena: aplica el plan de motos.plan_escena() a las 364 Moto_### del nivel.
 
 Uso: pipeline\\.venv\\Scripts\\python.exe -I Scripts\\poblar_motos.py --semilla 42 [--ocupacion 0.4] [--plan salida.json]
 

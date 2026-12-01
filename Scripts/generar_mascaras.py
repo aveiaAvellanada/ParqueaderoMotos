@@ -4,7 +4,7 @@ Uso (editor abierto; una vez, después de generar_motos.py y generar_clima.py):
     pipeline\\.venv\\Scripts\\python.exe -I -X utf8 Scripts\\generar_mascaras.py
 
 - Stencil por moto: Moto_### lleva CustomDepthStencilValue = (### - 1) % 255 + 1 (el stencil es de 8 bits;
-  las motos 256-340 comparten valor con las 1-85, que quedan en otras filas del lote: la anotación las separa
+  las motos 256-364 comparten valor con las 1-109, que quedan en otras filas del lote: la anotación las separa
   con la silueta proyectada de cada una).
 - M_MascaraMotos: material de postproceso que reemplaza al tonemapper y escribe en el canal rojo el stencil de
   la moto que se ve en cada píxel (0 si ahí no se ve ninguna: la tapa un árbol, la caseta u otra cosa que no es

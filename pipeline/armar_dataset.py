@@ -1,17 +1,18 @@
 """Fase 6: arma el dataset final para YOLO a partir de lo que capturó capturar_dataset.py.
 
 Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\armar_dataset.py dataset\\crudo dataset\\motos_yolo
-         [--proporcion 0.7 0.2 0.1] [--semilla 2026]
+         [--proporcion 0.7 0.2 0.1] [--semilla 2026] [--camaras A C]
 
-- Separación entrenamiento / validación / prueba (70/20/10) por escena, no por imagen: las 3 imágenes de una escena
-  (cámaras A, B y C de la misma semilla) van siempre al mismo conjunto, así no hay fugas entre conjuntos. El sorteo
+- Separación entrenamiento / validación / prueba (70/20/10) por escena, no por imagen: las imágenes de una escena
+  (las cámaras de la misma semilla) van siempre al mismo conjunto, así no hay fugas entre conjuntos. El sorteo
   es determinista y está estratificado por clima y por franja del día (cada conjunto tiene la misma mezcla).
 - Estructura de Ultralytics: <salida>/images/{train,val,test}/*.jpg, <salida>/labels/{train,val,test}/*.txt y
   <salida>/meta/*.json; data.yaml con rutas relativas (path = la carpeta del dataset) y la clase 0 = moto.
 - README.md con el origen, el tamaño, la separación, las estadísticas (motos por imagen, tamaños de caja, climas,
   horas, ocupación) y las licencias de los modelos que salen en las imágenes.
 - escenas.csv: una fila por imagen (conjunto, escena, cámara, hora, clima, lluvia, ocupación, motos).
-Solo copia las escenas completas (las 3 cámaras con imagen, etiqueta y metadatos). Es idempotente: rehace <salida>.
+Solo copia las escenas completas (todas las cámaras de --camaras con imagen, etiqueta y metadatos; desde el 2026-11-11
+A y C, las dos que existen en el lote real; hasta entonces A, B y C). Es idempotente: rehace <salida>.
 """
 import argparse
 import csv
@@ -28,13 +29,14 @@ CONJUNTOS = ("train", "val", "test")
 RAIZ = Path(__file__).resolve().parent.parent
 
 
-def escenas_completas(crudo):
+def escenas_completas(crudo, camaras):
     por_semilla = defaultdict(list)
     for meta in sorted((crudo / "meta").glob("*.json")):
         nombre = meta.stem
-        if (crudo / "images" / f"{nombre}.jpg").exists() and (crudo / "labels" / f"{nombre}.txt").exists():
+        if nombre[-1] in camaras and (crudo / "images" / f"{nombre}.jpg").exists() \
+                and (crudo / "labels" / f"{nombre}.txt").exists():
             por_semilla[int(nombre[1:6])].append(nombre)
-    return {s: n for s, n in por_semilla.items() if len(n) == 3}
+    return {s: n for s, n in por_semilla.items() if len(n) == len(camaras)}
 
 
 def separar(escenas, metas, proporcion, semilla):
@@ -95,13 +97,13 @@ def readme(salida, est_total, est, filas, metas, proporcion, semilla):
     t = est_total
     texto = f"""# Dataset sintético: motos en el parqueadero (YOLO)
 
-Imágenes sintéticas de las 3 cámaras de vigilancia del parqueadero de motos de la universidad en Florencia, Caquetá,
+Imágenes sintéticas de las cámaras de vigilancia del parqueadero de motos de la universidad en Florencia, Caquetá,
 generadas en Unreal Engine 5.8 (proyecto ParqueaderoMotos, `docs/ESPECIFICACION_PARQUEADERO_UNREAL.md`), con
 etiquetas automáticas. Una sola clase: `0 = moto`.
 
 ## Contenido
 
-- {t['imagenes']} imágenes JPEG de 1280 × 720 ({n_escenas} escenas × 3 cámaras), {t['motos']} motos anotadas.
+- {t['imagenes']} imágenes JPEG de 1280 × 720 ({n_escenas} escenas × {t['imagenes'] // max(n_escenas, 1)} cámaras), {t['motos']} motos anotadas.
 - `images/<conjunto>/*.jpg`, `labels/<conjunto>/*.txt` (YOLO: `clase cx cy w h`, normalizado),
   `meta/*.json` (cámara, pose, hora, fecha, clima, lluvia, charcos, ocupación, semilla, variaciones y cada moto
   anotada o descartada con su caja en píxeles y su fracción visible), `escenas.csv` (una fila por imagen) y
@@ -110,7 +112,7 @@ etiquetas automáticas. Una sola clase: `0 = moto`.
 
 ## Separación
 
-Por escena, no por imagen (las 3 cámaras de una escena van al mismo conjunto), {proporcion[0]:.0%} / {proporcion[1]:.0%} /
+Por escena, no por imagen (las cámaras de una escena van al mismo conjunto), {proporcion[0]:.0%} / {proporcion[1]:.0%} /
 {proporcion[2]:.0%}, estratificada por clima y por franja del día, semilla {semilla}.
 
 | Conjunto | Escenas | Imágenes | Motos |
@@ -180,9 +182,10 @@ def main():
     ap.add_argument("salida")
     ap.add_argument("--proporcion", type=float, nargs=3, default=[0.7, 0.2, 0.1])
     ap.add_argument("--semilla", type=int, default=2026)
+    ap.add_argument("--camaras", nargs="+", default=["A", "C"])
     args = ap.parse_args()
     crudo, salida = Path(args.crudo), Path(args.salida)
-    escenas = escenas_completas(crudo)
+    escenas = escenas_completas(crudo, set(args.camaras))
     if not escenas:
         sys.exit(f"No hay escenas completas en {crudo}")
     metas = {n: json.loads((crudo / "meta" / f"{n}.json").read_text(encoding="utf-8")) for ns in escenas.values() for n in ns}

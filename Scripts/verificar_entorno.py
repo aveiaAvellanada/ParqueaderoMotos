@@ -13,11 +13,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))
 from arboles_mallas import RUTA_DATOS  # noqa: E402
-from entorno_parqueadero import (CAMARA_HFOV, CASETA, HOLGURA_HOJAS, POSTE_DIAMETRO, REFLECTOR_CONOS,  # noqa: E402
+from entorno_parqueadero import (CASETA, HOLGURA_HOJAS, POSTE_DIAMETRO, REFLECTOR_CONOS,  # noqa: E402
                                  REFLECTOR_LUMENES, REFLECTOR_TEMPERATURA, TERRENO_LADO, TERRENO_Z, arboles, camaras,
                                  caseta_caja, reflector)
 from layout_parqueadero import build_layout  # noqa: E402
+import modelo_camara as mc  # noqa: E402
 from unreal_mcp import ACTOR, OBJECT, Unreal  # noqa: E402
 from verificar_parqueadero import leer_actores  # noqa: E402
 
@@ -70,9 +72,12 @@ def main():
         hfov = 2 * math.degrees(math.atan(props["Filmback"]["sensorWidth"] / 2 / props["CurrentFocalLength"]))
         check(math.dist((loc["x"], loc["y"], loc["z"]), (p["cx"], p["cy"], p["cz"])) < TOL
               and abs(rot["yaw"] - p["yaw"]) < 0.05 and abs(rot["pitch"] - p["pitch"]) < 0.05
-              and abs(hfov - CAMARA_HFOV) < 0.1 and abs(props["Filmback"]["sensorAspectRatio"] - 16 / 9) < 0.01,
+              and abs(rot["roll"] - p["roll"]) < 0.05
+              and abs(hfov - mc.modelo(p["camara"][-1]).fov_h) < 0.1
+              and abs(props["Filmback"]["sensorAspectRatio"] - 16 / 9) < 0.01,
               f"{p['camara']} a {loc['z'] / 100:.2f} m ({(p['alto'] - loc['z']) / 100:.1f} m bajo la punta), yaw "
-              f"{rot['yaw']:.1f}, pitch {rot['pitch']:.1f}, FOV h {hfov:.1f}")
+              f"{rot['yaw']:.1f}, pitch {rot['pitch']:.1f}, roll {rot['roll']:.1f}, FOV h {hfov:.1f}"
+              + (f" (la real {p['real']})" if p.get("real") else ""))
         luz = por_label[p["reflector"]]
         comp = next(c for c in u.herramienta(ACTOR, "get_components", actor={"refPath": luz["ref"]})
                     if "LightComponent" in c["refPath"])

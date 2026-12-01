@@ -2,9 +2,9 @@
  "concreto": {
   "textura": "concreto_lote",
   "factor_lineal": [
-   1.0389,
-   1.0343,
-   1.0328
+   1.0969,
+   1.0884,
+   1.0779
   ],
   "color_foto_srgb": [
    177,
@@ -12,9 +12,9 @@
    149
   ],
   "color_textura_srgb": [
-   174,
-   164,
-   147
+   170,
+   161,
+   144
   ]
  },
  "pintura": {

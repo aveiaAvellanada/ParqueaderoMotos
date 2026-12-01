@@ -21,6 +21,8 @@ La universidad no les da acceso a los videos de sus cámaras de seguridad, así 
 
 Objetivo final: un dataset de imágenes (vista de esas cámaras) con anotaciones en formato YOLO, de la clase `moto`. Debe parecerse lo más posible a lo que verían las cámaras reales, porque el modelo entrenado con esto tiene que funcionar con video real.
 
+Sobre ese detector, el trabajo debe decir en todo momento cuántos puestos hay libres, dónde están y cuántas motos hay, juntando las 3 cámaras (Camilo, 2026-11-02; fase 7).
+
 ## 2. Entorno técnico (ya configurado)
 
 - Windows. Proyecto: `C:\Users\camil\Documents\ParqueaderoMotos`. Unreal Engine 5.8.
@@ -184,6 +186,9 @@ Hay 3 postes. Cada uno lleva una cámara de seguridad a 6 m de altura (Z = 600).
 
 **Fase 6: dataset completo.** Generación en lote, separación 70/20/10 por escena, un `data.yaml` listo para entrenar (por ejemplo con YOLO) y un README corto del dataset.
 
+**Fase 7: puestos libres.** Lectura de los 340 puestos juntando las 3 cámaras, en imágenes y en video, con conteo de libres, ocupados y motos, y la ubicación en metros de cada puesto.
+- Aceptación: medir contra la verdad de cada escena de prueba, por franja y por ocupación. Resultado en la sección "Puestos libres" de `CLAUDE.md`.
+
 ## 10. Supuestos y por confirmar con Camilo
 
 - Medidas del lote: salen de fotos del parqueadero y de decisiones de Camilo (largo del puesto 2,00 m exacto, pasillo 2,00 m, márgenes 30 y 15 cm). Se pueden cambiar en las constantes del apéndice A.
@@ -255,6 +260,18 @@ Decisiones tomadas (cambiables en las constantes de `Scripts/`):
 - **Custom Depth-Stencil:** el proyecto quedó en `EnabledWithStencil` (antes `Enabled`, sin stencil).
 - **Editor minimizado:** con el editor minimizado Unreal reduce su actividad y los scripts por MCP van mucho más lentos. Conviene tenerlo visible (o desactivar "Usar menos CPU en segundo plano" en las preferencias) para la generación en lote.
 - **Capturas de revisión:** salen del visor del editor (autoexposición del editor, sprites visibles). Si el visor es más ancho que 16:9, las vistas de cámara llevan franjas negras arriba y abajo para conservar el FOV horizontal de 90°. El `SM_SkySphere` de la plantilla sigue en el nivel; se revisa en la fase 4.
+
+### 10.2 Lote real (2026-11-11)
+
+Con el video de las cámaras reales 1 y 3 (2026-11-09) y su calibración (`pipeline/calibrar_reales.py`), varios supuestos de la sección 10 cambiaron. Lo que sigue manda sobre lo de arriba.
+
+- Las cámaras A y C del simulador son las reales 1 y 3: tienen su pose, FOV, centro óptico y lente (`pipeline/modelo_camara.py`). La B sigue en su poste, con la óptica de la 1.
+- Las filas dobles tienen 26 puestos por lado y llegan al borde Oeste como las sencillas: son 364 puestos.
+- La pintura es amarilla en Doble_5, Doble_6 y Sencillo_S, blanco hueso en el lado Norte de Doble_3 y blanca en el resto. Está gastada a trozos, según el mapa medido en `Scripts/desgaste_lineas.py`.
+- Los topes miden 10 cm de alto, tienen un costado casi vertical con una arista viva y el lomo redondeado, y son blancos enteros.
+- La caseta y el poste de la cámara 1 tienen las medidas del video. El árbol 8 va 6 m al Este de donde se marcó, porque tapaba la cámara 3.
+- Detrás del lote, cada cámara ve el fondo real de su video (`Scripts/generar_fondo_real.py`). La sombra de la mañana la dan árboles invisibles al Este (`Scripts/sombras_este.py`).
+- El tono del piso por zonas, el color de la pintura y el procesado de la cámara (balance, nitidez, color, compresión) se igualaron con el video. Están en `Scripts/piso_lote.py`, `Scripts/generar_materiales.py` y `pipeline/aspecto_camara.py`.
 
 ## Apéndice A: código de referencia del layout (Python, verificado)
 
