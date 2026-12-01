@@ -15,6 +15,7 @@ Con 8 GB de VRAM y 16 GB de RAM, evita tener el editor de Unreal y un entrenamie
 | `Config/`, `Content/` | Configuración y assets de Unreal | sí |
 | `AbrirUnreal.bat` | Abre el editor con el servidor MCP activo (no bloquea la consola) | sí |
 | `AbrirDemo.bat` | Abre la demostración: Unreal si hace falta y el panel encima (`docs/GUIA_DEMO.md`) | sí |
+| `AbrirAsistenteSimulador.bat` | Abre el asistente de voz conectado al simulador: Unreal si hace falta, `panel_demo.py --sin-ventana` y `asistente_voz/app.py --simulador` | sí |
 | `RestaurarRespaldo.ps1` | En un clon nuevo, baja y extrae la Release `respaldo-2026-11-26` (todo lo que no va en git; sección "Respaldo en GitHub") | sí |
 | `.mcp.json` | Conexión de Claude Code al MCP de Unreal (`unreal-mcp`) | sí |
 | `.claude/settings.json` | Activa el plugin `unreal-engine-skills-for-claude-code@claude-plugins-official` | sí |
@@ -31,6 +32,7 @@ Con 8 GB de VRAM y 16 GB de RAM, evita tener el editor de Unreal y un entrenamie
 | `Balance_grabaciones_reales.pdf`, `Modelo_grabaciones_reales.pdf`, `Ocupacion_sin_modelo.pdf` | Informes en PDF para el profesor y el equipo (2026-11-11 y 2026-11-12) | sí |
 | `Guia_estudio_sustentacion.pdf` | Guía de estudio del equipo para la sustentación (2026-11-12): todo el proyecto explicado fácil, resultados, límites, lo que dijo el profesor, preguntas probables y cifras | sí |
 | `asistente_voz/` | Cuarta entrega (procesamiento de lenguaje natural, 2026-11-26): asistente de voz sin internet ni Unreal (sección "Asistente de voz") | sí, salvo `.venv/`, `modelos/` y `registro/` |
+| `Entrega_3/`, `Entrega_4/` | Lo que se entregó en la tercera y la cuarta entrega: informe, manual (cuarta) y zip de scripts (sección "Cuarta entrega: documentos") | sí |
 
 Nada de datos ni del pipeline va dentro de `Content/`.
 
@@ -227,8 +229,24 @@ Cuarta y última entrega del curso: procesamiento de lenguaje natural sobre el m
 - Datos: `datos/puestos.json` (geometría de `layout_parqueadero`) y `datos/lecturas/{0701,1001,1301}.json` (los `estado.json` de `runs/puestos/reales/clip1..3`, rotulados 07:01, 10:01 y 13:01). Los saca `exportar_datos.py`, que es lo único que necesita el resto del proyecto.
 - Entradas (`lote.ENTRADAS`, en m): la 1 en el borde Oeste (x 0), en el pasillo 4 (y 21,54 a 23,74); la 2 en el borde Este (x 26,40), de y 36,46 a 40,62 (de borde de abajo del pasillo 6 al de arriba del pasillo 7: el bloque Doble 6). Recomendar = el puesto `libre` más cercano en línea recta a la abertura; nunca uno sin confirmar (dice cuántos de esos quedan más cerca). A las 13:01 da el 157 por la 1 y el 312 por la 2.
 - `lenguaje.py`: tokens, palabras de parada y lemas con spaCy; entidades antes de quitar las de parada (spaCy marca como de parada «dónde», «cuántos» y los números); conceptos por sinónimos y comienzos de palabra (los lemas de spaCy fallan en «estaciono» o «recomiéndame»); intención por puntajes (`REGLAS`, `UMBRAL` 2, desempate por el orden de `INTENCIONES`). «un/una/uno» solo son número tras `CONTEXTO_UNO`. Horas: 1-6 sin «de la mañana» son de la tarde; sin lectura a esa hora se usa la más cercana y se dice.
-- `voz.py`: el reconocedor se limita a ~470 palabras (las del modelo, leídas de la tabla de símbolos de `graph/Gr.fst`, que coinciden sin tildes con las de `lenguaje.palabras_conocidas`, sin variantes falsas como «lá» o «pór»). Con eso, 20 de 20 frases dichas por SAPI a un WAV salen igual que escritas; sin limitar, «hay cupo» salía «hay chupa». SAPI habla asíncrono y una respuesta corta la anterior.
-- Pruebas: `asistente_voz\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` desde `asistente_voz` (26 pruebas). Cada pregunta real queda en `registro/preguntas.txt`.
+- `voz.py`: el reconocedor se limita a 584 palabras (`voz.vocabulario()`: las del modelo, leídas de la tabla de símbolos de `graph/Gr.fst`, que coinciden sin tildes con las de `lenguaje.palabras_conocidas`, sin variantes falsas como «lá» o «pór»). Con eso, 20 de 20 frases dichas por SAPI a un WAV salen igual que escritas; sin limitar, «hay cupo» salía «hay chupa». SAPI habla asíncrono y una respuesta corta la anterior.
+- Conversación continua (casilla en la ventana): el audio entra a Vosk sin parar y el fin de frase lo marca su silencio. Mientras el asistente habla y 0,6 s después se descarta el micrófono (no se oye a sí mismo); la barra espaciadora lo calla. Lo que no llega al `UMBRAL` no se contesta, solo se muestra.
+- 11 intenciones (`INTENCIONES`: puesto, recomendar, llegada, salida, clima, explicar, zona, motos, cupo, hora, ayuda) más `desconocida`.
+- Pruebas: `asistente_voz\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` desde `asistente_voz` (57 pruebas, ~11 s; `test_simulador.py` usa la ronda guardada `tests/datos/ronda_s5009.json` y un servidor de prueba; sin `modelos/` se saltan 6 de `test_voz.py`). `evaluar.py` repite la evaluación con 40 frases nuevas, escritas y dichas por SAPI, y escribe `evaluacion.json` (2026-11-30: intención correcta 36 de 40 escritas y 34 de 40 habladas; 14 transcripciones exactas). Cada pregunta real queda en `registro/preguntas.txt`.
+- Modo simulador (2026-11-30, diseño en `docs/superpowers/specs/2026-11-30-asistente-simulador-design.md`): el asistente como módulo del simulador. `AbrirAsistenteSimulador.bat` abre Unreal si hace falta, `pipeline/panel_demo.py --sin-ventana` (el servidor de la demostración sin la ventana de Edge) y `app.py --simulador`.
+  - `simulador.py` es un cliente del servidor (solo `urllib`, el entorno del asistente no necesita torch ni el MCP). Cada operación del panel es asíncrona: espera a que `operacion` quede vacía, reintenta si responde 409 y convierte `ronda.json` en una `lote.Lectura`.
+  - En esa `Lectura`, `motos` son las seguras (ocupados más fuera de puesto) y `motos_max` suma los sin confirmar, como en las cámaras reales. La verdad del simulador va en `escena` y solo se muestra en gris (`respuestas.nota_verdad`).
+  - Intenciones nuevas en `lenguaje.py`: `llegada` («ya parqueé», «llegó una moto al 120») y `salida` («se fue la moto del 120»). Van después de `puesto` y `recomendar` en el desempate. Sin simulador, responden que solo funcionan con él.
+  - Llegada: el puesto es el dicho, el elegido en el plano (clic, `lote.puesto_en`) o el último recomendado (si fueron dos, pregunta cuál). Se rechaza si la verdad del simulador (`/api/estado` → `verdad`) lo da ocupado o invadido. Después: `/api/moto` poner, `/api/vista` `puesto:N`, `/api/preguntar`. Lo que dice sale de `respuestas.tras_llegada`, según cómo lo vio el modelo.
+  - Una pregunta con hora («¿hay cupo a las 7 de la noche?») pone la escena a esa hora (05:30-22:30) y vuelve a mirar. Las horas ahora llevan minutos (`Consulta.minutos`, «y media», «y cuarto», «7:45»).
+  - La ventana va a la derecha y encima de Unreal (casilla «Encima de Unreal»). Las cámaras se capturan con `CaptureViewport`, así que taparlas no afecta. Al cerrarla llama a `/api/terminar` (deja el editor como estaba y apaga el servidor). No se puede usar a la vez que `AbrirDemo.bat`: es el mismo servidor y el mismo puerto.
+  - En este modo la ventana es más angosta: «Conversación continua» va en una segunda fila de casillas, y la conversación y «Cómo lo entendí» son más bajas, para que quepan la verdad del simulador y el botón «Preguntar».
+  - Tiempos medidos el 2026-11-30: preguntas con la lectura vigente ~2 s; llegada, salida o cambio de clima 31-50 s; primera lectura ~1 min con el editor abierto (casi 6 min si además abre Unreal).
+
+## Cuarta entrega: documentos (Entrega_4/, 2026-11-30)
+
+- `Informe_cuarta_entrega.docx/.pdf` (41 páginas) y `Manual_de_usuario.docx/.pdf` (20 páginas), con el formato del informe de la tercera entrega (APA, tablas y figuras numeradas). Redactados en impersonal.
+- `parqueadero-motos-entrega4.zip`: lo mismo que el zip de la tercera entrega con las versiones actuales, más `asistente_voz/` (sin `.venv`, `modelos` ni `registro`), `AbrirAsistenteSimulador.bat` y un `LEEME.md` en la raíz. Como en la tercera, en la copia empaquetada `Scripts/unreal_mcp.py` y `pipeline/test_demo.py` no nombran este archivo (el repositorio no cambia). No llevan `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.codex/`, `docs/memoria_claude/` ni `docs/superpowers/`.
 
 ## Respaldo en GitHub (2026-11-26)
 

@@ -2,6 +2,8 @@
 
 Uso: pipeline\\.venv\\Scripts\\python.exe -I -X utf8 pipeline\\panel_demo.py [--falsa] [--puerto 8765]
 Con --falsa no hace falta Unreal ni GPU, ni se abre ventana: sirve para ver la página en un navegador.
+Con --sin-ventana tampoco se abre la ventana del panel: la usa el asistente de voz en modo simulador
+(asistente_voz/app.py --simulador), que le habla a este mismo servidor.
 """
 import argparse
 import json
@@ -299,28 +301,31 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--falsa", action="store_true")
     ap.add_argument("--puerto", type=int, default=PUERTO)
+    ap.add_argument("--sin-ventana", action="store_true", help="no abre la ventana del panel (asistente de voz)")
     args = ap.parse_args()
     url = f"http://127.0.0.1:{args.puerto}"
     if args.falsa:
         carpeta = dr.CARPETA / "falsa"
         crear_servidor(Panel(SesionFalsa(carpeta=carpeta), carpeta), args.puerto).serve_forever()
         return
-    panel = Panel(dr.Sesion(carpeta=dr.CARPETA), dr.CARPETA, vd.colocador())
+    panel = Panel(dr.Sesion(carpeta=dr.CARPETA), dr.CARPETA, None if args.sin_ventana else vd.colocador())
     try:
         servidor = crear_servidor(panel, args.puerto)
     except OSError:     # ya está corriendo y se cerró su ventana: basta con abrirla otra vez
-        vd.abrir_panel(url)
+        if not args.sin_ventana:
+            vd.abrir_panel(url)
         return
     print(f"Panel en {url}", flush=True)
     detener = threading.Event()
     threading.Thread(target=vd.vigilar_editor, args=(detener,), daemon=True).start()
     threading.Thread(target=mantener_conexion, args=(panel, detener), daemon=True).start()
-    ventana = vd.abrir_panel(url)
+    ventana = None if args.sin_ventana else vd.abrir_panel(url)
     try:
         servidor.serve_forever()
     finally:
         detener.set()
-        ventana.terminate()
+        if ventana is not None:
+            ventana.terminate()
 
 
 if __name__ == "__main__":

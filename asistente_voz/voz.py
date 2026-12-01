@@ -64,6 +64,7 @@ class Oyente:
         self._cola = queue.Queue()
         self._flujo = None
         self._tasa = TASA
+        self._sesion = 0        # cada escucha continua tiene su número; al detenerla, el hilo viejo termina
 
     def empezar(self):
         import sounddevice as sd
@@ -100,21 +101,78 @@ class Oyente:
             trozos.append(self._cola.get())
         return self.transcribir(b"".join(trozos), self._tasa)
 
-    def transcribir(self, audio, tasa):
-        """Audio PCM de 16 bits mono -> texto, sin las palabras que no reconoció."""
+    def _reconocedor(self, tasa):
         import vosk
         if self.gramatica:
-            reconocedor = vosk.KaldiRecognizer(self.modelo, tasa, self.gramatica)
-        else:
-            reconocedor = vosk.KaldiRecognizer(self.modelo, tasa)
+            return vosk.KaldiRecognizer(self.modelo, tasa, self.gramatica)
+        return vosk.KaldiRecognizer(self.modelo, tasa)
+
+    def transcribir(self, audio, tasa):
+        """Audio PCM de 16 bits mono -> texto, sin las palabras que no reconoció."""
+        reconocedor = self._reconocedor(tasa)
         partes = []
         paso = tasa // 2 * 2                             # medio segundo de audio (2 bytes por muestra)
         for i in range(0, len(audio), paso):
             if reconocedor.AcceptWaveform(audio[i:i + paso]):
                 partes.append(json.loads(reconocedor.Result())["text"])
         partes.append(json.loads(reconocedor.FinalResult())["text"])
-        palabras = " ".join(partes).replace("[unk]", " ").split()
-        return " ".join(palabras)
+        return _limpiar(" ".join(partes))
+
+    # --- conversación continua: sin mantener el botón ------------------------------------------------------------
+    def frases(self, trozos, tasa, callado=lambda: False):
+        """Recibe trozos de audio PCM y entrega el texto de cada frase en cuanto termina: Vosk marca el final de una
+        frase cuando le sigue un silencio. Mientras callado() sea True (el asistente está hablando por los parlantes)
+        el audio se descarta y el reconocedor se reinicia, para que el asistente no se oiga a sí mismo."""
+        reconocedor = self._reconocedor(tasa)
+        for trozo in trozos:
+            if callado():
+                reconocedor.Reset()
+                continue
+            if reconocedor.AcceptWaveform(trozo):
+                texto = _limpiar(json.loads(reconocedor.Result())["text"])
+                if texto:
+                    yield texto
+        texto = _limpiar(json.loads(reconocedor.FinalResult())["text"])
+        if texto:
+            yield texto
+
+    def escuchar_siempre(self, al_oir, callado, al_fallar=None):
+        """Abre el micrófono y escucha sin parar en un hilo: al_oir(texto) recibe cada frase (desde ese hilo).
+        detener_siempre() lo cierra."""
+        import threading
+        self.empezar()
+        self._sesion += 1
+        sesion = self._sesion
+
+        def trozos():
+            while self._sesion == sesion:
+                try:
+                    yield self._cola.get(timeout=0.3)
+                except queue.Empty:
+                    continue
+
+        def correr():
+            try:
+                for texto in self.frases(trozos(), self._tasa, callado):
+                    if self._sesion == sesion:
+                        al_oir(texto)
+            except Exception as e:      # noqa: BLE001 - se avisa en la ventana
+                if al_fallar:
+                    al_fallar(e)
+
+        threading.Thread(target=correr, daemon=True).start()
+
+    def detener_siempre(self):
+        self._sesion += 1
+        if self._flujo is not None:
+            self._flujo.stop()
+            self._flujo.close()
+            self._flujo = None
+
+
+def _limpiar(texto):
+    """Quita las palabras que el reconocedor no entendió ([unk]) y los espacios de sobra."""
+    return " ".join(texto.replace("[unk]", " ").split())
 
 
 class Voz:
@@ -138,6 +196,13 @@ class Voz:
 
     def hablar(self, texto):
         self._sapi.Speak(texto, self.ASINCRONO | self.CORTAR)
+
+    def hablando(self):
+        """True mientras la voz está leyendo (SpeechRunState 2: SRSEIsSpeaking). Se llama desde la ventana."""
+        try:
+            return self._sapi.Status.RunningState == 2
+        except Exception:       # noqa: BLE001
+            return False
 
     def callar(self):
         self._sapi.Speak("", self.ASINCRONO | self.CORTAR)

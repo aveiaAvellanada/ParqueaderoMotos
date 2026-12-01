@@ -1,0 +1,2654 @@
+{
+ "id": "20261112-080858_s5009",
+ "semilla": 5009,
+ "pedido": {
+  "semilla": 5009,
+  "ocupacion": 0.5,
+  "hora": "11:42",
+  "clima": "parcialmente_nublado",
+  "fecha": null,
+  "cambios": [
+   {
+    "tipo": "poner",
+    "puesto": 237,
+    "colocacion": "torcida",
+    "lado": -1
+   }
+  ]
+ },
+ "clima": {
+  "hora": "11:42",
+  "clima": "parcialmente_nublado",
+  "franja": "dia"
+ },
+ "avisos": [
+  "se quitó la moto del puesto 236 para que cupiera"
+ ],
+ "respuestas": [
+  {
+   "puesto": 237,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto",
+   "camaras": {
+    "A": {
+     "cubre": true,
+     "voto": 4.47
+    },
+    "C": {
+     "cubre": true,
+     "voto": 3.66
+    }
+   }
+  }
+ ],
+ "vecinos": [
+  {
+   "puesto": 98,
+   "estado": "libre",
+   "prob": 0.048,
+   "verdad": "invadido",
+   "calificacion": "falla"
+  },
+  {
+   "puesto": 107,
+   "estado": "libre",
+   "prob": 0.186,
+   "verdad": "invadido",
+   "calificacion": "falla"
+  }
+ ],
+ "pasillo": [],
+ "lote": {
+  "libres": 125,
+  "ocupados": 133,
+  "sin_confirmar": 20,
+  "sin_camara": 86,
+  "libres_estimados": 135,
+  "motos_fuera_de_puesto": 2,
+  "motos": 143,
+  "verdad": {
+   "libres": 139,
+   "ocupados": 137,
+   "invadidos": 2,
+   "fuera_de_puesto": 4,
+   "motos": 141,
+   "sin_camara": 86,
+   "libres_sin_camara": 42
+  }
+ },
+ "puestos": [
+  {
+   "id": 1,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 2,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 3,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 4,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 5,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 6,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 7,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 8,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 9,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 10,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 11,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 12,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 13,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 14,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 15,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 16,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 17,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 18,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 19,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 20,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 21,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 22,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 23,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 24,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 25,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 26,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 27,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 28,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 29,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 30,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 31,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 32,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 33,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 34,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 35,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 36,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 37,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 38,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 39,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 40,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 41,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 42,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 43,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 44,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 45,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 46,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 47,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 48,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 49,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 50,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 51,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 52,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 53,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 54,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 55,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 56,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 57,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 58,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 59,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 60,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 61,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 62,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 63,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 64,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 65,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 66,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 67,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 68,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 69,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 70,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 71,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 72,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 73,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 74,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 75,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 76,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 77,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 78,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 79,
+   "estado": "sin_confirmar",
+   "prob": 0.226,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 80,
+   "estado": "sin_confirmar",
+   "prob": 0.461,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 81,
+   "estado": "ocupado",
+   "prob": 0.962,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 82,
+   "estado": "sin_confirmar",
+   "prob": 0.427,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 83,
+   "estado": "ocupado",
+   "prob": 0.978,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 84,
+   "estado": "libre",
+   "prob": 0.177,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 85,
+   "estado": "libre",
+   "prob": 0.155,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 86,
+   "estado": "sin_confirmar",
+   "prob": 0.231,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 87,
+   "estado": "ocupado",
+   "prob": 0.969,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 88,
+   "estado": "sin_confirmar",
+   "prob": 0.261,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 89,
+   "estado": "libre",
+   "prob": 0.141,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 90,
+   "estado": "sin_confirmar",
+   "prob": 0.329,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 91,
+   "estado": "ocupado",
+   "prob": 0.979,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 92,
+   "estado": "ocupado",
+   "prob": 0.987,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 93,
+   "estado": "libre",
+   "prob": 0.076,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 94,
+   "estado": "libre",
+   "prob": 0.155,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 95,
+   "estado": "ocupado",
+   "prob": 0.99,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 96,
+   "estado": "libre",
+   "prob": 0.132,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 97,
+   "estado": "ocupado",
+   "prob": 0.99,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 98,
+   "estado": "libre",
+   "prob": 0.048,
+   "verdad": "invadido",
+   "calificacion": "falla"
+  },
+  {
+   "id": 99,
+   "estado": "ocupado",
+   "prob": 0.978,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 100,
+   "estado": "sin_camara",
+   "prob": 0.307,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 101,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 102,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 103,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 104,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 105,
+   "estado": "libre",
+   "prob": 0.142,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 106,
+   "estado": "ocupado",
+   "prob": 0.971,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 107,
+   "estado": "libre",
+   "prob": 0.186,
+   "verdad": "invadido",
+   "calificacion": "falla"
+  },
+  {
+   "id": 108,
+   "estado": "libre",
+   "prob": 0.145,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 109,
+   "estado": "libre",
+   "prob": 0.0,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 110,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 111,
+   "estado": "sin_confirmar",
+   "prob": 0.726,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 112,
+   "estado": "ocupado",
+   "prob": 0.976,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 113,
+   "estado": "sin_confirmar",
+   "prob": 0.23,
+   "verdad": "ocupado",
+   "calificacion": "duda"
+  },
+  {
+   "id": 114,
+   "estado": "ocupado",
+   "prob": 0.971,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 115,
+   "estado": "libre",
+   "prob": 0.087,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 116,
+   "estado": "libre",
+   "prob": 0.045,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 117,
+   "estado": "libre",
+   "prob": 0.03,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 118,
+   "estado": "libre",
+   "prob": 0.042,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 119,
+   "estado": "libre",
+   "prob": 0.089,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 120,
+   "estado": "ocupado",
+   "prob": 0.953,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 121,
+   "estado": "ocupado",
+   "prob": 0.987,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 122,
+   "estado": "libre",
+   "prob": 0.048,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 123,
+   "estado": "libre",
+   "prob": 0.087,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 124,
+   "estado": "ocupado",
+   "prob": 0.994,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 125,
+   "estado": "libre",
+   "prob": 0.034,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 126,
+   "estado": "libre",
+   "prob": 0.021,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 127,
+   "estado": "ocupado",
+   "prob": 0.987,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 128,
+   "estado": "sin_camara",
+   "prob": 0.307,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 129,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "libre",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 130,
+   "estado": "sin_camara",
+   "prob": 0.323,
+   "verdad": "ocupado",
+   "calificacion": "sin_camara"
+  },
+  {
+   "id": 131,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 132,
+   "estado": "ocupado",
+   "prob": 0.988,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 133,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 134,
+   "estado": "libre",
+   "prob": 0.013,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 135,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 136,
+   "estado": "libre",
+   "prob": 0.072,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 137,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 138,
+   "estado": "libre",
+   "prob": 0.112,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 139,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 140,
+   "estado": "libre",
+   "prob": 0.077,
+   "verdad": "ocupado",
+   "calificacion": "falla"
+  },
+  {
+   "id": 141,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 142,
+   "estado": "libre",
+   "prob": 0.012,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 143,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 144,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 145,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 146,
+   "estado": "libre",
+   "prob": 0.004,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 147,
+   "estado": "libre",
+   "prob": 0.0,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 148,
+   "estado": "libre",
+   "prob": 0.0,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 149,
+   "estado": "libre",
+   "prob": 0.0,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 150,
+   "estado": "libre",
+   "prob": 0.003,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 151,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 152,
+   "estado": "ocupado",
+   "prob": 0.839,
+   "verdad": "libre",
+   "calificacion": "falla"
+  },
+  {
+   "id": 153,
+   "estado": "sin_confirmar",
+   "prob": 0.546,
+   "verdad": "ocupado",
+   "calificacion": "duda"
+  },
+  {
+   "id": 154,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 155,
+   "estado": "libre",
+   "prob": 0.066,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 156,
+   "estado": "ocupado",
+   "prob": 0.994,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 157,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 158,
+   "estado": "libre",
+   "prob": 0.004,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 159,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 160,
+   "estado": "libre",
+   "prob": 0.006,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 161,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 162,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 163,
+   "estado": "libre",
+   "prob": 0.008,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 164,
+   "estado": "libre",
+   "prob": 0.013,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 165,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 166,
+   "estado": "libre",
+   "prob": 0.026,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 167,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 168,
+   "estado": "ocupado",
+   "prob": 0.994,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 169,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 170,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 171,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 172,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 173,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 174,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 175,
+   "estado": "libre",
+   "prob": 0.019,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 176,
+   "estado": "libre",
+   "prob": 0.016,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 177,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 178,
+   "estado": "libre",
+   "prob": 0.003,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 179,
+   "estado": "libre",
+   "prob": 0.007,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 180,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 181,
+   "estado": "libre",
+   "prob": 0.006,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 182,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 183,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 184,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 185,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 186,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 187,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 188,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 189,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 190,
+   "estado": "libre",
+   "prob": 0.012,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 191,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 192,
+   "estado": "libre",
+   "prob": 0.004,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 193,
+   "estado": "libre",
+   "prob": 0.004,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 194,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 195,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 196,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 197,
+   "estado": "libre",
+   "prob": 0.003,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 198,
+   "estado": "libre",
+   "prob": 0.007,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 199,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 200,
+   "estado": "libre",
+   "prob": 0.007,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 201,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 202,
+   "estado": "libre",
+   "prob": 0.0,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 203,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 204,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 205,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 206,
+   "estado": "ocupado",
+   "prob": 0.974,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 207,
+   "estado": "ocupado",
+   "prob": 0.973,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 208,
+   "estado": "sin_confirmar",
+   "prob": 0.218,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 209,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 210,
+   "estado": "libre",
+   "prob": 0.011,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 211,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 212,
+   "estado": "ocupado",
+   "prob": 0.997,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 213,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 214,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 215,
+   "estado": "libre",
+   "prob": 0.005,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 216,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 217,
+   "estado": "libre",
+   "prob": 0.011,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 218,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 219,
+   "estado": "libre",
+   "prob": 0.006,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 220,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 221,
+   "estado": "libre",
+   "prob": 0.017,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 222,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 223,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 224,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 225,
+   "estado": "libre",
+   "prob": 0.006,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 226,
+   "estado": "libre",
+   "prob": 0.015,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 227,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 228,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 229,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 230,
+   "estado": "ocupado",
+   "prob": 0.953,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 231,
+   "estado": "ocupado",
+   "prob": 0.964,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 232,
+   "estado": "sin_confirmar",
+   "prob": 0.312,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 233,
+   "estado": "libre",
+   "prob": 0.135,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 234,
+   "estado": "ocupado",
+   "prob": 0.977,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 235,
+   "estado": "libre",
+   "prob": 0.152,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 236,
+   "estado": "libre",
+   "prob": 0.0,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 237,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 238,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 239,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 240,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 241,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 242,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 243,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 244,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 245,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 246,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 247,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 248,
+   "estado": "libre",
+   "prob": 0.003,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 249,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 250,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 251,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 252,
+   "estado": "libre",
+   "prob": 0.006,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 253,
+   "estado": "libre",
+   "prob": 0.062,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 254,
+   "estado": "ocupado",
+   "prob": 0.988,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 255,
+   "estado": "libre",
+   "prob": 0.143,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 256,
+   "estado": "libre",
+   "prob": 0.058,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 257,
+   "estado": "ocupado",
+   "prob": 0.988,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 258,
+   "estado": "libre",
+   "prob": 0.131,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 259,
+   "estado": "libre",
+   "prob": 0.075,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 260,
+   "estado": "ocupado",
+   "prob": 0.985,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 261,
+   "estado": "ocupado",
+   "prob": 0.848,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 262,
+   "estado": "ocupado",
+   "prob": 0.997,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 263,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 264,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 265,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 266,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 267,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 268,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 269,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 270,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 271,
+   "estado": "libre",
+   "prob": 0.041,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 272,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 273,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 274,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 275,
+   "estado": "sin_confirmar",
+   "prob": 0.598,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 276,
+   "estado": "libre",
+   "prob": 0.095,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 277,
+   "estado": "ocupado",
+   "prob": 0.979,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 278,
+   "estado": "ocupado",
+   "prob": 0.943,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 279,
+   "estado": "ocupado",
+   "prob": 0.975,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 280,
+   "estado": "libre",
+   "prob": 0.101,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 281,
+   "estado": "ocupado",
+   "prob": 0.983,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 282,
+   "estado": "sin_confirmar",
+   "prob": 0.226,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 283,
+   "estado": "libre",
+   "prob": 0.123,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 284,
+   "estado": "ocupado",
+   "prob": 0.98,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 285,
+   "estado": "sin_confirmar",
+   "prob": 0.642,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 286,
+   "estado": "sin_confirmar",
+   "prob": 0.211,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 287,
+   "estado": "libre",
+   "prob": 0.048,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 288,
+   "estado": "libre",
+   "prob": 0.048,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 289,
+   "estado": "libre",
+   "prob": 0.049,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 290,
+   "estado": "libre",
+   "prob": 0.005,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 291,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 292,
+   "estado": "libre",
+   "prob": 0.006,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 293,
+   "estado": "libre",
+   "prob": 0.004,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 294,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 295,
+   "estado": "ocupado",
+   "prob": 0.998,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 296,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 297,
+   "estado": "libre",
+   "prob": 0.0,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 298,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 299,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 300,
+   "estado": "ocupado",
+   "prob": 0.986,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 301,
+   "estado": "libre",
+   "prob": 0.056,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 302,
+   "estado": "ocupado",
+   "prob": 0.981,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 303,
+   "estado": "sin_confirmar",
+   "prob": 0.542,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 304,
+   "estado": "sin_confirmar",
+   "prob": 0.595,
+   "verdad": "ocupado",
+   "calificacion": "duda"
+  },
+  {
+   "id": 305,
+   "estado": "sin_confirmar",
+   "prob": 0.596,
+   "verdad": "ocupado",
+   "calificacion": "duda"
+  },
+  {
+   "id": 306,
+   "estado": "sin_confirmar",
+   "prob": 0.733,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 307,
+   "estado": "ocupado",
+   "prob": 0.972,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 308,
+   "estado": "ocupado",
+   "prob": 0.973,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 309,
+   "estado": "ocupado",
+   "prob": 0.984,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 310,
+   "estado": "libre",
+   "prob": 0.12,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 311,
+   "estado": "ocupado",
+   "prob": 0.976,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 312,
+   "estado": "ocupado",
+   "prob": 0.978,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 313,
+   "estado": "libre",
+   "prob": 0.024,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 314,
+   "estado": "ocupado",
+   "prob": 0.942,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 315,
+   "estado": "ocupado",
+   "prob": 0.922,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 316,
+   "estado": "libre",
+   "prob": 0.005,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 317,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 318,
+   "estado": "ocupado",
+   "prob": 0.996,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 319,
+   "estado": "ocupado",
+   "prob": 0.996,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 320,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 321,
+   "estado": "libre",
+   "prob": 0.024,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 322,
+   "estado": "ocupado",
+   "prob": 0.997,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 323,
+   "estado": "ocupado",
+   "prob": 0.999,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 324,
+   "estado": "libre",
+   "prob": 0.023,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 325,
+   "estado": "libre",
+   "prob": 0.021,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 326,
+   "estado": "libre",
+   "prob": 0.02,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 327,
+   "estado": "libre",
+   "prob": 0.079,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 328,
+   "estado": "ocupado",
+   "prob": 0.975,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 329,
+   "estado": "ocupado",
+   "prob": 0.978,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 330,
+   "estado": "libre",
+   "prob": 0.139,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 331,
+   "estado": "libre",
+   "prob": 0.13,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 332,
+   "estado": "ocupado",
+   "prob": 0.923,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 333,
+   "estado": "ocupado",
+   "prob": 0.846,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 334,
+   "estado": "ocupado",
+   "prob": 0.969,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 335,
+   "estado": "ocupado",
+   "prob": 0.806,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 336,
+   "estado": "ocupado",
+   "prob": 0.848,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 337,
+   "estado": "ocupado",
+   "prob": 0.98,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 338,
+   "estado": "sin_confirmar",
+   "prob": 0.222,
+   "verdad": "libre",
+   "calificacion": "duda"
+  },
+  {
+   "id": 339,
+   "estado": "libre",
+   "prob": 0.05,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 340,
+   "estado": "ocupado",
+   "prob": 0.916,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 341,
+   "estado": "ocupado",
+   "prob": 0.972,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 342,
+   "estado": "ocupado",
+   "prob": 0.977,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 343,
+   "estado": "libre",
+   "prob": 0.029,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 344,
+   "estado": "libre",
+   "prob": 0.001,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 345,
+   "estado": "libre",
+   "prob": 0.002,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 346,
+   "estado": "ocupado",
+   "prob": 1.0,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 347,
+   "estado": "libre",
+   "prob": 0.028,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 348,
+   "estado": "libre",
+   "prob": 0.041,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 349,
+   "estado": "libre",
+   "prob": 0.028,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 350,
+   "estado": "ocupado",
+   "prob": 0.986,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 351,
+   "estado": "libre",
+   "prob": 0.053,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 352,
+   "estado": "libre",
+   "prob": 0.024,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 353,
+   "estado": "ocupado",
+   "prob": 0.98,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 354,
+   "estado": "libre",
+   "prob": 0.01,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 355,
+   "estado": "ocupado",
+   "prob": 0.988,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 356,
+   "estado": "libre",
+   "prob": 0.147,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 357,
+   "estado": "libre",
+   "prob": 0.047,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 358,
+   "estado": "libre",
+   "prob": 0.05,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 359,
+   "estado": "libre",
+   "prob": 0.024,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 360,
+   "estado": "ocupado",
+   "prob": 0.987,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 361,
+   "estado": "ocupado",
+   "prob": 0.92,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 362,
+   "estado": "ocupado",
+   "prob": 0.978,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 363,
+   "estado": "ocupado",
+   "prob": 0.984,
+   "verdad": "ocupado",
+   "calificacion": "acierto"
+  },
+  {
+   "id": 364,
+   "estado": "libre",
+   "prob": 0.099,
+   "verdad": "libre",
+   "calificacion": "acierto"
+  }
+ ],
+ "fuera_de_puesto": [
+  {
+   "x_m": 2.29,
+   "y_m": 15.78
+  },
+  {
+   "x_m": 26.38,
+   "y_m": 29.78
+  }
+ ],
+ "conteo": {
+  "aciertos": 254,
+  "fallas": 4,
+  "dudas": 20,
+  "sin_camara": 86,
+  "vistos": 278
+ },
+ "tiempos": {
+  "escena": 35.8,
+  "camaras": 9.87,
+  "yolo": 0.11,
+  "puestos": 0.3
+ }
+}

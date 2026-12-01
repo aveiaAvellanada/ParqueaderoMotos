@@ -68,3 +68,7 @@ Si falla, es parte de lo que se muestra: el panel lo califica como falla y lo di
 
 1. Pulsa **Terminar demostración**. Unreal vuelve a la vista normal y el panel se cierra.
 2. Cierra Unreal y en el cuadro "Guardar contenido" elige **No guardar**. Lo que pide guardar son solo las escenas de la demostración.
+
+## Asistente de voz con el simulador
+
+Para la cuarta entrega, el mismo servidor se puede manejar por voz: doble clic en `AbrirAsistenteSimulador.bat` en vez de `AbrirDemo.bat`. No se pueden abrir los dos a la vez. El asistente recomienda un puesto. Con «ya parqueé», la moto entra a ese puesto en Unreal, las cámaras A y C vuelven a mirar, y a la siguiente persona ya no se le ofrece ese puesto. Uso y detalles: `asistente_voz/LEEME.md`, sección «Con el simulador».

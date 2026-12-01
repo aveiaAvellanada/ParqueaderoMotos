@@ -8,4 +8,4 @@
 - [Pedir antes de dataset/reentreno](pedir-antes-dataset-reentrenar.md) — generar dataset, reentrenar y medir puestos solo cuando Camilo lo pida; lo demás, seguido sin preguntar
 - [Respaldo en GitHub](respaldo-github.md) — Release `respaldo-2026-11-26` (13 `.tar.zst`: videos, assets de Unreal, Recursos, dataset, runs, modelo de voz) y `RestaurarRespaldo.ps1` para otra PC; la de 2026-11-12 sigue en GitHub
 - [Sin mencionar a Claude en entregables](feedback-sin-mencion-claude.md) — informes, PDF, zips y guías redactados en impersonal; nada de Claude/IA; no incluir CLAUDE.md ni .claude/ en entregas
-- [Cuarta entrega: asistente de voz](cuarta-entrega-asistente-voz.md) — PLN, 2026-11-26: asistente de voz offline en `asistente_voz/` (Vosk + spaCy + SAPI + plano dibujado), sin Unreal, para portátil medio por los cortes; dos entradas
+- [Cuarta entrega: asistente de voz](cuarta-entrega-asistente-voz.md) — PLN: asistente de voz en `asistente_voz/` con dos modos (lecturas guardadas offline y módulo del simulador, pedido el 2026-11-30); informe, manual y zip en `Entrega_4/` hechos el 2026-11-30

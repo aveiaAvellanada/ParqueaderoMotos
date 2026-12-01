@@ -147,8 +147,9 @@ def _ref(patron, texto, que):
     return m.group(1)
 
 
-def _escribir_en_campo(u, leer_tramo, valor, espera=2.0):
-    """Escribe un número en un campo numérico (slider) de un menú abierto y lo confirma quitándole el foco."""
+def _escribir_en_campo(u, leer_tramo, valor, espera=5.0):
+    """Escribe un número en un campo numérico (slider) de un menú abierto y lo confirma quitándole el foco.
+    espera: s que se espera la caja de texto. Eran 2; el 2026-11-30, con la GPU a 80 °C, una ronda no la vio a tiempo."""
     t = leer_tramo()
     if "textbox" not in t.split("image")[0]:
         _h(u, "Click", ref=_ref(r"slider[^\n]*\[ref=(sl\d+)\]", t, "el campo numérico"))

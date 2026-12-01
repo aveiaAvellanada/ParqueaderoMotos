@@ -99,6 +99,30 @@ class PruebasRespuestas(unittest.TestCase):
         self.assertIn("No entendí", self.preguntar("hola qué tal").texto)
         self.assertIn("Puedes preguntarme", self.preguntar("qué te puedo preguntar").texto)
 
+    def test_clima_con_lecturas_reales(self):
+        r = self.preguntar("¿está lloviendo?")
+        self.assertIn("9 de noviembre", r.texto)
+        self.assertIn("simulador", r.texto)             # otro clima solo con el simulador
+        self.assertNotIn("simulador", self.preguntar("¿cómo está el clima?").texto)
+
+    def test_explicar_dice_como_decide_y_sus_cifras(self):
+        r = self.preguntar("¿qué tan seguro estás?")
+        for parte in ("cámaras 1 y 3", "YOLO", "60 sin confirmar", "86 puestos", "98 %", "nadie ha contado"):
+            self.assertIn(parte, r.texto)
+
+    def test_explicar_un_puesto(self):
+        libre = next(p["id"] for p in self.lecturas["13:01"].puestos if p["estado"] == "libre")
+        r = self.preguntar(f"¿por qué no confirmaste el puesto {libre}?")
+        self.assertIn(f"El puesto {libre} está libre porque", r.texto)
+        self.assertEqual(r.resaltar, [libre])
+
+    def test_motos_fuera_de_puesto(self):
+        L = self.lecturas["13:01"]
+        r = self.preguntar("¿hay motos mal parqueadas?")
+        fuera = L.resumen["motos_fuera_de_puesto"]
+        self.assertIn(f"{fuera} moto" if fuera else "no veo motos fuera de puesto", r.texto)
+        self.assertIn("menos de la mitad", r.texto)
+
 
 if __name__ == "__main__":
     unittest.main()

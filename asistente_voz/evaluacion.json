@@ -1,0 +1,392 @@
+{
+ "resumen": {
+  "frases": 40,
+  "acierto_escrita": 36,
+  "acierto_hablada": 34,
+  "transcripcion_exacta": 14,
+  "por_intencion": {
+   "cupo": {
+    "frases": 4,
+    "escrita": 4,
+    "hablada": 4
+   },
+   "puesto": {
+    "frases": 3,
+    "escrita": 3,
+    "hablada": 3
+   },
+   "recomendar": {
+    "frases": 4,
+    "escrita": 4,
+    "hablada": 4
+   },
+   "motos": {
+    "frases": 3,
+    "escrita": 3,
+    "hablada": 3
+   },
+   "zona": {
+    "frases": 3,
+    "escrita": 3,
+    "hablada": 3
+   },
+   "hora": {
+    "frases": 3,
+    "escrita": 3,
+    "hablada": 2
+   },
+   "ayuda": {
+    "frases": 2,
+    "escrita": 2,
+    "hablada": 2
+   },
+   "llegada": {
+    "frases": 3,
+    "escrita": 2,
+    "hablada": 2
+   },
+   "salida": {
+    "frases": 3,
+    "escrita": 1,
+    "hablada": 2
+   },
+   "clima": {
+    "frases": 3,
+    "escrita": 3,
+    "hablada": 3
+   },
+   "explicar": {
+    "frases": 4,
+    "escrita": 4,
+    "hablada": 3
+   },
+   "desconocida": {
+    "frases": 5,
+    "escrita": 4,
+    "hablada": 3
+   }
+  }
+ },
+ "frases": [
+  {
+   "frase": "¿Todavía queda algún espacio libre?",
+   "esperada": "cupo",
+   "escrita": "cupo",
+   "reconocido": "todavía queda algún espacio libre",
+   "igual": true,
+   "hablada": "cupo"
+  },
+  {
+   "frase": "¿Está lleno el parqueadero?",
+   "esperada": "cupo",
+   "escrita": "cupo",
+   "reconocido": "está lleno el parqueadero",
+   "igual": true,
+   "hablada": "cupo"
+  },
+  {
+   "frase": "Necesito saber si hay lugar",
+   "esperada": "cupo",
+   "escrita": "cupo",
+   "reconocido": "necesito haber si ahi lugar",
+   "igual": false,
+   "hablada": "cupo"
+  },
+  {
+   "frase": "¿Cuántos cupos quedan?",
+   "esperada": "cupo",
+   "escrita": "cupo",
+   "reconocido": "cuántos cupos quedan",
+   "igual": true,
+   "hablada": "cupo"
+  },
+  {
+   "frase": "¿El ciento cincuenta y siete está ocupado?",
+   "esperada": "puesto",
+   "escrita": "puesto",
+   "reconocido": "ciento cincuenta y siete está ocupado",
+   "igual": false,
+   "hablada": "puesto"
+  },
+  {
+   "frase": "¿Me dices cómo está el puesto doscientos tres?",
+   "esperada": "puesto",
+   "escrita": "puesto",
+   "reconocido": "me seis como está del puesto doscientos tres",
+   "igual": false,
+   "hablada": "puesto"
+  },
+  {
+   "frase": "¿El trescientos doce está libre?",
+   "esperada": "puesto",
+   "escrita": "puesto",
+   "reconocido": "trescientos doce está libre",
+   "igual": false,
+   "hablada": "puesto"
+  },
+  {
+   "frase": "Voy entrando por la puerta uno, ¿dónde me ubico?",
+   "esperada": "recomendar",
+   "escrita": "recomendar",
+   "reconocido": "voy entran por la puerta uno donde me ubico",
+   "igual": false,
+   "hablada": "recomendar"
+  },
+  {
+   "frase": "¿Cuál puesto me recomiendas?",
+   "esperada": "recomendar",
+   "escrita": "recomendar",
+   "reconocido": "cuál puesto me recomiendas",
+   "igual": true,
+   "hablada": "recomendar"
+  },
+  {
+   "frase": "¿Dónde hay espacio cerca de la entrada dos?",
+   "esperada": "recomendar",
+   "escrita": "recomendar",
+   "reconocido": "dónde hay espacio cerca del entrada dos",
+   "igual": false,
+   "hablada": "recomendar"
+  },
+  {
+   "frase": "¿En qué lugar dejo la moto?",
+   "esperada": "recomendar",
+   "escrita": "recomendar",
+   "reconocido": "lugar dejo la moto",
+   "igual": false,
+   "hablada": "recomendar"
+  },
+  {
+   "frase": "¿Cuántas motos hay en este momento?",
+   "esperada": "motos",
+   "escrita": "motos",
+   "reconocido": "cuántas motos hay en este meto",
+   "igual": false,
+   "hablada": "motos"
+  },
+  {
+   "frase": "¿Cuántas motocicletas hay parqueadas?",
+   "esperada": "motos",
+   "escrita": "motos",
+   "reconocido": "cuántas motocicletas hay parqueadero",
+   "igual": false,
+   "hablada": "motos"
+  },
+  {
+   "frase": "¿Hay alguna moto atravesada en el pasillo?",
+   "esperada": "motos",
+   "escrita": "motos",
+   "reconocido": "hay alguna moto atravesada en el pasillo",
+   "igual": true,
+   "hablada": "motos"
+  },
+  {
+   "frase": "¿Qué zona está más vacía?",
+   "esperada": "zona",
+   "escrita": "zona",
+   "reconocido": "qué zona está más vacía",
+   "igual": true,
+   "hablada": "zona"
+  },
+  {
+   "frase": "¿Cuántos libres tiene la fila doble cuatro?",
+   "esperada": "zona",
+   "escrita": "zona",
+   "reconocido": "cuántos libres tiene la fila doble cuatro",
+   "igual": true,
+   "hablada": "zona"
+  },
+  {
+   "frase": "¿Cuál es el sector con más cupos?",
+   "esperada": "zona",
+   "escrita": "zona",
+   "reconocido": "cuál el sector con más cupos",
+   "igual": false,
+   "hablada": "zona"
+  },
+  {
+   "frase": "¿Cómo estaba el lote a las siete de la mañana?",
+   "esperada": "hora",
+   "escrita": "hora",
+   "reconocido": "cómo estaba el lote las siete del mañana",
+   "igual": false,
+   "hablada": "hora"
+  },
+  {
+   "frase": "Muéstrame cómo estaba a mediodía",
+   "esperada": "hora",
+   "escrita": "hora",
+   "reconocido": "muéstrame cómo estaba media",
+   "igual": false,
+   "hablada": "desconocida"
+  },
+  {
+   "frase": "¿A qué hora había menos motos?",
+   "esperada": "hora",
+   "escrita": "hora",
+   "reconocido": "aqui hora había menos motos",
+   "igual": false,
+   "hablada": "hora"
+  },
+  {
+   "frase": "¿Qué cosas te puedo preguntar?",
+   "esperada": "ayuda",
+   "escrita": "ayuda",
+   "reconocido": "qué este puedo preguntar",
+   "igual": false,
+   "hablada": "ayuda"
+  },
+  {
+   "frase": "Dame las instrucciones",
+   "esperada": "ayuda",
+   "escrita": "ayuda",
+   "reconocido": "dame las instrucciones",
+   "igual": true,
+   "hablada": "ayuda"
+  },
+  {
+   "frase": "Ya dejé la moto en el ciento veinte",
+   "esperada": "llegada",
+   "escrita": "llegada",
+   "reconocido": "ya deje moto en el ciento veinte",
+   "igual": false,
+   "hablada": "llegada"
+  },
+  {
+   "frase": "Acaba de llegar una moto al puesto noventa",
+   "esperada": "llegada",
+   "escrita": "puesto",
+   "reconocido": "de llegar una moto al puesto noventa",
+   "igual": false,
+   "hablada": "puesto"
+  },
+  {
+   "frase": "Ya estacioné",
+   "esperada": "llegada",
+   "escrita": "llegada",
+   "reconocido": "ya estaciones",
+   "igual": false,
+   "hablada": "llegada"
+  },
+  {
+   "frase": "Se acaba de ir la moto del doscientos",
+   "esperada": "salida",
+   "escrita": "puesto",
+   "reconocido": "ir la moto del doscientos",
+   "igual": false,
+   "hablada": "puesto"
+  },
+  {
+   "frase": "Saca la moto del puesto ciento veinte",
+   "esperada": "salida",
+   "escrita": "salida",
+   "reconocido": "saca la moto del puesto ciento veinte",
+   "igual": true,
+   "hablada": "salida"
+  },
+  {
+   "frase": "Ya me fui del trescientos doce",
+   "esperada": "salida",
+   "escrita": "puesto",
+   "reconocido": "ya me fue del trescientos doce",
+   "igual": false,
+   "hablada": "salida"
+  },
+  {
+   "frase": "¿Está despejado?",
+   "esperada": "clima",
+   "escrita": "clima",
+   "reconocido": "está despejado",
+   "igual": true,
+   "hablada": "clima"
+  },
+  {
+   "frase": "¿Cómo se ve el lote con aguacero?",
+   "esperada": "clima",
+   "escrita": "clima",
+   "reconocido": "cómo lote con aguacero",
+   "igual": false,
+   "hablada": "clima"
+  },
+  {
+   "frase": "Simula una tormenta",
+   "esperada": "clima",
+   "escrita": "clima",
+   "reconocido": "simula una tormenta",
+   "igual": true,
+   "hablada": "clima"
+  },
+  {
+   "frase": "¿Cómo sabes cuáles están libres?",
+   "esperada": "explicar",
+   "escrita": "explicar",
+   "reconocido": "cómo sabes cuál es están libres",
+   "igual": false,
+   "hablada": "explicar"
+  },
+  {
+   "frase": "¿Qué tan confiable es lo que dices?",
+   "esperada": "explicar",
+   "escrita": "explicar",
+   "reconocido": "quedan confiable bloque",
+   "igual": false,
+   "hablada": "zona"
+  },
+  {
+   "frase": "¿Cuántas cámaras miran el lote?",
+   "esperada": "explicar",
+   "escrita": "explicar",
+   "reconocido": "cuántas camaras lote",
+   "igual": false,
+   "hablada": "explicar"
+  },
+  {
+   "frase": "Explícame cómo funciona el sistema",
+   "esperada": "explicar",
+   "escrita": "explicar",
+   "reconocido": "explicame cómo funciona",
+   "igual": false,
+   "hablada": "explicar"
+  },
+  {
+   "frase": "¿Qué hora es?",
+   "esperada": "desconocida",
+   "escrita": "hora",
+   "reconocido": "qué hora es",
+   "igual": true,
+   "hablada": "hora"
+  },
+  {
+   "frase": "Buenos días",
+   "esperada": "desconocida",
+   "escrita": "desconocida",
+   "reconocido": "buenos días",
+   "igual": true,
+   "hablada": "desconocida"
+  },
+  {
+   "frase": "¿Quién ganó el partido?",
+   "esperada": "desconocida",
+   "escrita": "desconocida",
+   "reconocido": "queda el",
+   "igual": false,
+   "hablada": "cupo"
+  },
+  {
+   "frase": "Pon música",
+   "esperada": "desconocida",
+   "escrita": "desconocida",
+   "reconocido": "pon saca",
+   "igual": false,
+   "hablada": "desconocida"
+  },
+  {
+   "frase": "Gracias",
+   "esperada": "desconocida",
+   "escrita": "desconocida",
+   "reconocido": "gracias",
+   "igual": true,
+   "hablada": "desconocida"
+  }
+ ]
+}

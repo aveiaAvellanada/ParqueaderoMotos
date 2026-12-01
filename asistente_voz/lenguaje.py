@@ -13,7 +13,9 @@ from functools import lru_cache
 from lote import HORAS
 
 UMBRAL = 2
-INTENCIONES = ("puesto", "recomendar", "zona", "motos", "cupo", "hora", "ayuda")  # orden de desempate
+# orden de desempate; llegada y salida van después de puesto y recomendar porque son órdenes, no preguntas
+INTENCIONES = ("puesto", "recomendar", "llegada", "salida", "clima", "explicar", "zona", "motos", "cupo", "hora",
+               "ayuda")
 
 # --- números ---------------------------------------------------------------------------------------------------
 UNIDADES = {"cero": 0, "un": 1, "uno": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6,
@@ -39,6 +41,20 @@ ANTES_FILA = {"fila", "doble", "zona", "bloque", "sector"}
 ORDINALES = {"primera": 1, "primer": 1, "primero": 1, "segunda": 2, "segundo": 2, "tercera": 3, "tercer": 3}
 LADOS = {"izquierda": 1, "occidente": 1, "oeste": 1, "derecha": 2, "oriente": 2}
 PERIODOS = {"manana", "tarde", "noche"}
+MINUTOS = {"media": 30, "cuarto": 15}
+
+# --- clima: palabra dicha -> clima del simulador (Scripts/clima.py, CLIMAS) ---------------------------------------
+CLIMA_PALABRAS = {
+    "despejado": {"despejado", "despejada", "sol", "soleado", "soleada", "seco"},
+    "parcialmente_nublado": {"parcialmente"},
+    "nublado": {"nublado", "nublada", "nubes", "nube", "nuboso", "gris"},
+    "lluvia_ligera": {"llovizna", "lloviznando", "ligera", "poca", "suave"},
+    "lluvia_fuerte": {"aguacero", "tormenta", "fuerte", "mucha", "diluvio"},
+}
+LLUVIA = ("lluv", "llov", "llue")                # lluvia, llueve, lloviendo, llover: sin otra palabra, lluvia fuerte
+# lo que convierte una mención del clima en una orden para el simulador: «pon lluvia», «¿y si llueve?», «con niebla»
+CAMBIAR_CLIMA = {"pon", "ponle", "ponga", "pongas", "cambia", "cambiale", "cambiar", "cambie", "haz", "hagamos",
+                 "simula", "simular", "simulemos", "quiero", "muestrame", "mostrar", "veamos", "ver", "si", "con"}
 
 # --- conceptos: palabras (texto o lema, sin tildes) y comienzos de palabra -----------------------------------------
 CONCEPTOS = {
@@ -64,10 +80,28 @@ CONCEPTOS = {
     "VERBO_HORA": ({"estaba", "estaban", "era", "habia", "habian", "cambia", "cambiar", "pon", "mostrar", "ver",
                     "veamos"}, ("muestr",)),
     "COMO": ({"como"}, ()),
-    "AYUDA": ({"ayuda", "ayudame", "ayudar", "opciones", "instrucciones", "sirves", "funciona", "funcionas",
+    "AYUDA": ({"ayuda", "ayudame", "ayudarme", "ayudar", "opciones", "instrucciones", "sirves", "funciona", "funcionas",
                "preguntar", "preguntarte"}, ()),
     "PUEDES": ({"puedes", "sabes"}, ()),
     "HACER": ({"hacer"}, ()),
+    # órdenes para el simulador: una moto que llega a un puesto o que sale de él (pasado o imperativo)
+    "YA": ({"ya"}, ()),
+    "LLEGA": ({"llega", "llegan", "llego", "llegue", "llegaron", "entra", "entran", "entro", "entraron", "pon",
+               "ponga", "ponle", "parquea", "parquee", "parqueaste", "estaciona", "estacione", "deje", "agrega",
+               "mete"}, ()),
+    "SALE": ({"sale", "salen", "salio", "sali", "salieron", "fue", "fueron", "quita", "quite", "saca", "saque",
+              "retira", "retire", "libera", "desocupa", "desocupo", "desocupe"}, ()),
+    # el clima de la escena, cómo sabe lo que dice y las motos fuera de su puesto
+    "CLIMA": ({"clima", "lluvia", "llueve", "lloviendo", "llover", "llovizna", "lloviznando", "nublado", "nublada",
+               "nubes", "despejado", "despejada", "sol", "soleado", "soleada", "aguacero", "tormenta", "diluvio"},
+              LLUVIA),
+    "EXPLICAR": ({"seguro", "segura", "seguros", "confianza", "confias", "confiable", "confirmar", "confirmas",
+                  "confirmaste", "confirmado", "confirmados", "confirmada", "explica", "explicame", "explicar",
+                  "detectas", "detecta", "reconoces", "porque", "modelo", "equivocas", "equivocaste", "fallas"}, ()),
+    "SABER": ({"sabes", "sabe"}, ()),
+    "CAMARA": ({"camara", "camaras"}, ()),
+    "FUERA": ({"fuera", "afuera", "mal", "pasillo", "pasillos", "atravesada", "atravesadas", "atravesado",
+               "atravesados", "invade", "invaden", "invadiendo"}, ()),
 }
 NO_PARQUEAR = ("parqueadero", "estacionamiento")
 
@@ -77,21 +111,23 @@ alli aqui que como cual cuantos cuantas donde esta estan estaba estaban estoy es
 dias tardes noches gracias favor ahora hoy tiene tienen tengo puedo puede podria podrias quiero quisiera necesito busco
 buscar dime decir di dame dar dejo deja dejar dejas voy ir llego entro vengo vienes fila doble dobles sencilla
 sencillas norte sur lado lados cerca mejor numero media cuarto punto ese esa este esta eso hay todavia aun alguno
-alguna algun ninguno ninguna nada todo todos""".split())
+alguna algun ninguno ninguna nada todo todos se""".split())
 
 
 # las palabras de arriba que se escriben con tilde (el modelo de voz trae también variantes falsas como «lá» o «pór»)
 CON_TILDE = set("""dónde adónde cómo qué cuál cuánto cuánta cuántos cuántas está están estás más ahí allí aquí
 día días había habían número vacío vacía vacíos vacías aún todavía algún ningún dieciséis veintidós
-veintitrés veintiséis veintiún""".split())
+veintitrés veintiséis veintiún llegó llegué parqueé estacioné dejé salió salí""".split())
 
 
 def palabras_conocidas():
     """Las palabras que este módulo sabe usar (sin tildes), los comienzos de palabra de sus conceptos y las formas
     con tilde que valen."""
-    palabras = set(RELLENO) | PERIODOS | ANTES_ENTRADA | ANTES_PUESTO | ANTES_FILA | CONTEXTO_UNO
+    palabras = set(RELLENO) | PERIODOS | ANTES_ENTRADA | ANTES_PUESTO | ANTES_FILA | CONTEXTO_UNO | CAMBIAR_CLIMA
     for tabla in (UNIDADES, ESPECIALES, DECENAS, CENTENAS, ORDINALES, LADOS):
         palabras |= set(tabla)
+    for conjunto in CLIMA_PALABRAS.values():
+        palabras |= conjunto
     comienzos = set()
     for conjunto, prefijos in CONCEPTOS.values():
         palabras |= conjunto
@@ -111,7 +147,13 @@ REGLAS = {
     "zona": [({"FILA"}, 3), ({"#FILA"}, 2), ({"FILA", "MAS"}, 1), ({"FILA", "LIBRE"}, 1)],
     "hora": [({"#HORA"}, 2), ({"#HORA", "VERBO_HORA"}, 1), ({"HORA"}, 2), ({"HORA", "MAS"}, 1)],
     "ayuda": [({"AYUDA"}, 3), ({"PUEDES", "HACER"}, 3)],
+    "llegada": [({"LLEGA", "#PUESTO"}, 3), ({"LLEGA", "MOTO"}, 2), ({"YA", "PARQUEAR"}, 3), ({"YA", "LLEGA"}, 2)],
+    "salida": [({"SALE", "#PUESTO"}, 3), ({"SALE", "MOTO"}, 2), ({"YA", "SALE"}, 2)],
+    "clima": [({"CLIMA"}, 3), ({"#CLIMA"}, 1)],
+    "explicar": [({"EXPLICAR"}, 3), ({"EXPLICAR", "#PUESTO"}, 2), ({"COMO", "SABER"}, 3), ({"CAMARA"}, 2)],
 }
+# las motos fuera de su puesto («¿hay motos mal parqueadas?», «¿hay motos en el pasillo?») son de la intención motos
+REGLAS["motos"] += [({"FUERA", "MOTO"}, 3), ({"FUERA"}, 1)]
 
 
 @dataclass
@@ -127,8 +169,11 @@ class Consulta:
     entrada: int | None = None
     hora: str | None = None          # una de HORAS
     hora_pedida: int | None = None   # la hora que se dijo (0-24)
+    minutos: int = 0                 # minutos de esa hora («a las diez y media» -> 30)
     hora_aproximada: bool = False    # True si no hay lectura a esa hora y se tomó la más cercana
     fila: int | None = None
+    clima: str | None = None         # clima del simulador que se nombró («lluvia_fuerte», «nublado»...)
+    cambiar_clima: bool = False      # True si se pide ver el lote con ese clima («pon lluvia», «¿y si llueve?»)
 
 
 def sin_tildes(texto):
@@ -208,6 +253,18 @@ def _conceptos(textos, lemas):
     return encontrados
 
 
+def _periodo(p, j, siguiente):
+    """«de la mañana / tarde / noche» justo después de la hora que termina en p[j], aunque antes vengan los minutos
+    («a las siete y cuarto de la noche»). siguiente es el tramo de número que sigue, si hay."""
+    if j + 1 < len(p) and p[j] == "y":
+        if p[j + 1] in MINUTOS:
+            j += 2
+        elif siguiente is not None and siguiente[0] == j + 1:
+            j = siguiente[1]
+    tramo = p[j:j + 3]
+    return tramo[2] if len(tramo) == 3 and tramo[:2] == ["de", "la"] and tramo[2] in PERIODOS else None
+
+
 def _entidades(c, p, conceptos):
     """Busca puesto, entrada, hora y fila en las palabras sin tildes p (antes de quitar las de parada)."""
     tramos = _tramos(p)
@@ -218,8 +275,7 @@ def _entidades(c, p, conceptos):
             continue
         antes = p[i - 1] if i else ""
         antes2 = p[i - 2] if i > 1 else ""
-        despues = p[j:j + 3]
-        periodo = despues[2] if len(despues) == 3 and despues[:2] == ["de", "la"] and despues[2] in PERIODOS else None
+        periodo = _periodo(p, j, tramos[k + 1] if k + 1 < len(tramos) else None)
         if antes in ANTES_ENTRADA:
             c.entrada = c.entrada or v
         elif antes in ANTES_PUESTO:
@@ -239,6 +295,9 @@ def _entidades(c, p, conceptos):
             # «a las diez y media», «a las diez y cinco»: los minutos no son otro número
             if k + 1 < len(tramos) and j < len(p) and p[j] == "y" and tramos[k + 1][0] == j + 1:
                 usados.add(k + 1)
+                c.minutos = min(tramos[k + 1][2], 59)
+            elif j + 1 < len(p) and p[j] == "y" and p[j + 1] in MINUTOS:
+                c.minutos = MINUTOS[p[j + 1]]
         else:
             puesto_suelto = puesto_suelto if puesto_suelto is not None else v
     c.puesto = puesto_explicito if puesto_explicito is not None else puesto_suelto
@@ -247,8 +306,8 @@ def _entidades(c, p, conceptos):
     if c.hora_pedida is None:
         for w in p:
             m = re.fullmatch(r"(\d{1,2}):(\d{2})", w)
-            if m and int(m.group(1)) <= 24:
-                c.hora_pedida = int(m.group(1))
+            if m and int(m.group(1)) <= 24 and int(m.group(2)) <= 59:
+                c.hora_pedida, c.minutos = int(m.group(1)), int(m.group(2))
                 c.hora, c.hora_aproximada = hora_de_lectura(c.hora_pedida)
                 break
     if c.hora_pedida is None and ("mediodia" in p):
@@ -259,6 +318,22 @@ def _entidades(c, p, conceptos):
         c.entrada = next((ORDINALES[w] for w in p if w in ORDINALES), None)
     if c.entrada is None:
         c.entrada = next((LADOS[w] for w in p if w in LADOS), None)
+    c.clima = clima_nombrado(p)
+    c.cambiar_clima = c.clima is not None and any(w in CAMBIAR_CLIMA for w in p)
+
+
+def clima_nombrado(p):
+    """El clima del simulador que nombran las palabras sin tildes p, o None. La lluvia es fuerte salvo que se diga
+    llovizna, ligera, poca o suave; «parcialmente» va antes que «nublado»."""
+    palabras = set(p)
+    if any(w.startswith(LLUVIA) for w in p) or palabras & (CLIMA_PALABRAS["lluvia_ligera"] |
+                                                         CLIMA_PALABRAS["lluvia_fuerte"]) & {
+            "llovizna", "lloviznando", "aguacero", "tormenta", "diluvio"}:
+        return "lluvia_ligera" if palabras & CLIMA_PALABRAS["lluvia_ligera"] else "lluvia_fuerte"
+    for nombre in ("parcialmente_nublado", "nublado", "despejado"):
+        if palabras & CLIMA_PALABRAS[nombre]:
+            return nombre
+    return None
 
 
 def entender(texto):
@@ -272,7 +347,8 @@ def entender(texto):
     p = [sin_tildes(t.text) for t in palabras]
     conceptos = _conceptos(p, [sin_tildes(t.lemma_) for t in palabras])
     _entidades(c, p, conceptos)
-    for nombre, valor in (("#PUESTO", c.puesto), ("#ENTRADA", c.entrada), ("#HORA", c.hora), ("#FILA", c.fila)):
+    for nombre, valor in (("#PUESTO", c.puesto), ("#ENTRADA", c.entrada), ("#HORA", c.hora), ("#FILA", c.fila),
+                          ("#CLIMA", c.clima)):
         if valor is not None:
             conceptos.add(nombre)
     c.conceptos = sorted(conceptos)

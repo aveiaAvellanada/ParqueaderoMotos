@@ -22,22 +22,36 @@ class Lectura:
     puestos: list       # un dict por puesto: id, zona, rect [x0, y0, x1, y1] en m, estado
     fuera: list         # motos fuera de puesto: dict x_m, y_m
     lote: tuple         # ancho y largo del lote en m
+    escena: dict | None = None  # solo en el simulador: clima, franja, semilla, ronda y la verdad del simulador
 
     def puesto(self, id_):
         return self.puestos[id_ - 1]
 
 
+def geometria(carpeta=DATOS):
+    """El plano: tamaño del lote y, por puesto, id, zona y rectángulo en m (sale de layout_parqueadero)."""
+    return json.loads((Path(carpeta) / "puestos.json").read_text(encoding="utf-8"))
+
+
+def lectura_vacia(carpeta=DATOS):
+    """Un lote sin leer todavía: todos los puestos sin cámara y las cuentas en cero."""
+    g = geometria(carpeta)
+    resumen = dict(libres=0, ocupados=0, sin_confirmar=0, sin_camara=len(g["puestos"]), libres_estimados=0,
+                   motos=0, motos_max=0, motos_fuera_de_puesto=0, vistos=0)
+    return Lectura("--:--", resumen, [{**p, "estado": "sin_camara"} for p in g["puestos"]], [], tuple(g["lote"]))
+
+
 def cargar(carpeta=DATOS):
     """Las tres lecturas guardadas, por hora («07:01», «10:01», «13:01»)."""
     carpeta = Path(carpeta)
-    geometria = json.loads((carpeta / "puestos.json").read_text(encoding="utf-8"))
+    geometria_ = geometria(carpeta)
     lecturas = {}
     for hora in HORAS:
         estado = json.loads((carpeta / "lecturas" / f"{hora.replace(':', '')}.json").read_text(encoding="utf-8"))
         por_id = {p["id"]: p["estado"] for p in estado["puestos"]}
-        puestos = [{**p, "estado": por_id[p["id"]]} for p in geometria["puestos"]]
+        puestos = [{**p, "estado": por_id[p["id"]]} for p in geometria_["puestos"]]
         resumen = {k: v for k, v in estado.items() if k not in ("puestos", "fuera_de_puesto", "hora")}
-        lecturas[hora] = Lectura(hora, resumen, puestos, estado.get("fuera_de_puesto", []), tuple(geometria["lote"]))
+        lecturas[hora] = Lectura(hora, resumen, puestos, estado.get("fuera_de_puesto", []), tuple(geometria_["lote"]))
     return lecturas
 
 
@@ -112,14 +126,36 @@ def filas_y_pasillos(puestos):
     return orden, pasillos
 
 
+MS, MB, MI, MD = 62, 40, 132, 118              # márgenes del plano: arriba (título), abajo (leyenda), izquierda, derecha
+
+
+def escala(lote_m, alto):
+    """Píxeles por metro del plano de ese alto."""
+    return (alto - MS - MB) / lote_m[1]
+
+
+def alto_para_ancho(lote_m, ancho):
+    """El alto del plano que ocupa ese ancho en píxeles."""
+    return round(MS + MB + lote_m[1] * (ancho - MI - MD) / lote_m[0])
+
+
+def puesto_en(lectura, x_px, y_px, alto):
+    """El id del puesto que está en ese punto del plano dibujado con ese alto, o None."""
+    S = escala(lectura.lote, alto)
+    x, y = (x_px - MI) / S, (y_px - MS) / S
+    holgura = 0.15                                # m: los puestos son angostos y el clic puede caer en la línea
+    cerca = [p for p in lectura.puestos
+             if p["rect"][0] - holgura <= x <= p["rect"][2] + holgura and p["rect"][1] <= y <= p["rect"][3]]
+    return min(cerca, key=lambda p: abs(x - centro(p)[0]))["id"] if cerca else None
+
+
 def dibujar(lectura, resaltar=(), rutas=(), alto=720):
     """Plano del lote visto desde arriba (Norte arriba) con el estado de cada puesto.
 
     resaltar: puestos con borde azul; rutas: (entrada, puesto) unidos con una línea desde la entrada."""
     from PIL import Image, ImageDraw
     lx, ly = lectura.lote
-    MS, MB, MI, MD = 62, 40, 132, 118          # márgenes: arriba (título), abajo (leyenda), izquierda, derecha
-    S = (alto - MS - MB) / ly                  # píxeles por metro
+    S = escala(lectura.lote, alto)             # píxeles por metro
     ancho = round(MI + lx * S + MD)
     img = Image.new("RGB", (ancho, alto), FONDO)
     d = ImageDraw.Draw(img)
@@ -202,7 +238,13 @@ def dibujar(lectura, resaltar=(), rutas=(), alto=720):
 
     # título, norte y leyenda
     res = lectura.resumen
-    d.text((MI, 24), f"Lote a las {lectura.hora}", fill=TINTA, font=_fuente(18, True), anchor="ls")
+    titulo = f"Lote a las {lectura.hora}"
+    if lectura.escena:
+        clima = lectura.escena.get("clima", "").replace("_", " ")
+        titulo = f"Simulador: lote a las {lectura.hora}, {clima}".rstrip(", ")
+    elif lectura.hora == "--:--":
+        titulo = "Esperando la primera lectura de las cámaras"
+    d.text((MI, 24), titulo, fill=TINTA, font=_fuente(18, True), anchor="ls")
     d.text((MI, 46), f"{res['libres']} libres · {res['ocupados']} ocupados · {res['sin_confirmar']} sin confirmar · "
                      f"{res['motos']} motos", fill=GRIS, font=_fuente(12), anchor="ls")
     nx, ny = ancho - 30, 30
