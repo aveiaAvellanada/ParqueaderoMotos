@@ -123,7 +123,7 @@ def main():
     SALIDA.write_text(json.dumps(dict(resumen=resumen, frases=filas), ensure_ascii=False, indent=1),
                       encoding="utf-8")
     for f in filas:
-        marca = ("✓" if f["escrita"] == f["esperada"] else "✗") + ("✓" if f["hablada"] == f["esperada"] else "✗")
+        marca = ("sí" if f["escrita"] == f["esperada"] else "no") + "/" + ("sí" if f["hablada"] == f["esperada"] else "no")
         print(f"{marca} {f['esperada']:11s} escrita={f['escrita']:11s} hablada={f['hablada']:11s} "
               f"«{f['reconocido']}»")
     print(f"\nEscritas: {resumen['acierto_escrita']} de {n}. Dichas: {resumen['acierto_hablada']} de {n}. "

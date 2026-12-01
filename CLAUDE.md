@@ -246,7 +246,16 @@ Cuarta y última entrega del curso: procesamiento de lenguaje natural sobre el m
 ## Cuarta entrega: documentos (Entrega_4/, 2026-11-30)
 
 - `Informe_cuarta_entrega.docx/.pdf` (41 páginas) y `Manual_de_usuario.docx/.pdf` (20 páginas), con el formato del informe de la tercera entrega (APA, tablas y figuras numeradas). Redactados en impersonal.
-- `parqueadero-motos-entrega4.zip`: lo mismo que el zip de la tercera entrega con las versiones actuales, más `asistente_voz/` (sin `.venv`, `modelos` ni `registro`), `AbrirAsistenteSimulador.bat` y un `LEEME.md` en la raíz. Como en la tercera, en la copia empaquetada `Scripts/unreal_mcp.py` y `pipeline/test_demo.py` no nombran este archivo (el repositorio no cambia). No llevan `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.codex/`, `docs/memoria_claude/` ni `docs/superpowers/`.
+- `Informe_cuarta_entrega_simulador.docx/.pdf` (39 páginas, 2026-11-30): la versión final, solo con el modo simulador. No nombra el modo sin internet, dice «dispositivo» y no «portátil», y no enumera los requerimientos de la entrega. El manual de uso va dentro, en 3 páginas, y cubre los scripts de procesamiento, no Unreal.
+- `parqueadero-motos-entrega4.zip` (rehecho el 2026-12-01, 133 archivos): los scripts de la tercera entrega con las versiones actuales, más `asistente_voz/` (sin `.venv`, `modelos` ni `registro`; con `Iniciar.bat`) y `AbrirAsistenteSimulador.bat`.
+  - Sin ningún `.md` y sin los scripts que solo arman documentos (`generar_pdf_*`, `generar_figuras_*`, `opencv_capturar_pasos.py`).
+  - Los créditos van como `docs/CREDITOS.txt`.
+  - Solo en la copia empaquetada (el repositorio no cambia):
+    - los comentarios que citaban a Camilo («lo que pidió Camilo», «marcados por Camilo») quedan en impersonal;
+    - las rutas `.md` del código pasan a `.txt`;
+    - las referencias a la especificación no nombran el archivo.
+  - El puente MCP con Unreal se deja como está: es el plugin de Epic y ya iba así en la tercera entrega.
+  - No llevan `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.codex/`, `docs/memoria_claude/` ni `docs/superpowers/`.
 
 ## Respaldo en GitHub (2026-11-26)
 

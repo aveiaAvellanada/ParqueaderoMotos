@@ -638,7 +638,7 @@ class Ventana:
 
     def mostrar_pasos(self, c):
         def lista(xs):
-            return " · ".join(xs) if xs else "—"
+            return " · ".join(xs) if xs else "-"
         puntos = sorted(((p, i) for i, p in c.puntajes.items() if p > 0), reverse=True)
         datos = [f"{nombre}: {valor}" for nombre, valor in (("puesto", c.puesto), ("entrada", c.entrada),
                                                              ("hora", c.hora), ("fila", c.fila)) if valor is not None]
